@@ -24,7 +24,7 @@ async function validatePackage(page, zip) {
     };
     const types = parse(sources.types, '[Content_Types].xml');
     const defaults = new Set([...types.getElementsByTagNameNS('*', 'Default')].map((e) => e.getAttribute('Extension').toLowerCase()));
-    const overrides = new Set([...types.getElementsByTagNameNS('*', 'Override')].map((e) => decodeURIComponent(e.getAttribute('PartName').replace(/^\\//, ''))));
+    const overrides = new Set([...types.getElementsByTagNameNS('*', 'Override')].map((e) => decodeURIComponent(e.getAttribute('PartName').replace('/', ''))));
     const missingTypes = sources.names.filter((n) => n !== '[Content_Types].xml' && !overrides.has(n) && !defaults.has(n.split('.').pop().toLowerCase()));
     const malformed = [];
     for (const [name, xml] of Object.entries(sources.xml)) {
@@ -36,7 +36,7 @@ async function validatePackage(page, zip) {
       const doc = parse(xml, name);
       const ids = [...doc.getElementsByTagNameNS('*', 'Relationship')].map((e) => e.getAttribute('Id'));
       if (new Set(ids).size !== ids.length) duplicateIds.push(name);
-      const base = name.replace(/_rels\\/[^/]+\\.rels$/, '');
+      const base = name.includes('_rels/') ? name.slice(0, name.indexOf('_rels/')) : '';
       for (const rel of doc.getElementsByTagNameNS('*', 'Relationship')) {
         if (rel.getAttribute('TargetMode') === 'External') continue;
         const target = decodeURIComponent(rel.getAttribute('Target'));
@@ -54,7 +54,7 @@ async function validatePackage(page, zip) {
   }, {
     names,
     types: await zip.file('[Content_Types].xml').async('string'),
-    xml: Object.fromEntries(await Promise.all(names.filter((n) => /\\.(xml|rels)$/i.test(n)).map(async (n) => [n, await zip.file(n).async('string')]))),
+    xml: Object.fromEntries(await Promise.all(names.filter((n) => n.endsWith('.xml') || n.endsWith('.rels')).map(async (n) => [n, await zip.file(n).async('string')]))),
     rels: Object.fromEntries(await Promise.all(names.filter((n) => n.endsWith('.rels')).map(async (n) => [n, await zip.file(n).async('string')]))),
   });
   expect(parsed.malformed, 'all XML parts are well-formed').toEqual([]);
