@@ -25,6 +25,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // A focused mobile viewport/touch smoke suite; the full desktop suite remains on all engines.
+    { name: 'mobile-chromium', use: { ...devices['iPhone 13'], browserName: 'chromium' }, testMatch: '**/mobile-compat.spec.js' },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     // Safari's engine (WebKit): the whole suite but the specs pending above.
     {
