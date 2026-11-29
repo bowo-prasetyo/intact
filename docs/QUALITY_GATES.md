@@ -11,7 +11,7 @@ A passing browser suite is not a claim of full Microsoft Word compatibility or a
 - `tests/damaged-files.spec.js` verifies refusal of incomplete, corrupt and malformed packages without partially opening them.
 - Repeated edit/save tests guard against cumulative serialization drift.
 
-For external interoperability, use the generated PR artifacts or download the fixture output and open it in Microsoft Word (Windows/Mac), LibreOffice Writer and, where available, Word for the web. Save a copy in each application, reopen it in Intact, then compare visible content, tables, headers/footers, notes, tracked changes, fields, images and package relationships. Record application name/version and attach anonymized fixtures. Google Docs and SmartArt remain explicit fixture gaps until representative, anonymized samples are added.
+For external interoperability, use the generated PR artifacts or download the fixture output and open it in Microsoft Word (Windows/Mac), LibreOffice Writer and, where available, Word for the web. Save a copy in each application, reopen it in Intact, then compare visible content, tables, headers/footers, notes, tracked changes, fields, images and package relationships. Record application name/version and attach anonymized fixtures. Google Docs and Word for the web remain explicit fixture gaps until representative, anonymized samples are added (SmartArt now has one, `word-smartart.docx`).
 
 ## Accessibility: automated and manual
 

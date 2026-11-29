@@ -26,7 +26,7 @@ async function mainPart(zip) {
   return target[1] || target[2];
 }
 
-/** The text of each paragraph in an XML part, as Word shows it (deleted text and field codes aside). */
+/** The text of each paragraph in an XML part, as Word shows it (deleted text and field codes aside), between symbols. */
 function paragraphTexts(page, xml) {
   return page.evaluate((text) => {
     const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -34,17 +34,21 @@ function paragraphTexts(page, xml) {
     const out = [];
     for (const p of doc.getElementsByTagNameNS(W, 'p')) {
       if (p.getElementsByTagNameNS(W, 'p').length) continue; // a paragraph holding a text box's: count the inner ones
+      // A symbol (w:sym, a Wingdings check box) is shown as its own character, and a line break as
+      // a line, so the text either side of one is looked for apart.
       let s = '';
       for (const t of p.querySelectorAll('*')) {
-        if (t.namespaceURI !== W || !['t', 'tab'].includes(t.localName)) continue;
+        if (t.namespaceURI !== W || !['t', 'tab', 'br', 'cr', 'sym'].includes(t.localName)) continue;
         let inner = false;
         for (let a = t.parentNode; a && a !== p; a = a.parentNode) {
           if (a.namespaceURI === W && a.localName === 'p') inner = true; // a text box's own paragraph
         }
-        if (!inner) s += t.localName === 'tab' ? ' ' : t.textContent;
+        if (!inner) s += t.localName === 't' ? t.textContent : t.localName === 'tab' ? ' ' : '\u0001';
       }
-      s = s.replace(/\s+/g, ' ').trim();
-      if (s) out.push(s);
+      for (const piece of s.split('\u0001')) {
+        const text = piece.replace(/\s+/g, ' ').trim();
+        if (text) out.push(text);
+      }
     }
     return out;
   }, xml);
@@ -118,10 +122,14 @@ function watchErrors(page) {
  */
 async function select(page, target, word = null) {
   await target.scrollIntoViewIfNeeded();
-  await target.click();
+  // A click puts the focus in the text; where something of the editor's own lies over the middle of
+  // the paragraph (a header or footer band's label), focusing its editable host does the same.
+  await target.click({ timeout: 5000 }).catch(() => target.evaluate((el) => el.closest('[contenteditable="true"]')?.focus()));
   await target.evaluate((el, w) => {
-    // Text the user can edit: its nearest contenteditable isn't "false" (a field, a picture…).
-    const editable = (n) => n.parentElement.closest('[contenteditable]')?.getAttribute('contenteditable') !== 'false';
+    // Text the user can edit: its nearest contenteditable isn't "false" (a field, a picture…), and
+    // it isn't a content control's placeholder (typing there replaces it, as in Word).
+    const editable = (n) => n.parentElement.closest('[contenteditable]')?.getAttribute('contenteditable') !== 'false'
+      && !n.parentElement.closest('.showing-placeholder');
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (editable(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
     const range = document.createRange();
     let last = null;
@@ -143,6 +151,28 @@ async function select(page, target, word = null) {
   }, word);
 }
 
+/**
+ * The last (or first) of `candidates` with text the user can edit (`pattern` in it, if given): a paragraph of
+ * fields, a locked control or a placeholder alone isn't typed into. As a locator, or null.
+ */
+async function editableTarget(page, candidates, pattern = /\S/, { first = false } = {}) {
+  const index = await candidates.evaluateAll((els, [source, fromStart]) => {
+    const re = new RegExp(source);
+    const editable = (n) => n.parentElement.closest('[contenteditable]')?.getAttribute('contenteditable') !== 'false'
+      && !n.parentElement.closest('.showing-placeholder');
+    const order = [...els.keys()];
+    for (const i of fromStart ? order : order.reverse()) {
+      if (!els[i].getClientRects().length) continue;
+      const walker = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT);
+      let text = '';
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) if (editable(n)) text += n.data;
+      if (re.test(text)) return i;
+    }
+    return -1;
+  }, [pattern.source, first]);
+  return index < 0 ? null : candidates.nth(index);
+}
+
 /** Types EDIT at the end of the paragraph `target`. */
 async function typeAtEnd(page, target) {
   await select(page, target);
@@ -153,9 +183,14 @@ async function typeAtEnd(page, target) {
  * Exactly one block of `part` changed, and it is the old one with EDIT typed at the end of one of
  * its paragraphs in the formatting there (so removing EDIT gives the block back exactly).
  */
-/** Whether the document has Track Changes on (w:trackRevisions in its settings). */
+/**
+ * Whether the document has Track Changes on: w:trackRevisions in its settings, or Restrict Editing
+ * to tracked changes, enforced (Word then tracks every edit, and so does Intact).
+ */
 async function tracking(zip) {
-  return /<w:trackRevisions(?![^>]*w:val="(?:0|false|off)")[^>]*\/>/.test(await zip.file('word/settings.xml')?.async('string') ?? '');
+  const settings = await zip.file('word/settings.xml')?.async('string') ?? '';
+  return /<w:trackRevisions(?![^>]*w:val="(?:0|false|off)")[^>]*\/>/.test(settings)
+    || /<w:documentProtection(?=[^>]*w:edit="trackedChanges")(?=[^>]*w:enforcement="(?:1|true|on)")[^>]*\/>/.test(settings);
 }
 
 /**
@@ -191,7 +226,9 @@ async function expectOnlyEdit(page, original, saved, part, text) {
   // (All of it: a text box is written twice, for Word and, as VML, for older readers; both change.)
   const after = changed[0].after.split(JSON.stringify(EDIT).slice(1, -1)).join('');
   expect(after === changed[0].before, `the typed text is all that changed, in the formatting around it:\n${difference(changed[0].before, after)}`).toBe(true);
-  expect(changed[0].before, 'the block typed in').toContain(JSON.stringify(text.split(/\s+/).pop().slice(-10)).slice(1, -1));
+  // The block's text, run after run (a word may be split between runs, or a tracked insertion and the text after it).
+  const textOf = (json) => [...json.matchAll(/"text":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`)).join('');
+  expect(textOf(changed[0].before), 'the block typed in').toContain(text.split(/\s+/).pop().slice(-10));
   await samePartsBut(original, saved, [part, 'docProps/core.xml']);
   await expectSoundPackage(page, saved);
 }
@@ -260,8 +297,8 @@ for (const name of FIXTURES) {
     for (const [kind, locate] of Object.entries(KINDS)) {
       test(`typing in ${kind} changes only it`, async ({ page }) => {
         await openInEditor(page, buffer, name);
-        const target = locate(page).filter({ hasText: /\S/, hasNot: page.locator('.textbox') }).last();
-        test.skip(!(await target.count()), `${name} has no ${kind.slice(2)}`);
+        const target = await editableTarget(page, locate(page).filter({ hasNot: page.locator('.textbox') }));
+        test.skip(!target, `${name} has no ${kind.slice(2)} with text to edit`);
         const text = (await target.textContent()).trim();
         await typeAtEnd(page, target);
         const original = await JSZip.loadAsync(buffer);
@@ -272,7 +309,8 @@ for (const name of FIXTURES) {
 
     test('typing and then undoing it gives back the file as it was, byte for byte', async ({ page }) => {
       await openInEditor(page, buffer, name);
-      const target = KINDS['a paragraph'](page).filter({ hasText: /\S/, hasNot: page.locator('.textbox') }).last();
+      const target = await editableTarget(page, KINDS['a paragraph'](page).filter({ hasNot: page.locator('.textbox') }));
+      test.skip(!target, `${name} has no paragraph with text to edit`);
       await typeAtEnd(page, target);
       for (let i = 0; i < EDIT.length && (await target.textContent()).includes('[edited'); i++) await page.keyboard.press('ControlOrMeta+z');
       await expect(target).not.toContainText('[edited');
@@ -283,8 +321,8 @@ for (const name of FIXTURES) {
 
     test('Enter at the end of a paragraph adds one after it, and changes nothing else', async ({ page }) => {
       await openInEditor(page, buffer, name);
-      const target = KINDS['a paragraph'](page).filter({ hasText: /\S/, hasNot: page.locator('.textbox, .raw-inline') }).last();
-      test.skip(!(await target.count()), `${name} has no plain paragraph`);
+      const target = await editableTarget(page, KINDS['a paragraph'](page).filter({ hasNot: page.locator('.textbox, .raw-inline') }));
+      test.skip(!target, `${name} has no plain paragraph`);
       await select(page, target);
       await page.keyboard.press('Enter');
       await page.keyboard.type('New paragraph');
@@ -305,8 +343,8 @@ for (const name of FIXTURES) {
 
     test('making a word bold changes only its paragraph', async ({ page }) => {
       await openInEditor(page, buffer, name);
-      const target = KINDS['a paragraph'](page).filter({ hasText: /[A-Za-z]{4,}/, hasNot: page.locator('.textbox, strong') }).last();
-      test.skip(!(await target.count()), `${name} has no plain paragraph`);
+      const target = await editableTarget(page, KINDS['a paragraph'](page).filter({ hasNot: page.locator('.textbox, strong') }), /[A-Za-z]{4,}/);
+      test.skip(!target, `${name} has no plain paragraph`);
       const word = (await target.textContent()).match(/[A-Za-z]{4,}/)[0];
       await select(page, target, word);
       await page.keyboard.press('ControlOrMeta+b');
@@ -346,8 +384,8 @@ for (const name of FIXTURES) {
 
     test('typing in a text box changes only its part', async ({ page }) => {
       await openInEditor(page, buffer, name);
-      const target = page.locator('.docx-page .textbox p').filter({ hasText: /\S/ }).first();
-      test.skip(!(await target.count()), `${name} has no text box`);
+      const target = await editableTarget(page, page.locator('.docx-page .textbox p'), /\S/, { first: true });
+      test.skip(!target, `${name} has no text box with text to edit`);
       const text = (await target.textContent()).trim();
       const original = await JSZip.loadAsync(buffer);
       const partName = await target.evaluate((el) => el.closest('[data-part]')?.dataset.part ?? null) ?? await mainPart(original);
@@ -358,8 +396,8 @@ for (const name of FIXTURES) {
 
     test('typing in a note changes only that note', async ({ page }) => {
       await openInEditor(page, buffer, name);
-      const target = page.locator('.docx-notes .docx-note p').filter({ hasText: /\S/ }).first();
-      test.skip(!(await target.count()), `${name} has no notes`);
+      const target = await editableTarget(page, page.locator('.docx-notes .docx-note p'), /\S/, { first: true });
+      test.skip(!target, `${name} has no notes with text to edit`);
       const kind = await target.locator('xpath=ancestor::*[@data-notes][1]').getAttribute('data-notes');
       const text = (await target.textContent()).trim();
       await typeAtEnd(page, target);

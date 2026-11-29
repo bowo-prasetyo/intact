@@ -4899,8 +4899,10 @@ export class DocxDocument {
         for (const c of elementChildren(tc)) if (c.localName !== 'tcPr') tc.removeChild(c);
         const blocks = this.serializeBlocks(td);
         for (const b of blocks) tc.appendChild(b);
-        // A cell must end with a paragraph.
-        if (!blocks.length || blocks[blocks.length - 1].localName !== 'p') tc.appendChild(createW(this.xml, 'p'));
+        // A cell must end with a paragraph: its own, or the last one of a content control that ends
+        // it (as Word writes a form's cell), so no empty paragraph is added after that.
+        const endsInParagraph = (b) => b?.localName === 'p' || (b?.localName === 'sdt' && endsInParagraph(elementChildren(wChild(b, 'sdtContent') || b).pop()));
+        if (!endsInParagraph(blocks[blocks.length - 1])) tc.appendChild(createW(this.xml, 'p'));
       });
     });
     // Placeholders of row/cell fields: replaced text drops the placeholder state; untouched or
@@ -5636,7 +5638,10 @@ export class DocxDocument {
     const text = box.textContent;
     const before = plainText(wChild(original, 'sdtContent') || original);
     // Placeholder text left alone, or cleared, is written back as it was so Word shows it again.
-    if (info.placeholder && (text === before || !text.trim())) return sdt;
+    // (Compared without white space: the editor's paragraphs aren't separated by line breaks, as
+    // plainText's are, so a placeholder of several paragraphs, as a CV template's, would never match.)
+    const bare = (s) => s.replace(/\s+/g, '');
+    if (info.placeholder && (bare(text) === bare(before) || !text.trim())) return sdt;
 
     let content = wChild(sdt, 'sdtContent');
     if (!content) content = sdt.appendChild(createW(this.xml, 'sdtContent'));
@@ -5644,7 +5649,9 @@ export class DocxDocument {
     if (el.tagName === 'DIV') {
       const blocks = this.serializeBlocks(box);
       for (const b of blocks) content.appendChild(b);
-      if (!blocks.some((b) => b.localName === 'p' || b.localName === 'tbl')) content.appendChild(createW(this.xml, 'p'));
+      // A block control holds at least one block: a paragraph, a table, or another control (a
+      // repeating section's items, as a CV template nests them), so none is added after those.
+      if (!blocks.some((b) => ['p', 'tbl', 'sdt', 'customXml'].includes(b.localName))) content.appendChild(createW(this.xml, 'p'));
     } else if (text || box.querySelector('img, [data-raw], [data-sdt]')) {
       const state = { last: null };
       for (const c of box.childNodes) this.serializeInline(c, content, ctx, block, state);
@@ -5713,7 +5720,7 @@ export class DocxDocument {
     const u = wChild(rPr, 'u');
     if (ctx.u) {
       if (!u || wAttr(u, 'val') === 'none') ensureOrdered(rPr, 'u', RPR_ORDER).setAttributeNS(W, 'w:val', 'single');
-    } else removeW(rPr, 'u');
+    } else if (u && wAttr(u, 'val') !== 'none') removeW(rPr, 'u'); // an explicit "none" (overriding the style, as Word writes beside a link) is kept
     if (ctx.s) {
       if (!onOff(wChild(rPr, 'strike')) && !onOff(wChild(rPr, 'dstrike'))) {
         removeW(rPr, 'dstrike');

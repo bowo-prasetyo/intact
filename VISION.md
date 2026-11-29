@@ -145,18 +145,21 @@ anything already in Done, are not held.
 
 **Now — prove the fixing job on Word's own files**
 
-Fixing came first and still sets the bar, but the bar has been checked mostly against documents
+Fixing came first and still sets the bar, but the bar had been checked mostly against documents
 other programs wrote: one of the eleven documents in `tests/fixtures/` was written by Microsoft Word,
-and the documents people come to fix mostly were.
+and the documents people come to fix mostly were. Fourteen of twenty-four now are.
 
 1. **Word's own documents as fixtures.** At least ten anonymised documents written by Microsoft
-   Word, of the kinds people come to fix: a contract with tracked changes and comments, an HR
-   letter, a CV, a template with content controls, a form protected for filling in, a long report
-   with a table of contents, captions and cross-references, a letterhead with a logo in the header,
-   a document with sections of different paper, and two more from Word for Mac or Word for the
-   web. Also a Google Docs export and a document with SmartArt, still wanted from before. Done
-   when: each is in `tests/fixtures/` with its producer, version and feature inventory in its
-   README, and edited in every kind of place by `tests/fixtures.spec.js`.
+   Word, of the kinds people come to fix: a contract with tracked changes and comments ✔, a CV ✔,
+   a template with content controls ✔, a form protected for filling in ✔, a long report with a
+   table of contents, captions and cross-references ✔, a letterhead with a logo in the header ✔,
+   a document with sections of different paper ✔, one from Word for Mac ✔, and a document with
+   SmartArt ✔: thirteen, from Word 2007 to Word 2016 and later, taken from LibreOffice's and Apache
+   POI's public test files and anonymised by a script, each with its producer, version and feature
+   inventory in `tests/fixtures/README.md` and edited in every kind of place by
+   `tests/fixtures.spec.js` ✔. They found four ways an edit changed what it hadn't touched, and a
+   table drawn wider than its page, all fixed. Still wanted, and not in any public corpus found: an HR letter, a file saved by Word for
+   the web, and a Google Docs export. Done when: those three are in `tests/fixtures/` too.
 2. **What is made here, opened in Word and recorded.** Every starter template, and each kind of
    thing made here (a table, a style, a section, a note, an equation, a citation, a redline),
    opened in Microsoft Word and recorded as `docs/QUALITY_GATES.md`'s cross-application record
