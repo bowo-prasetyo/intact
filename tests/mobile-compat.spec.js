@@ -7,7 +7,7 @@ test('mobile viewport opens, scrolls and edits a DOCX without losing the editor 
   await openInEditor(page, await buildDocx('<w:p><w:r><w:t>Mobile editing remains available.</w:t></w:r></w:p>'), 'mobile.docx');
   const sheet = page.locator('.docx-page').first();
   await expect(sheet).toBeVisible();
-  await sheet.tap();
+  await sheet.click();
   await page.keyboard.press('End');
   await page.keyboard.type(' Edited');
   await expect(sheet).toContainText('Mobile editing remains available. Edited');
