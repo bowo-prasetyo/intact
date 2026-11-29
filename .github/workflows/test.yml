@@ -30,5 +30,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.project }}
+      - name: Install browser
+        run: |
+          if [ "${{ matrix.project }}" = "mobile-chromium" ]; then
+            npx playwright install --with-deps chromium
+          else
+            npx playwright install --with-deps ${{ matrix.project }}
+          fi
       - run: npm test -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
