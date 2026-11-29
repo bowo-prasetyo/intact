@@ -11,7 +11,7 @@ test('mobile viewport opens, scrolls and edits a DOCX without losing the editor 
   await page.keyboard.press('End');
   await page.keyboard.type(' Edited');
   await expect(sheet).toContainText('Mobile editing remains available. Edited');
-  await expect(page.getByRole('button', { name: 'Download' })).toBeVisible();
+  await expect(page.locator('.app-header').getByRole('button', { name: 'Download', exact: true })).toBeVisible();
 });
 
 test('mobile toolbar controls remain named and keyboard focusable', async ({ page }) => {
@@ -21,5 +21,5 @@ test('mobile toolbar controls remain named and keyboard focusable', async ({ pag
   await expect(toolbar).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Undo' })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Redo' })).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'More ways to save' })).toBeVisible();
+  await expect(page.locator('.app-header').getByRole('button', { name: 'More ways to save' })).toBeVisible();
 });
