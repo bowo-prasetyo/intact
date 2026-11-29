@@ -53,7 +53,10 @@ test('toolbar is reachable by keyboard and exposes named controls', async ({ pag
 
 test('document outline is keyboard navigable and marks the current heading', async ({ page }) => {
   await openInEditor(page, await buildDocx(DOC));
-  const toggle = page.getByRole('button', { name: 'Navigation pane' });
+  // Use the persistent status-bar control: the ribbon's View-tab control is not
+  // present in the accessibility tree until that tab is selected.
+  const toggle = page.locator('button.nav-toggle');
+  await expect(toggle).toBeVisible();
   await toggle.focus();
   await page.keyboard.press('Enter');
   const headings = page.getByRole('navigation', { name: 'Headings' });
