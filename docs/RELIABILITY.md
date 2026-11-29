@@ -43,5 +43,5 @@ A failure in one browser is a regression to investigate, not a reason to add a s
 
 ## What comes next
 
-The work still to do in each area is in [VISION.md](../VISION.md)'s Direction (Now: reliability),
-where it is ordered with everything else; this document says what each must show when it is done.
+The work still to do in each area is in [VISION.md](../VISION.md)'s Direction (its Now; what is
+done is in its Done), where it is ordered with everything else; this document says what each must show when it is done.

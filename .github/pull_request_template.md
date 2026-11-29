@@ -12,9 +12,10 @@ Delete the comments as you fill this in; leave a box unticked, with a reason, ra
 ## Why: the VISION entry it serves
 
 <!--
-Quote the line in VISION.md's Direction this delivers, or the job it fixes ("Fix" or "Write").
-For a new kind of user or a new kind of feature, add the entry to VISION.md in this pull request
-and quote it here. A bug fix or test-only change can say so and skip to the checklist's last part.
+Quote the item in VISION.md's Now or Next this delivers, or the job it fixes ("Fix" or "Write").
+A new kind of user or a new group of templates is held (VISION.md's Direction): propose it in a
+pull request that changes only VISION.md, with its evidence, before any code. For another new
+kind of feature, add the entry to VISION.md in this pull request and quote it here. A bug fix or test-only change can say so and skip to the checklist's last part.
 -->
 
 > 
@@ -23,6 +24,7 @@ and quote it here. A bug fix or test-only change can say so and skip to the chec
 
 **Vision**
 - [ ] It serves the VISION entry quoted above, or adds or changes that entry in VISION.md in this pull request
+- [ ] It adds no new kind of user or group of templates (held until VISION lifts the hold), and what it adds for a group already served has evidence in VISION's What we've heard, or fixes the Fix job
 - [ ] It goes into the document, or works on it: not a workspace beside it (a brief, goals, a log, drafts for other platforms)
 - [ ] It doesn't touch a non-goal; or it says here which one it comes near, and the very good reason VISION asks for
 - [ ] It doesn't repeat a tool Intact already has (Word count, the accessibility check, Copy for the web, Fill in…); it extends that tool instead
@@ -45,7 +47,7 @@ and quote it here. A bug fix or test-only change can say so and skip to the chec
 
 **Words**
 - [ ] Every new interface string goes through `t()` and has its Indonesian in `src/locales/id.js`
-- [ ] README's Features, the About page (`src/views/AboutView.vue`) and VISION's Direction (✔ where it's done) say what changed, in the same words
+- [ ] README's Features, the About page (`src/views/AboutView.vue`) and VISION (the item ticked and moved from Now or Next to Done) say what changed, in the same words
 
 ## How it was tested
 
