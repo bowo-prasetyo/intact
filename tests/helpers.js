@@ -133,6 +133,8 @@ export function downloadNames(expected, browserName) {
 }
 
 export async function openInEditor(page, buffer, name = 'fixture.docx') {
+  // This helper is used repeatedly in lifecycle tests. Keep exactly one dialog handler per page.
+  page.removeAllListeners('dialog');
   page.on('dialog', (d) => d.accept());
   await page.goto('./');
   await page.setInputFiles('input[type=file]', { name, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer });
