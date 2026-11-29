@@ -178,6 +178,8 @@ export function canonicalize(page, xml) {
     const kids = (n) => [...n.childNodes].filter((c) => c.nodeType === 1 && !(isW(c) && IGNORED.has(c.localName)));
     const attrs = (el) => [...el.attributes]
       .filter((a) => !/^w:rsid|^w14:paraId$|^w14:textId$/.test(a.name) && !a.name.startsWith('xmlns'))
+      // xml:space="preserve" only keeps spaces at the ends of the text: without any, it says nothing.
+      .filter((a) => !(a.name === 'xml:space' && !/^\s|\s$/.test(el.textContent)))
       .map((a) => [a.name, a.value])
       .filter(([n, v]) => !(n === 'w:val' && ['1', 'true', 'on'].includes(v)))
       .sort();
