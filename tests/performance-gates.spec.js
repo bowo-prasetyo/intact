@@ -46,6 +46,7 @@ test('chromium heap remains bounded across repeated document lifecycles', async 
   test.skip(browserName !== 'chromium', 'Heap measurements require Chromium DevTools Protocol.');
   test.setTimeout(120_000);
   const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Runtime.enable');
   await cdp.send('HeapProfiler.enable');
   const fixture = await buildDocx('<w:p><w:r><w:t>Heap lifecycle fixture.</w:t></w:r></w:p>');
   const samples = [];
@@ -55,6 +56,7 @@ test('chromium heap remains bounded across repeated document lifecycles', async 
     await page.keyboard.press('End');
     await page.keyboard.type(' lifecycle-' + i);
     await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('.docx-page')).toHaveCount(0);
     await cdp.send('HeapProfiler.collectGarbage');
     const usage = await cdp.send('Runtime.getHeapUsage');
     samples.push(usage.usedSize);
