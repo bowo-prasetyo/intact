@@ -22,6 +22,7 @@ jobs:
           - { project: firefox, shard: 1/1 }
           - { project: webkit, shard: 1/2 }
           - { project: webkit, shard: 2/2 }
+          - { project: mobile-chromium, shard: 1/1 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
