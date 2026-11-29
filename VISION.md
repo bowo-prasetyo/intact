@@ -117,15 +117,176 @@ promises does.
   templates), not adding new kinds of content.
 - **Real documents decide.** Grow the test fixtures with documents written by Word, Google Docs and
   LibreOffice, and check output in Microsoft Word before each release.
-- **This document is the only door.** A change serves an entry in the Direction below, or changes
-  this document in the same pull request, where the change can be reviewed. The pull request
-  template (`.github/pull_request_template.md`) asks for the entry, and checks the promises, the
-  non-goals, translation and the README, About page and Direction. Notes in `docs/product/`
-  describe what this document already accepts; they don't decide what comes next.
+- **Evidence before scope.** A new kind of user, a new group of templates, or a feature for a
+  group already served needs evidence that someone wants it: feedback through the form, an issue,
+  or people asked (see What we've heard). A persona written here is a hypothesis until then.
+- **This document is the only door.** A change serves an entry in Now or Next below, or changes
+  this document in the same pull request, where the change can be reviewed. A new kind of user or
+  a new group of templates comes as a pull request that changes only this document, with its
+  evidence, reviewed before any code is written. The pull request template
+  (`.github/pull_request_template.md`) asks for the entry, and checks the promises, the non-goals,
+  translation and the README, About page and Direction. Notes in `docs/product/` describe what this
+  document already accepts; they don't decide what comes next. There is one order of work, the one
+  below: "P0" in a branch, a note or a document means Now, and nothing else ranks above it.
 
 ## Direction
 
-**Now — make the promises true and provable**
+Only what is still to do is here, in order, and each item says what it must show to be done. What
+has been delivered is in [Done](#done) at the end of this document, as the record of what this
+document accepted and, where it says so, why something was drawn out. When an item is done, it
+moves there, ticked, in the same pull request.
+
+**Hold: no new kinds of user, no new groups of templates.** Intact serves the four groups in Who
+it's for and the professions already in Done (students, public servants in Indonesia, teachers,
+reporters, executives, academics, technical writers, healthcare administrators, novelists). The
+hold lasts until Now is done and What we've heard has readings; it is lifted, or a group added, by
+a pull request that changes only this document, with its evidence. Fixes to the Fix job, and to
+anything already in Done, are not held.
+
+**Now — prove the fixing job on Word's own files**
+
+Fixing came first and still sets the bar, but the bar has been checked mostly against documents
+other programs wrote: one of the eleven documents in `tests/fixtures/` was written by Microsoft Word,
+and the documents people come to fix mostly were.
+
+1. **Word's own documents as fixtures.** At least ten anonymised documents written by Microsoft
+   Word, of the kinds people come to fix: a contract with tracked changes and comments, an HR
+   letter, a CV, a template with content controls, a form protected for filling in, a long report
+   with a table of contents, captions and cross-references, a letterhead with a logo in the header,
+   a document with sections of different paper, and two more from Word for Mac or Word for the
+   web. Also a Google Docs export and a document with SmartArt, still wanted from before. Done
+   when: each is in `tests/fixtures/` with its producer, version and feature inventory in its
+   README, and edited in every kind of place by `tests/fixtures.spec.js`.
+2. **What is made here, opened in Word and recorded.** Every starter template, and each kind of
+   thing made here (a table, a style, a section, a note, an equation, a citation, a redline),
+   opened in Microsoft Word and recorded as `docs/QUALITY_GATES.md`'s cross-application record
+   says: the application and its version, the system, the checksums, what differed. Done when:
+   each has a dated record in `docs/word-checks/`, and the first release, `v0.1.0`, is tagged
+   with them. After that, a release lists what was checked for it.
+3. **"Instant" as a number.** From the open and save times CI has recorded, a budget in seconds
+   for a typical document (10 to 30 pages, with tables, pictures and comments) and a ceiling for a
+   long one, each set from baselines on CI and on a low-memory phone. Done when:
+   `tests/performance-gates.spec.js` holds the budget instead of its 45-second ceiling, and the
+   headline's "in seconds" is what the budget says.
+4. **Hear from the people it's for.** The feedback link where the job ends, after a download or
+   Share, as well as on the About page: a plain link, nothing sent, as now. And five to ten people
+   from the four groups in Who it's for, asked how they fix and write documents today, and shown
+   Intact. Done when: at least five accounts are summarised, without names, in What we've heard,
+   and Trust and Speed have a first reading.
+5. **The editor's interface with a screen reader, by hand.** The matrix in
+   `docs/QUALITY_GATES.md` (NVDA, Narrator, VoiceOver, TalkBack) run against a production build.
+   Done when: each row has a dated result, and what it found is fixed or in the README's
+   Limitations.
+
+**Next — once Now is done, and as What we've heard decides**
+
+- **A README people can read.** What Intact does, its main limits and how to self-host, on a page
+  or two; the full list of features in `docs/FEATURES.md` and the About page, so what "Honest"
+  makes us say can be found. The pull request template points to the new home.
+- **A beachhead, decided.** Indonesia's public sector is the one market built out (the interface in
+  Indonesian, the naskah dinas, F4 and Folio, legal numbering). Either the whole interface in
+  Indonesian and the first offices asked, as item 4 asks the four groups, or no more built for it
+  until they are.
+- **The editor kept changeable.** `src/views/EditorView.vue` and `src/docx/DocxDocument.js` split
+  further, a part at a time, behind the same tests, so each change risks less of the round-trip.
+
+**Later**
+
+Nothing is planned. What we've heard decides what comes here.
+
+## How we'll know it's working
+
+- **Fidelity:** zero known round-trip regressions; the fixture set keeps growing, most of it
+  written by Word.
+- **Trust:** users report that recipients didn't notice anything unusual about the file.
+- **Speed:** a user goes from opening the page to downloading an edited file in under a minute,
+  and a typical document opens and saves within the budget Now sets.
+- **Writing:** a document started here (from a template or a blank page) opens in Word looking as
+  it did here, and its recipient can't tell another tool made it; the Word checks in
+  `docs/word-checks/` record it.
+
+Intact measures nothing itself: no analytics, ever ("Private"). Trust, speed and writing are heard
+from the people who use it, through the feedback form the About page links to
+(`.github/ISSUE_TEMPLATE/feedback.yml`), whose questions are these: which job, did the recipient
+notice anything, how long it took. It is a plain link: the form never asks for a document, and a
+self-hosted build can point it elsewhere or leave it out. **Speed** of the page itself is held by
+a test: the start page loads within its budget, without the document's engine.
+
+## What we've heard
+
+What people who fix or write documents have told us, through the feedback form, an issue or when
+asked, summarised without names. It is the evidence that "Evidence before scope" asks for, and the
+readings for the measures above.
+
+- **2026-11-29:** nothing yet. No issue has been opened and no feedback form sent. Every kind of
+  user in Done after the first four was added on what such a person was expected to need, not on
+  what one said; Now's item 4 is how that changes.
+
+## Name
+
+The product is called **Intact**, with the descriptor **"private .docx editor"** wherever there is
+room for it ("Intact — private .docx editor"). The name states the "Faithful" promise: the document
+comes back intact, with only your edits. It replaces "Office", which suggested a suite of
+applications and invited trademark questions. Use this one name everywhere: the header, the page
+title, the package name and the `Application` written into new documents.
+
+Call it an **editor**, never a "word processor". Writing everyday documents is part of the job now,
+but fixing documents is the job it is for first (Now is about proving it), and "editor" says so; "word processor"
+would promise everything Word does, which the non-goals rule out. "Editor" also keeps the
+descriptor clear of Word.
+
+## Brand colour
+
+The brand colour is **Intact Teal**, `#0e6467` (`--brand` and `--accent` in `src/style.css`, and
+the icon). Teal says calm, safe and checked, and it sits apart from Word's blue and from the colours
+that mean something in a document here: green and red (others' insertions and deletions), purple
+(your tracked changes), coral (comments) and yellow (find). Don't use teal for any of those, and
+don't bring Word's blue back into the interface. Document content keeps its own colours, such as
+Word's hyperlink blue and highlight colours.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--brand` | `#0e6467` | `#0b3f42` | Header bar, with white text |
+| `--accent` | `#0e6467` | `#5ec4bd` | Links, selected and focused controls |
+| `--active` | `#e0efee` | `#1d3b3c` | Selected item backgrounds |
+| `--hover` | `#eef3f3` | `#263033` | Hover backgrounds |
+| `--sheet-accent` / `--sheet-tint` / `--sheet-line` | `#0e6467` / `#e3f1f0` / `#9ccfcb` | same | Marks on the always-white page |
+| `--own-change` | `#6f2dbd` | `#c4a3ff` | Your tracked changes in the interface (the status bar); 7.5:1 on the surface in both |
+
+Every text pairing meets WCAG AA (white on `--brand` is 6.9:1 in light and 11.6:1 in dark).
+
+## Logo
+
+The mark is a page with a text cursor: the cursor is where you change what you need, the page is the
+rest, kept whole. The cursor is also the I of Intact. The wordmark is Inter Display SemiBold,
+outlined, so the logo needs no font.
+
+| File | Use |
+|---|---|
+| `public/logo.svg` / `public/logo-dark.svg` | Mark and wordmark, on light / dark backgrounds |
+| `public/favicon.svg` | Browser tab; follows the browser's light or dark theme |
+| `public/favicon.ico` | 16, 32 and 48 px, for browsers and tools without SVG icons |
+| `public/apple-touch-icon.png` | Home-screen icon, 180 px, white page on teal |
+| `.github/social-preview.png` | Link previews (Settings → Social preview), 1280 × 640 |
+
+In the app header the mark is drawn inline, reversed (white page, teal cursor). Keep clear space of
+at least the cursor's width around the logo; don't recolour it outside the brand colours, add
+effects, or put Word's "W" or blue near it.
+
+## Talking about Word
+
+Lead with what Intact does, not with Word. The start page headline is "Change what you need. Keep
+the rest intact.", and its lead line names both jobs: fixing a `.docx`, or starting a new one ready
+for Word. Mention Microsoft Word only to describe compatibility, in plain text and never in
+a heading or the name: "`.docx` files, the format Microsoft Word uses", not "Edit Word documents".
+
+## Done
+
+What Direction asked for and was delivered, in the order it was asked for, as it was written then.
+Lines that say what was left out, and why (dictation, a workspace beside the document, a clinical
+system), still hold: they mark where a non-goal met a real request.
+
+**The promises made true and provable**
 - Round-trip test suite in CI, gating deploys ✔
 - Tracked changes preserved (read-only) ✔
 - Undo/redo for all edits; live list numbering ✔
@@ -141,12 +302,11 @@ promises does.
   half-opened ✔; a save interrupted part way never leaves a broken file where the opened one was,
   and its draft survives ✔; fixtures for charts, OLE objects, custom XML, alternate content, nested
   tables, unusual numbering and sections with several headers, each with its producer ✔ (SmartArt
-  and Google Docs still wanted: only Word, and Google, write them); open and save times of large
-  documents recorded in CI before any budget is set ✔; the editor's own interface accessible,
-  checked automatically (axe-core, WCAG 2.1 AA) ✔ and with a screen reader by hand (still to do);
+  and Google Docs, still wanted, are in Now); open and save times of large documents recorded in CI before any budget is set ✔; the editor's own interface accessible,
+  checked automatically (axe-core, WCAG 2.1 AA) ✔ (with a screen reader by hand: in Now);
   a self-hosted deployment's response headers checked, not only documented ✔
 
-**Next — do the core job better**
+**The core job done better**
 - Edit text inside content controls (templates and forms); tick boxes, pick from lists and dates ✔
 - Start and end bulleted and numbered lists; Word's Enter, Backspace and Tab behaviour in lists and tables ✔
 - Paste with basic formatting (bold, italic, lists) instead of plain text only ✔
@@ -154,7 +314,7 @@ promises does.
 - Find and replace ✔
 - Show comments, headers, footers and notes read-only, in plain language ✔
 
-**Later — only if the job demands it**
+**Fixing, further**
 - Track your own edits as tracked changes ✔; review your changes before downloading ✔; Word's
   keyboard shortcuts ✔
 - Superscript, subscript and highlight ✔; show formatting marks (¶) ✔
@@ -220,7 +380,7 @@ promises does.
 - Tab stops in the Paragraph dialog, and tabs on the page at Word's stops ✔; a right-click menu ✔;
   Word's usual fonts after the document's own ✔; a DRAFT or CONFIDENTIAL watermark ✔
 
-**Later — writing everyday documents**
+**Writing everyday documents**
 - Starter templates on the start page: a letter, a memo, meeting minutes, a quote, an invoice, a CV
   and a report, each a Word document with placeholders to fill in ✔; each checked to be written in
   the order Word's schema requires, its parts related and typed ✔
@@ -303,76 +463,3 @@ promises does.
   and a sign-off table, and placeholders that each name one thing ✔. Administrative, not clinical:
   not clinical forms or decision support, an electronic signature or approval workflow, a records
   system or a compliance certification. Last on the start page, after the everyday templates
-
-## How we'll know it's working
-
-- **Fidelity:** zero known round-trip regressions; the fixture set keeps growing.
-- **Trust:** users report that recipients didn't notice anything unusual about the file.
-- **Speed:** a user goes from opening the page to downloading an edited file in under a minute.
-- **Writing:** a document started here (from a template or a blank page) opens in Word looking as
-  it did here, and its recipient can't tell another tool made it.
-
-Intact measures nothing itself: no analytics, ever ("Private"). Trust, speed and writing are heard
-from the people who use it, through the feedback form the About page links to
-(`.github/ISSUE_TEMPLATE/feedback.yml`), whose questions are these: which job, did the recipient
-notice anything, how long it took. It is a plain link: the form never asks for a document, and a
-self-hosted build can point it elsewhere or leave it out. **Speed** of the page itself is held by
-a test: the start page loads within its budget, without the document's engine.
-
-## Name
-
-The product is called **Intact**, with the descriptor **"private .docx editor"** wherever there is
-room for it ("Intact — private .docx editor"). The name states the "Faithful" promise: the document
-comes back intact, with only your edits. It replaces "Office", which suggested a suite of
-applications and invited trademark questions. Use this one name everywhere: the header, the page
-title, the package name and the `Application` written into new documents.
-
-Call it an **editor**, never a "word processor". Writing everyday documents is part of the job now,
-but fixing documents is still most of what it is used for, and "editor" says so; "word processor"
-would promise everything Word does, which the non-goals rule out. "Editor" also keeps the
-descriptor clear of Word.
-
-## Brand colour
-
-The brand colour is **Intact Teal**, `#0e6467` (`--brand` and `--accent` in `src/style.css`, and
-the icon). Teal says calm, safe and checked, and it sits apart from Word's blue and from the colours
-that mean something in a document here: green and red (others' insertions and deletions), purple
-(your tracked changes), coral (comments) and yellow (find). Don't use teal for any of those, and
-don't bring Word's blue back into the interface. Document content keeps its own colours, such as
-Word's hyperlink blue and highlight colours.
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--brand` | `#0e6467` | `#0b3f42` | Header bar, with white text |
-| `--accent` | `#0e6467` | `#5ec4bd` | Links, selected and focused controls |
-| `--active` | `#e0efee` | `#1d3b3c` | Selected item backgrounds |
-| `--hover` | `#eef3f3` | `#263033` | Hover backgrounds |
-| `--sheet-accent` / `--sheet-tint` / `--sheet-line` | `#0e6467` / `#e3f1f0` / `#9ccfcb` | same | Marks on the always-white page |
-| `--own-change` | `#6f2dbd` | `#c4a3ff` | Your tracked changes in the interface (the status bar); 7.5:1 on the surface in both |
-
-Every text pairing meets WCAG AA (white on `--brand` is 6.9:1 in light and 11.6:1 in dark).
-
-## Logo
-
-The mark is a page with a text cursor: the cursor is where you change what you need, the page is the
-rest, kept whole. The cursor is also the I of Intact. The wordmark is Inter Display SemiBold,
-outlined, so the logo needs no font.
-
-| File | Use |
-|---|---|
-| `public/logo.svg` / `public/logo-dark.svg` | Mark and wordmark, on light / dark backgrounds |
-| `public/favicon.svg` | Browser tab; follows the browser's light or dark theme |
-| `public/favicon.ico` | 16, 32 and 48 px, for browsers and tools without SVG icons |
-| `public/apple-touch-icon.png` | Home-screen icon, 180 px, white page on teal |
-| `.github/social-preview.png` | Link previews (Settings → Social preview), 1280 × 640 |
-
-In the app header the mark is drawn inline, reversed (white page, teal cursor). Keep clear space of
-at least the cursor's width around the logo; don't recolour it outside the brand colours, add
-effects, or put Word's "W" or blue near it.
-
-## Talking about Word
-
-Lead with what Intact does, not with Word. The start page headline is "Change what you need. Keep
-the rest intact.", and its lead line names both jobs: fixing a `.docx`, or starting a new one ready
-for Word. Mention Microsoft Word only to describe compatibility, in plain text and never in
-a heading or the name: "`.docx` files, the format Microsoft Word uses", not "Edit Word documents".
