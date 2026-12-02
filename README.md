@@ -14,6 +14,10 @@ here. The file is unzipped, parsed and rebuilt entirely in your browser.
 
 Where this is heading, and what it deliberately won't do, is in [VISION.md](VISION.md).
 
+Intact has two cousins, free and private like it: [Unsent](https://github.com/bowo-prasetyo/unsent) for files and
+[Unsaid](https://github.com/bowo-prasetyo/unsaid) for what you type. A PDF or picture dropped here can be opened in
+Unsent, and a Word document dropped on Unsent opens here, handed from tab to tab in the browser (see VISION.md, Family).
+
 Built with [Vue 3](https://vuejs.org/), [Vue Router](https://router.vuejs.org/) (hash mode, so it
 works on GitHub Pages without rewrites), [Vite](https://vite.dev/) and [JSZip](https://stuk.github.io/jszip/).
 

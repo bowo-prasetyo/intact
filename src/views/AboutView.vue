@@ -180,6 +180,15 @@
         Organisations can host it themselves: each release is a zip of static files, with checksums, a
         software bill of materials and a build attestation.
       </p>
+      <h2 id="family">The family</h2>
+      <p>
+        Intact has two cousins, made the same way: free, open source, and working on your device, with
+        nothing uploaded. <a :href="familyUrl('unsent')">Unsent</a> works on files: PDFs, images,
+        archives, Excel and data files, many at once. <a :href="familyUrl('unsaid')">Unsaid</a> works
+        on what you type or paste: text, JSON, numbers, units, colours and dates. A Word document
+        dropped on Unsent can be opened here, and a PDF or picture dropped here can be opened there: the
+        file goes from one tab to the other in your browser, never through a server.
+      </p>
       <template v-if="feedbackUrl">
         <h2 id="feedback">Feedback</h2>
         <p>
@@ -197,6 +206,7 @@
 
 <script setup>
 import AppHeader from '../components/AppHeader.vue';
+import { familyUrl } from '../family.js';
 import { SHORTCUTS } from '../editor/shortcuts.js';
 
 const version = __APP_VERSION__; // eslint-disable-line no-undef -- set by vite.config.js

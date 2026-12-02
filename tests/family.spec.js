@@ -1,0 +1,68 @@
+// The family (src/family.js): Unsent hands Intact a Word document over Intact's own tab protocol
+// (tabs.js), and Intact offers Unsent a file it can't open. The test build sets the family's origin
+// to this server; the other app's side is played by a page of the same origin.
+import { test, expect } from '@playwright/test';
+import { buildDocx } from './helpers.js';
+
+const para = (text) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`;
+
+test('a Word document handed over by Unsent opens, as from another tab', async ({ page, context }) => {
+  const bytes = [...await buildDocx(para('Dear hiring manager'))];
+  // Unsent's side (src/family/handoff.ts there): it answers on Intact's channel, sending the name too.
+  const unsent = await context.newPage();
+  await unsent.goto('./');
+  await unsent.evaluate((bytes) => {
+    const ch = new BroadcastChannel('intact-tabs');
+    const file = new File([new Uint8Array(bytes)], 'Cover_letter.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    ch.onmessage = ({ data }) => { if (data?.want === 'token-from-unsent') ch.postMessage({ token: 'token-from-unsent', file, name: file.name }); };
+  }, bytes);
+  await page.goto('./#/?receive=token-from-unsent');
+  await expect(page.locator('.docx-page')).toHaveText('Dear hiring manager');
+  await expect(page).toHaveTitle('Cover_letter.docx – Intact');
+});
+
+test('a PDF dropped on the start page is offered to Unsent, and handed over', async ({ page, context }) => {
+  await page.goto('./');
+  const dt = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['%PDF-1.7\n%%EOF\n'], 'scan.pdf', { type: 'application/pdf' }));
+    return dt;
+  });
+  await page.locator('.home').dispatchEvent('drop', { dataTransfer: dt });
+  await expect(page.getByRole('alert')).toContainText('scan.pdf isn’t a Word document, so Intact can’t open it. Unsent, from the same family');
+  const offer = page.getByTestId('unsent-offer');
+  const [tab] = await Promise.all([context.waitForEvent('page'), offer.getByRole('button', { name: 'Open it in Unsent' }).click()]);
+  const token = /^http:\/\/localhost:4173\/unsent\/#receive=([\w-]+)$/.exec(tab.url())?.[1];
+  expect(token).toBeTruthy();
+  // Unsent's side, asking on its channel as its start page does.
+  const got = await tab.evaluate((token) => new Promise((resolve) => {
+    const ch = new BroadcastChannel('unsent-tabs');
+    const timer = setTimeout(() => resolve(null), 5000);
+    ch.onmessage = async ({ data }) => {
+      if (data?.token !== token) return;
+      clearTimeout(timer);
+      resolve({ name: data.name, text: await data.file.text() });
+    };
+    ch.postMessage({ want: token });
+  }), token);
+  expect(got).toEqual({ name: 'scan.pdf', text: '%PDF-1.7\n%%EOF\n' });
+});
+
+test('an old .doc file gets the Word message, not Unsent', async ({ page }) => {
+  await page.goto('./');
+  const dt = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['x'], 'old.doc', { type: 'application/msword' }));
+    return dt;
+  });
+  await page.locator('.home').dispatchEvent('drop', { dataTransfer: dt });
+  await expect(page.getByRole('alert')).toContainText('Please choose a Word file');
+  await expect(page.getByTestId('unsent-offer')).toHaveCount(0);
+});
+
+test('the About page names the family', async ({ page }) => {
+  await page.goto('./#/about');
+  const family = page.locator('h2#family + p');
+  await expect(family.getByRole('link', { name: 'Unsent' })).toHaveAttribute('href', 'http://localhost:4173/unsent/');
+  await expect(family.getByRole('link', { name: 'Unsaid' })).toHaveAttribute('href', 'http://localhost:4173/unsaid/');
+});
