@@ -93,8 +93,8 @@
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <!-- A file Intact can't open but Unsent, from the same family, can: offer to take it there (family.js). -->
       <p v-if="unsentFile" class="family-offer" data-testid="unsent-offer">
-        <button v-if="canHandOff()" type="button" class="restore" @click="openInUnsent">{{ t('Open it in Unsent') }}</button>
-        <a v-else :href="familyUrl('unsent')">{{ t('Go to Unsent') }}</a>
+        <button v-if="canHandOff()" type="button" class="restore" @click="openInFamily">{{ familyApp === 'plumb' ? t('Open it in Plumb') : t('Open it in Unsent') }}</button>
+        <a v-else :href="familyUrl(familyApp)">{{ familyApp === 'plumb' ? t('Go to Plumb') : t('Go to Unsent') }}</a>
         <span v-if="unsentProblem" role="status">{{ unsentProblem }}</span>
       </p>
     </main>
@@ -110,7 +110,7 @@ import { openFile, newDocument, newFromStarter, openDraft, preloadEngine } from 
 import { STARTERS, localPaper } from '../docx/starters.js';
 import { listDrafts, deleteDraft, MAX_AGE } from '../drafts.js';
 import { receiveFile, draftsOpenElsewhere } from '../tabs.js';
-import { UNSENT_FILE, canHandOff, familyUrl, handOff } from '../family.js';
+import { PLUMB_FILE, UNSENT_FILE, canHandOff, familyUrl, handOff } from '../family.js';
 import { canOpenWithHandle, pickFileToOpen, handleOfDropped } from '../editor/fileHandles.js';
 
 const router = useRouter();
@@ -229,12 +229,16 @@ function cancelPassword() {
   Object.assign(pw, { open: false, value: '', error: '', task: null });
 }
 
-// A file for Unsent, the family's app for files, when one that isn't a Word document is opened here.
+// A file for another app of the family, when one that isn't a Word document is opened here: Unsent,
+// for files; Plumb, the sibling editor, for text files.
 const unsentFile = ref(null);
+const familyApp = ref('unsent');
 const unsentProblem = ref('');
-function openInUnsent() {
-  const result = handOff('unsent', unsentFile.value);
-  unsentProblem.value = result === 'opened' ? '' : t('Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Unsent yourself.');
+function openInFamily() {
+  const result = handOff(familyApp.value, unsentFile.value);
+  unsentProblem.value = result === 'opened' ? '' : familyApp.value === 'plumb'
+    ? t('Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Plumb yourself.')
+    : t('Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Unsent yourself.');
 }
 
 function load(file, handle = null) {
@@ -244,6 +248,13 @@ function load(file, handle = null) {
   if (!/\.(docx|dotx|docm|dotm)$/i.test(file.name)) {
     if (UNSENT_FILE.test(file.name)) {
       error.value = t('{name} isn’t a Word document, so Intact can’t open it. Unsent, from the same family, works on PDFs, images, archives and data files, on this device too.', { name: file.name });
+      familyApp.value = 'unsent';
+      unsentFile.value = file;
+      return;
+    }
+    if (PLUMB_FILE.test(file.name)) {
+      error.value = t('{name} isn’t a Word document, so Intact can’t open it. Plumb, its sibling, edits text files, on this device too.', { name: file.name });
+      familyApp.value = 'plumb';
       unsentFile.value = file;
       return;
     }

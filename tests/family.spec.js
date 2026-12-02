@@ -60,9 +60,35 @@ test('an old .doc file gets the Word message, not Unsent', async ({ page }) => {
   await expect(page.getByTestId('unsent-offer')).toHaveCount(0);
 });
 
+test('a Markdown file dropped on the start page is offered to Plumb, and handed over', async ({ page, context }) => {
+  await page.goto('./');
+  const dt = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['# Notes\n'], 'notes.md', { type: 'text/markdown' }));
+    return dt;
+  });
+  await page.locator('.home').dispatchEvent('drop', { dataTransfer: dt });
+  await expect(page.getByRole('alert')).toContainText('notes.md isn’t a Word document, so Intact can’t open it. Plumb, its sibling, edits text files');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByTestId('unsent-offer').getByRole('button', { name: 'Open it in Plumb' }).click()]);
+  const token = /^http:\/\/localhost:4173\/plumb\/#\/\?receive=([\w-]+)$/.exec(tab.url())?.[1];
+  expect(token).toBeTruthy();
+  const got = await tab.evaluate((token) => new Promise((resolve) => {
+    const ch = new BroadcastChannel('plumb-tabs');
+    const timer = setTimeout(() => resolve(null), 5000);
+    ch.onmessage = async ({ data }) => {
+      if (data?.token !== token) return;
+      clearTimeout(timer);
+      resolve({ name: data.name, text: await data.file.text() });
+    };
+    ch.postMessage({ want: token });
+  }), token);
+  expect(got).toEqual({ name: 'notes.md', text: '# Notes\n' });
+});
+
 test('the About page names the family', async ({ page }) => {
   await page.goto('./#/about');
   const family = page.locator('h2#family + p');
   await expect(family.getByRole('link', { name: 'Unsent' })).toHaveAttribute('href', 'http://localhost:4173/unsent/');
   await expect(family.getByRole('link', { name: 'Unsaid' })).toHaveAttribute('href', 'http://localhost:4173/unsaid/');
+  await expect(family.getByRole('link', { name: 'Plumb' })).toHaveAttribute('href', 'http://localhost:4173/plumb/');
 });
