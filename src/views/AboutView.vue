@@ -182,12 +182,14 @@
       </p>
       <h2 id="family">The family</h2>
       <p>
-        Intact has two cousins, made the same way: free, open source, and working on your device, with
-        nothing uploaded. <a :href="familyUrl('unsent')">Unsent</a> works on files: PDFs, images,
-        archives, Excel and data files, many at once. <a :href="familyUrl('unsaid')">Unsaid</a> works
-        on what you type or paste: text, JSON, numbers, units, colours and dates. A Word document
-        dropped on Unsent can be opened here, and a PDF or picture dropped here can be opened there: the
-        file goes from one tab to the other in your browser, never through a server.
+        Intact has a sibling and two cousins, made the same way: free, open source, and working on your
+        device, with nothing uploaded. <a :href="familyUrl('plumb')">Plumb</a>, its sibling, is the other
+        editor: it edits text files, Markdown and code with the same promise, that your file comes back
+        as it went in. <a :href="familyUrl('unsent')">Unsent</a> works on files: PDFs, images, archives,
+        Excel and data files, many at once. <a :href="familyUrl('unsaid')">Unsaid</a> works on what you
+        type or paste: text, JSON, numbers, units, colours and dates. A Word document dropped on Unsent
+        or Plumb can be opened here, and a PDF or a text file dropped here can be opened there: the file
+        goes from one tab to the other in your browser, never through a server.
       </p>
       <template v-if="feedbackUrl">
         <h2 id="feedback">Feedback</h2>

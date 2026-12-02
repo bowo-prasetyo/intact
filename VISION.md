@@ -285,18 +285,21 @@ a heading or the name: "`.docx` files, the format Microsoft Word uses", not "Edi
 
 ## Family
 
-Intact has two cousins, made by the same hands and the same way: [Unsent](https://github.com/bowo-prasetyo/unsent),
-for files (PDFs, images, archives, Excel and data files), and [Unsaid](https://github.com/bowo-prasetyo/unsaid), for
-what you type. All three are free and open source, run on the device, and live on one origin,
-`bowo-prasetyo.github.io`. Unsent and Unsaid are siblings, with a shared mark and paper; Intact keeps its own name,
-mark and teal, because a document editor is a different kind of product from a box of tools.
+Intact has a sibling and two cousins, made by the same hands and the same way:
+[Plumb](https://github.com/bowo-prasetyo/plumb), the other editor, for text files, with the same promise (your file
+comes back as it went in); and [Unsent](https://github.com/bowo-prasetyo/unsent), for files (PDFs, images, archives,
+Excel and data files), and [Unsaid](https://github.com/bowo-prasetyo/unsaid), for what you type. All four are free and
+open source, run on the device, and live on one origin, `bowo-prasetyo.github.io`. The editors (Intact, Plumb) keep
+their own names and marks; the toolboxes (Unsent, Unsaid) share theirs. Each has its own colour: Intact Teal, Plumb's
+brass, Unsent's indigo, Unsaid's plum.
 
 The family meets only where the jobs meet, and only through the file itself:
 
-- **A Word document dropped on Unsent** offers Intact, and is handed over over the same BroadcastChannel protocol
-  Intact's tabs use (`src/tabs.js`): Intact receives it unchanged.
-- **A PDF, picture or data file dropped on Intact** offers Unsent instead of only refusing it (`src/family.js`).
-- **The About page** names the cousins.
+- **A Word document dropped on Unsent or Plumb** offers Intact, and is handed over over the same BroadcastChannel
+  protocol Intact's tabs use (`src/tabs.js`): Intact receives it unchanged.
+- **A file dropped on Intact that isn't a Word document** offers the app that opens it instead of only refusing it
+  (`src/family.js`): Unsent for a PDF, picture or data file, Plumb for a text or Markdown file.
+- **The About page** names the family.
 
 This keeps every promise: the file goes from one tab to another in the browser, never through a server, and
 nothing is stored for it. It is not a workspace beside the document either (a non-goal): Intact links to the others,

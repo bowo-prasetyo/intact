@@ -1,5 +1,5 @@
-// Intact's family: Unsent, for files (PDFs, images, archives, data files), and Unsaid, for what you
-// type. All three are free, run on the device and live on one origin, https://bowo-prasetyo.github.io,
+// Intact's family: Plumb, its sibling, the editor for text files; Unsent, for files (PDFs, images,
+// archives, data files); and Unsaid, for what you type. All four are free, run on the device and live on one origin, https://bowo-prasetyo.github.io,
 // so a file can go from one to another over a BroadcastChannel without being uploaded or stored:
 //  1. the sending app keeps the file in memory and opens the receiving app in a new tab, with a
 //     one-time token in its address (`#receive=<token>`; Intact's own: `#/?receive=<token>`);
@@ -16,6 +16,7 @@ export const FAMILY_ORIGIN = import.meta.env.VITE_FAMILY_ORIGIN || 'https://bowo
 const APPS = {
   unsent: { path: '/unsent/', receive: (t) => `#receive=${t}` },
   unsaid: { path: '/unsaid/', receive: (t) => `#receive=${t}` },
+  plumb: { path: '/plumb/', receive: (t) => `#/?receive=${t}` },
 };
 
 /** A page of a family app, by its path under the app ('' for its home). */
@@ -28,6 +29,9 @@ export function canHandOff() {
 
 /** Files Unsent works on, by name: what "Open it in Unsent" is offered for. */
 export const UNSENT_FILE = /\.(pdf|png|jpe?g|webp|gif|bmp|heic|heif|avif|zip|xlsx|xlsm|csv|tsv|json|xml|ya?ml)$/i;
+
+/** Text files Plumb, the family's text editor, opens: what "Open it in Plumb" is offered for. */
+export const PLUMB_FILE = /\.(txt|md|markdown|text|log|rtf|html?|tex|rst|org|adoc)$/i;
 
 const HANDOFF_WAIT = 60_000;
 const pending = new Map();
