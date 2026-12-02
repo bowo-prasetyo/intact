@@ -36,7 +36,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    // The family's handoffs (src/family.js) work on one origin: in the tests, this server's.
+    command: 'VITE_FAMILY_ORIGIN=http://localhost:4173 npm run build && npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

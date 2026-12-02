@@ -283,6 +283,26 @@ the rest intact.", and its lead line names both jobs: fixing a `.docx`, or start
 for Word. Mention Microsoft Word only to describe compatibility, in plain text and never in
 a heading or the name: "`.docx` files, the format Microsoft Word uses", not "Edit Word documents".
 
+## Family
+
+Intact has two cousins, made by the same hands and the same way: [Unsent](https://github.com/bowo-prasetyo/unsent),
+for files (PDFs, images, archives, Excel and data files), and [Unsaid](https://github.com/bowo-prasetyo/unsaid), for
+what you type. All three are free and open source, run on the device, and live on one origin,
+`bowo-prasetyo.github.io`. Unsent and Unsaid are siblings, with a shared mark and paper; Intact keeps its own name,
+mark and teal, because a document editor is a different kind of product from a box of tools.
+
+The family meets only where the jobs meet, and only through the file itself:
+
+- **A Word document dropped on Unsent** offers Intact, and is handed over over the same BroadcastChannel protocol
+  Intact's tabs use (`src/tabs.js`): Intact receives it unchanged.
+- **A PDF, picture or data file dropped on Intact** offers Unsent instead of only refusing it (`src/family.js`).
+- **The About page** names the cousins.
+
+This keeps every promise: the file goes from one tab to another in the browser, never through a server, and
+nothing is stored for it. It is not a workspace beside the document either (a non-goal): Intact links to the others,
+it doesn't grow their features. A handoff is offered only on the family's origin; a copy hosted elsewhere shows the
+plain links.
+
 ## Done
 
 What Direction asked for and was delivered, in the order it was asked for, as it was written then.

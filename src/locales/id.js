@@ -773,4 +773,8 @@ export default {
   '{n} rows skipped (not entries: a word to replace with spaces, or nothing to replace it with)': '{n} baris dilewati (bukan entri: kata yang diganti berisi spasi, atau penggantinya kosong)',
   'From {name}:': 'Dari {name}:',
   'Choose OK to keep them.': 'Pilih OK untuk menyimpannya.',
+  '{name} isn’t a Word document, so Intact can’t open it. Unsent, from the same family, works on PDFs, images, archives and data files, on this device too.': '{name} bukan dokumen Word, jadi Intact tidak dapat membukanya. Unsent, dari keluarga yang sama, mengolah PDF, gambar, arsip, dan berkas data, juga di perangkat ini.',
+  'Open it in Unsent': 'Buka di Unsent',
+  'Go to Unsent': 'Buka Unsent',
+  'Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Unsent yourself.': 'Peramban Anda memblokir tab baru. Izinkan pop-up untuk situs ini, atau buka berkas itu di Unsent sendiri.',
 };

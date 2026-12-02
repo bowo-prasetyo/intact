@@ -14,6 +14,10 @@ here. The file is unzipped, parsed and rebuilt entirely in your browser.
 
 Where this is heading, and what it deliberately won't do, is in [VISION.md](VISION.md).
 
+Intact has two cousins, free and private like it: [Unsent](https://github.com/bowo-prasetyo/unsent) for files and
+[Unsaid](https://github.com/bowo-prasetyo/unsaid) for what you type. A PDF or picture dropped here can be opened in
+Unsent, and a Word document dropped on Unsent opens here, handed from tab to tab in the browser (see VISION.md, Family).
+
 Built with [Vue 3](https://vuejs.org/), [Vue Router](https://router.vuejs.org/) (hash mode, so it
 works on GitHub Pages without rewrites), [Vite](https://vite.dev/) and [JSZip](https://stuk.github.io/jszip/).
 
@@ -43,6 +47,9 @@ a version it can't read, and asks for the password of one encrypted with a passw
   files with macros (`.docm`, `.dotm`) open too and are saved as what they are (the header shows the
   extension). Macros are never run: a bar says the file contains them and that they are kept, as
   they are, and "Before you release" lists them
+- From the family: a Word document dropped on [Unsent](https://github.com/bowo-prasetyo/unsent) offers "Edit in Intact" and opens here,
+  handed over from its tab in the browser; and a PDF, picture or data file dropped on the start page, which Intact can't open,
+  says Unsent works on it and offers "Open it in Unsent". Nothing is uploaded or stored for it (see VISION.md, Family)
 - Start a new document from a template, as Word does when a template is opened to write with: a
   template opens with a bar that says downloading saves the template itself, and "Start a new
   document" makes it download as a `.docx` instead (a `.dotm` as a `.docm`, macros kept), only the

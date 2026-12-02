@@ -91,6 +91,12 @@
 
       <p v-if="busy" class="status" role="status">{{ pw.open ? t('Checking the password…') : t('Opening…') }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <!-- A file Intact can't open but Unsent, from the same family, can: offer to take it there (family.js). -->
+      <p v-if="unsentFile" class="family-offer" data-testid="unsent-offer">
+        <button v-if="canHandOff()" type="button" class="restore" @click="openInUnsent">{{ t('Open it in Unsent') }}</button>
+        <a v-else :href="familyUrl('unsent')">{{ t('Go to Unsent') }}</a>
+        <span v-if="unsentProblem" role="status">{{ unsentProblem }}</span>
+      </p>
     </main>
   </div>
 </template>
@@ -104,6 +110,7 @@ import { openFile, newDocument, newFromStarter, openDraft, preloadEngine } from 
 import { STARTERS, localPaper } from '../docx/starters.js';
 import { listDrafts, deleteDraft, MAX_AGE } from '../drafts.js';
 import { receiveFile, draftsOpenElsewhere } from '../tabs.js';
+import { UNSENT_FILE, canHandOff, familyUrl, handOff } from '../family.js';
 import { canOpenWithHandle, pickFileToOpen, handleOfDropped } from '../editor/fileHandles.js';
 
 const router = useRouter();
@@ -222,9 +229,24 @@ function cancelPassword() {
   Object.assign(pw, { open: false, value: '', error: '', task: null });
 }
 
+// A file for Unsent, the family's app for files, when one that isn't a Word document is opened here.
+const unsentFile = ref(null);
+const unsentProblem = ref('');
+function openInUnsent() {
+  const result = handOff('unsent', unsentFile.value);
+  unsentProblem.value = result === 'opened' ? '' : t('Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Unsent yourself.');
+}
+
 function load(file, handle = null) {
   if (!file) return;
+  unsentFile.value = null;
+  unsentProblem.value = '';
   if (!/\.(docx|dotx|docm|dotm)$/i.test(file.name)) {
+    if (UNSENT_FILE.test(file.name)) {
+      error.value = t('{name} isn’t a Word document, so Intact can’t open it. Unsent, from the same family, works on PDFs, images, archives and data files, on this device too.', { name: file.name });
+      unsentFile.value = file;
+      return;
+    }
     error.value = t('Please choose a Word file: .docx, or a .dotx template, or a .docm or .dotm with macros (older .doc files are not supported).');
     return;
   }
@@ -415,6 +437,8 @@ h1 { font-size: clamp(1.6rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing: 
 .starters-note { margin: 12px 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
 .status { margin-top: 24px; color: var(--muted); }
 .error { margin-top: 24px; color: var(--danger); }
+.family-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+.family-offer button { font: inherit; border-radius: 6px; padding: 5px 14px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); font-weight: 600; }
 .password {
   margin-top: 16px; text-align: left; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
 }
