@@ -2,7 +2,8 @@
 // (tabs.js), and Intact offers Unsent a file it can't open. The test build sets the family's origin
 // to this server; the other app's side is played by a page of the same origin.
 import { test, expect } from '@playwright/test';
-import { buildDocx } from './helpers.js';
+import { readFileSync } from 'node:fs';
+import { buildDocx, openInEditor } from './helpers.js';
 
 const para = (text) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`;
 
@@ -91,4 +92,22 @@ test('the About page names the family', async ({ page }) => {
   await expect(family.getByRole('link', { name: 'Unsent' })).toHaveAttribute('href', 'http://localhost:4173/unsent/');
   await expect(family.getByRole('link', { name: 'Unsaid' })).toHaveAttribute('href', 'http://localhost:4173/unsaid/');
   await expect(family.getByRole('link', { name: 'Plumb' })).toHaveAttribute('href', 'http://localhost:4173/plumb/');
+});
+
+test('family-pages.json lists the home of every app Intact links or hands files to', () => {
+  const list = JSON.parse(readFileSync(new URL('../src/family-pages.json', import.meta.url), 'utf8'));
+  expect(list.self).toBe('intact');
+  expect(list.page).toContain('{slug}');
+  for (const app of ['unsent', 'unsaid', 'plumb']) expect(list.links[app], app).toContain('');
+});
+
+test('the unsaved-changes list says clearing the shared site’s data removes it, for all four apps', async ({ page }) => {
+  await openInEditor(page, await buildDocx(para('The fee is due.')), 'fees.docx');
+  await page.locator('.docx-page p').first().click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Pay by Friday.');
+  await expect(page.locator('.statusbar .draft-status')).toHaveText('Changes kept on this device');
+  await page.reload();
+  const note = page.getByRole('region', { name: 'Unsaved changes on this device' }).getByTestId('shared-site-note');
+  await expect(note).toContainText('Intact shares its web address with Unsent, Unsaid and Plumb, so clearing that site’s data');
 });

@@ -1,0 +1,16 @@
+{
+  "$comment": "The family pages this app links or hands files to (\"\" is an app's home; a hash route counts as its home). scripts/check-family-links.mjs checks them on the live sites, and the other apps check that the pages they list here exist in this app's build.",
+  "self": "intact",
+  "page": "{slug}.html",
+  "links": {
+    "unsent": [
+      ""
+    ],
+    "unsaid": [
+      ""
+    ],
+    "plumb": [
+      ""
+    ]
+  }
+}

@@ -778,6 +778,7 @@ export default {
   'Go to Unsent': 'Buka Unsent',
   '{name} isn’t a Word document, so Intact can’t open it. Plumb, its sibling, edits text files, on this device too.': '{name} bukan dokumen Word, jadi Intact tidak dapat membukanya. Plumb, saudaranya, menyunting berkas teks, juga di perangkat ini.',
   'Open it in Plumb': 'Buka di Plumb',
+  'On bowo-prasetyo.github.io, Intact shares its web address with Unsent, Unsaid and Plumb, so clearing that site’s data in your browser removes these too. Download a document to keep it.': 'Di bowo-prasetyo.github.io, Intact berbagi alamat web dengan Unsent, Unsaid, dan Plumb, jadi menghapus data situs itu di peramban Anda juga menghapus yang ini. Unduh dokumen untuk menyimpannya.',
   'Go to Plumb': 'Buka Plumb',
   'Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Plumb yourself.': 'Peramban Anda memblokir tab baru. Izinkan pop-up untuk situs ini, atau buka berkas itu di Plumb sendiri.',
   'Your browser blocked the new tab. Allow pop-ups for this site, or open the file in Unsent yourself.': 'Peramban Anda memblokir tab baru. Izinkan pop-up untuk situs ini, atau buka berkas itu di Unsent sendiri.',

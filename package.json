@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "family-links": "node scripts/check-family-links.mjs src/family-pages.json",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

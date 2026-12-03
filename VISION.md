@@ -299,7 +299,8 @@ The family meets only where the jobs meet, and only through the file itself:
   protocol Intact's tabs use (`src/tabs.js`): Intact receives it unchanged.
 - **A file dropped on Intact that isn't a Word document** offers the app that opens it instead of only refusing it
   (`src/family.js`): Unsent for a PDF, picture or data file, Plumb for a text or Markdown file.
-- **The About page** names the family.
+- **The About page** names the family, and the unsaved-changes list says that clearing the shared address's data in the browser removes them, as it does the other apps' saved work.
+- **Checked in CI** (`.github/workflows/family-links.yml`): `src/family-pages.json` lists the family pages Intact links to, `scripts/check-family-links.mjs` (the same in all four apps) checks them on the live sites, and fails a pull request that removes a page another app lists for Intact.
 
 This keeps every promise: the file goes from one tab to another in the browser, never through a server, and
 nothing is stored for it. It is not a workspace beside the document either (a non-goal): Intact links to the others,
