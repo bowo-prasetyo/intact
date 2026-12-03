@@ -1,0 +1,32 @@
+name: Family links
+
+# Checks the links and handoffs between the family's four apps (Unsent, Unsaid, Intact, Plumb),
+# with scripts/check-family-links.mjs, the same script in all four repositories.
+# - Inbound (fails pull requests): every page another app lists for this one, in its
+#   family-pages.json on its main branch, is in this build.
+# - Outbound: every page in src/family-pages.json answers on the live site. A link can name a page
+#   that isn't deployed yet, so on pull requests and pushes this only warns; the daily run fails.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '11 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run family-links -- --outbound ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'error' || 'warn' }}

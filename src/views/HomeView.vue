@@ -22,6 +22,7 @@
       <section v-if="drafts.length" class="drafts" aria-labelledby="drafts-title">
         <h2 id="drafts-title">{{ t('Unsaved changes on this device') }}</h2>
         <p class="drafts-note">{{ t('Kept in this browser only, until you download or close the document, or for {days} days.', { days: maxDays }) }}</p>
+        <p class="drafts-note" data-testid="shared-site-note">{{ t('On bowo-prasetyo.github.io, Intact shares its web address with Unsent, Unsaid and Plumb, so clearing that site’s data in your browser removes these too. Download a document to keep it.') }}</p>
         <ul>
           <li v-for="d in drafts" :key="d.id">
             <span class="draft-name">{{ d.name }}</span>
