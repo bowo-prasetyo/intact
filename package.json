@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "playwright test"
+    "test": "playwright test",
+    "i18n:extract": "node scripts/i18n-messages.mjs"
   },
   "dependencies": {
     "jszip": "^3.10.2",

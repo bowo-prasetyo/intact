@@ -21,7 +21,7 @@
 
       <section v-if="drafts.length" class="drafts" aria-labelledby="drafts-title">
         <h2 id="drafts-title">{{ t('Unsaved changes on this device') }}</h2>
-        <p class="drafts-note">{{ t('Kept in this browser only, until you download or close the document, or for {days} days.', { days: maxDays }) }}</p>
+        <p class="drafts-note">{{ t('Kept in this browser only, until you download or close the document, or for {\{days}\} days.', { days: maxDays }) }}</p>
         <p class="drafts-note" data-testid="shared-site-note">{{ t('On bowo-prasetyo.github.io, Intact shares its web address with Unsent, Unsaid and Plumb, so clearing that site’s data in your browser removes these too. Download a document to keep it.') }}</p>
         <ul>
           <li v-for="d in drafts" :key="d.id">
@@ -31,8 +31,8 @@
             <!-- Being edited in another tab: restoring it here would make a second copy. -->
             <span v-if="openElsewhere.has(d.id)" class="draft-open" :title="t('This document is open in another tab of this browser: switch to that tab to go on with it')">{{ t('Open in another tab') }}</span>
             <template v-else>
-              <button type="button" class="restore" :disabled="busy" :aria-label="t('Restore {name}', { name: d.name })" @click="restore(d)">{{ t('Restore') }}</button>
-              <button type="button" class="discard" :disabled="busy" :aria-label="t('Discard the changes to {name}', { name: d.name })" @click="discard(d)">{{ t('Discard') }}</button>
+              <button type="button" class="restore" :disabled="busy" :aria-label="t('Restore {{name}}', { name: d.name })" @click="restore(d)">{{ t('Restore') }}</button>
+              <button type="button" class="discard" :disabled="busy" :aria-label="t('Discard the changes to {{name}}', { name: d.name })" @click="discard(d)">{{ t('Discard') }}</button>
             </template>
           </li>
         </ul>
@@ -64,7 +64,7 @@
       <form v-if="pw.open" class="password" aria-labelledby="pw-title" @submit.prevent="submitPassword" @keydown.esc="cancelPassword">
         <h2 id="pw-title">{{ t('Protected with a password') }}</h2>
         <p id="pw-what" class="password-note">{{ pw.text }}</p>
-        <label for="doc-password">{{ t('Password for {name}', { name: pw.name }) }}</label>
+        <label for="doc-password">{{ t('Password for {\{name}\}', { name: pw.name }) }}</label>
         <div class="password-row">
           <input id="doc-password" ref="pwInput" v-model="pw.value" type="password" autocomplete="off" spellcheck="false" required :disabled="busy" :aria-invalid="pw.error ? 'true' : 'false'" aria-describedby="pw-what pw-error" />
           <button type="submit" class="restore" :disabled="busy || !pw.value">{{ t('Open') }}</button>
@@ -104,7 +104,8 @@
 
 <script setup>
 import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from 'vue';
-import { t, lang } from '../i18n.js';
+import { t, msg, lang } from '../i18n.js';
+import { formatRelative } from '../locale.js';
 import { useRouter, useRoute } from 'vue-router';
 import AppHeader from '../components/AppHeader.vue';
 import { openFile, newDocument, newFromStarter, openDraft, preloadEngine } from '../store.js';
@@ -165,12 +166,7 @@ async function discard(d) {
   drafts.value = drafts.value.filter((x) => x.id !== d.id);
 }
 function ago(at) {
-  const relative = new Intl.RelativeTimeFormat(lang.value === 'id' ? 'id' : undefined, { numeric: 'auto' });
-  const minutes = Math.round((at - Date.now()) / 60000);
-  if (minutes > -1) return t('just now');
-  if (minutes > -60) return relative.format(minutes, 'minute');
-  if (minutes > -60 * 24) return relative.format(Math.round(minutes / 60), 'hour');
-  return relative.format(Math.round(minutes / 1440), 'day');
+  return at > Date.now() - 60000 ? t('just now') : formatRelative(at);
 }
 
 const ACCEPT = [
@@ -183,9 +179,9 @@ const ACCEPT = [
 
 // The promises from VISION.md. Keep them true: a claim here that a release breaks is a bug.
 const promises = [
-  { title: 'Private', text: 'never uploaded' },
-  { title: 'Faithful', text: 'only your edits change' },
-  { title: 'Instant', text: 'nothing to install' },
+  { title: msg('Private'), text: msg('never uploaded') },
+  { title: msg('Faithful'), text: msg('only your edits change') },
+  { title: msg('Instant'), text: msg('nothing to install') },
 ];
 
 // A password asked for: { open, name, text, value, error, task (opens the document with a password) }.
@@ -217,7 +213,7 @@ async function run(task, name = '') {
     console.error(e);
     Object.assign(pw, { open: false, value: '', error: '', task: null });
     // A file Intact recognises but can't open (encrypted, rights-managed, .doc) says so as it is.
-    error.value = ['UnreadableFileError', 'PasswordError'].includes(e.name) ? e.message : t('Could not open the document: {error}', { error: e.message });
+    error.value = ['UnreadableFileError', 'PasswordError'].includes(e.name) ? e.message : t('Could not open the document: {{error}}', { error: e.message });
   } finally {
     busy.value = false;
   }
@@ -248,13 +244,13 @@ function load(file, handle = null) {
   unsentProblem.value = '';
   if (!/\.(docx|dotx|docm|dotm)$/i.test(file.name)) {
     if (UNSENT_FILE.test(file.name)) {
-      error.value = t('{name} isn’t a Word document, so Intact can’t open it. Unsent, from the same family, works on PDFs, images, archives and data files, on this device too.', { name: file.name });
+      error.value = t('{{name}} isn’t a Word document, so Intact can’t open it. Unsent, from the same family, works on PDFs, images, archives and data files, on this device too.', { name: file.name });
       familyApp.value = 'unsent';
       unsentFile.value = file;
       return;
     }
     if (PLUMB_FILE.test(file.name)) {
-      error.value = t('{name} isn’t a Word document, so Intact can’t open it. Plumb, its sibling, edits text files, on this device too.', { name: file.name });
+      error.value = t('{{name}} isn’t a Word document, so Intact can’t open it. Plumb, its sibling, edits text files, on this device too.', { name: file.name });
       familyApp.value = 'plumb';
       unsentFile.value = file;
       return;
@@ -323,14 +319,14 @@ const paper = localPaper();
 // Indonesian, then the English ones; else the English ones, then the English ones for teachers;
 // last, in both, the healthcare administration templates (in English).
 const starterGroups = computed(() => {
-  const healthcare = { id: 'health', title: 'Healthcare administration', starters: STARTERS.filter((s) => s.group === 'health'), note: t('Administrative templates, not clinical forms or a compliance certification: follow your organisation’s policies and privacy rules. Before sharing one, File > Inspect document checks for comments, tracked changes, hidden text and personal information.') };
-  const english = { id: 'en', title: lang.value === 'id' ? 'Other templates (in English)' : 'Or start from a template', starters: STARTERS.filter((s) => !s.lang && !s.group), note: t('{paper} paper, as used where you are. Fill in the [placeholders] once, for everywhere they appear.', { paper }) };
+  const healthcare = { id: 'health', title: msg('Healthcare administration'), starters: STARTERS.filter((s) => s.group === 'health'), note: t('Administrative templates, not clinical forms or a compliance certification: follow your organisation’s policies and privacy rules. Before sharing one, File > Inspect document checks for comments, tracked changes, hidden text and personal information.') };
+  const english = { id: 'en', title: lang.value === 'id' ? msg('Other templates (in English)') : msg('Or start from a template'), starters: STARTERS.filter((s) => !s.lang && !s.group), note: t('{{paper}} paper, as used where you are. Fill in the [placeholders] once, for everywhere they appear.', { paper }) };
   if (lang.value !== 'id') {
-    return [english, { id: 'teach', title: 'For teachers', starters: STARTERS.filter((s) => !s.lang && s.group === 'teach'), note: t('Tests number their questions and choices as Word does; the letter to parents is ready for Mail merge from a class list.') }, healthcare];
+    return [english, { id: 'teach', title: msg('For teachers'), starters: STARTERS.filter((s) => !s.lang && s.group === 'teach'), note: t('Tests number their questions and choices as Word does; the letter to parents is ready for Mail merge from a class list.') }, healthcare];
   }
   return [
-    { id: 'id', title: 'Official documents (Tata Naskah Dinas)', starters: STARTERS.filter((s) => s.lang === 'id' && !s.group), note: t('A4 paper, as the rules for official documents ask; F4 and Folio are in Page setup. Fill in the [placeholders] once, for everywhere they appear.') },
-    { id: 'guru', title: 'For teachers (Kurikulum Merdeka)', starters: STARTERS.filter((s) => s.lang === 'id' && s.group === 'teach'), note: t('A4 paper. The test numbers its questions and choices as Word does; the letter to parents is ready for Mail merge from a class list.') },
+    { id: 'id', title: msg('Official documents (Tata Naskah Dinas)'), starters: STARTERS.filter((s) => s.lang === 'id' && !s.group), note: t('A4 paper, as the rules for official documents ask; F4 and Folio are in Page setup. Fill in the [placeholders] once, for everywhere they appear.') },
+    { id: 'guru', title: msg('For teachers (Kurikulum Merdeka)'), starters: STARTERS.filter((s) => s.lang === 'id' && s.group === 'teach'), note: t('A4 paper. The test numbers its questions and choices as Word does; the letter to parents is ready for Mail merge from a class list.') },
     english,
     healthcare,
   ];

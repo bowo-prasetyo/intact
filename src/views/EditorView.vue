@@ -71,11 +71,11 @@
         aria-controls="editor-toolbar"
         :title="t(tab.title)"
         @click="setRibbonTab(tab.id)"
-      >{{ t(tab.label) }}<span v-if="tab.id === 'review' && changes.total && ribbonTab !== 'review'" class="tab-badge" :aria-label="t(changes.total === 1 ? ', {n} tracked change' : ', {n} tracked changes', { n: changes.total })">{{ changes.total }}</span></button>
+      >{{ t(tab.label) }}<span v-if="tab.id === 'review' && changes.total && ribbonTab !== 'review'" class="tab-badge" :aria-label="t(changes.total === 1 ? ', {{n}} tracked change' : ', {{n}} tracked changes', { n: changes.total })">{{ changes.total }}</span></button>
       <span class="ribbon-spacer" />
       <button type="button" class="ribbon-mode" :title="t('Show every tool at once, in one toolbar without tabs')" @click="setRibbon(false)">{{ t('All tools') }}</button>
     </div>
-    <div id="editor-toolbar" ref="toolbarEl" class="toolbar" :class="{ ribbon, 'review-first': reviewFirst }" :data-active="ribbon ? ribbonTab : null" role="toolbar" :aria-label="ribbon ? t('{tab} tools', { tab: t(RIBBON_TABS.find((x) => x.id === ribbonTab).label) }) : t('Editing and review')" :aria-labelledby="ribbon ? `ribbon-tab-${ribbonTab}` : null" @mousedown="keepFocus">
+    <div id="editor-toolbar" ref="toolbarEl" class="toolbar" :class="{ ribbon, 'review-first': reviewFirst }" :data-active="ribbon ? ribbonTab : null" role="toolbar" :aria-label="ribbon ? t('{{tab}} tools', { tab: t(RIBBON_TABS.find((x) => x.id === ribbonTab).label) }) : t('Editing and review')" :aria-labelledby="ribbon ? `ribbon-tab-${ribbonTab}` : null" @mousedown="keepFocus">
       <div class="tb-group">
       <fieldset class="group" :disabled="textLocked" :title="textLocked ? lockMessage : null">
       <button type="button" class="ph ur" :title="t('Undo (Ctrl+Z)')" :aria-label="t('Undo')" @click="undo">↶</button>
@@ -96,13 +96,13 @@
       </select>
       <select data-tab="home" class="font-choice" :value="fontValue" :aria-label="t('Font')" :title="t('Font: the document’s own fonts first, then Word’s usual ones')" @change="applyFont($event.target.value)">
         <option v-if="!fontValue" value="" disabled hidden>{{ state.font }}</option>
-        <optgroup label="Theme fonts">
+        <optgroup :label="t('Theme fonts')">
           <option v-for="f in fontChoices.filter((x) => x.group === 'theme')" :key="f.value" :value="f.value">{{ f.label }}</option>
         </optgroup>
         <optgroup v-if="fontChoices.some((x) => x.group === 'document')" :label="t('In this document')">
           <option v-for="f in fontChoices.filter((x) => x.group === 'document')" :key="f.value" :value="f.value">{{ f.label }}</option>
         </optgroup>
-        <optgroup label="Other fonts">
+        <optgroup :label="t('Other fonts')">
           <option v-for="f in fontChoices.filter((x) => x.group === 'standard')" :key="f.value" :value="f.value" :style="{ fontFamily: `'${f.name}'` }">{{ f.label }}</option>
         </optgroup>
       </select>
@@ -111,7 +111,7 @@
         <optgroup v-if="sizeChoices.used.length" :label="t('In this document')">
           <option v-for="z in sizeChoices.used" :key="`u${z}`" :value="String(z)">{{ z }}</option>
         </optgroup>
-        <optgroup label="Other sizes">
+        <optgroup :label="t('Other sizes')">
           <option v-for="z in sizeChoices.others" :key="`o${z}`" :value="String(z)">{{ z }}</option>
         </optgroup>
       </select>
@@ -711,7 +711,7 @@
       <label class="apply-to">{{ t('Apply to') }}
         <select v-model="pageDialog.scope" :aria-label="t('Apply paper and margins to')">
           <option value="whole">{{ t('Whole document') }}</option>
-          <option v-if="pageDialog.sections > 1" value="section">{{ t('This section ({n} of {total})', { n: pageDialog.sectionNo, total: pageDialog.sections }) }}</option>
+          <option v-if="pageDialog.sections > 1" value="section">{{ t('This section ({\{n}\} of {\{total}\})', { n: pageDialog.sectionNo, total: pageDialog.sections }) }}</option>
           <option value="forward">{{ t('This point forward') }}</option>
           <option v-if="pageDialog.selected" value="selected">{{ t('Selected text') }}</option>
         </select>
@@ -763,7 +763,7 @@
           </select>
         </label>
         <template v-if="pageDialog.cols > 1">
-          <label>{{ t('Spacing') }} ({{ pageDialog.unit }}) <input v-model.number="pageDialog.colSpace" type="number" min="0" step="0.1" :aria-label="t('Spacing between columns ({unit})', { unit: pageDialog.unit })" /></label>
+          <label>{{ t('Spacing') }} ({{ pageDialog.unit }}) <input v-model.number="pageDialog.colSpace" type="number" min="0" step="0.1" :aria-label="t('Spacing between columns ({{unit}})', { unit: pageDialog.unit })" /></label>
           <label class="check"><input v-model="pageDialog.colSep" type="checkbox" /> {{ t('Line between') }}</label>
         </template>
         <p v-if="pageDialog.colUnequal" class="note">{{ t('These columns have widths of their own: changed here, they become equal.') }}</p>
@@ -991,8 +991,8 @@
     </div>
 
     <!-- A password: to protect the document with (or change, or take off), or to read a version to compare. -->
-    <form v-if="pwDialog.open" class="chooser author-dialog drop-offer password-dialog" role="dialog" :aria-label="pwDialog.mode === 'compare' ? t('Password for {name}', { name: pwDialog.file.name }) : passwordProtected ? t('Change or remove password') : t('Protect with password')" @submit.prevent="confirmPasswordDialog" @keydown.esc="closePasswordDialog">
-      <p class="pw-title"><strong>{{ pwDialog.mode === 'compare' ? t('Password for {name}', { name: pwDialog.file.name }) : passwordProtected ? t('Change or remove password') : t('Protect with password') }}</strong></p>
+    <form v-if="pwDialog.open" class="chooser author-dialog drop-offer password-dialog" role="dialog" :aria-label="pwDialog.mode === 'compare' ? t('Password for {{name}}', { name: pwDialog.file.name }) : passwordProtected ? t('Change or remove password') : t('Protect with password')" @submit.prevent="confirmPasswordDialog" @keydown.esc="closePasswordDialog">
+      <p class="pw-title"><strong>{{ pwDialog.mode === 'compare' ? t('Password for {\{name}\}', { name: pwDialog.file.name }) : passwordProtected ? t('Change or remove password') : t('Protect with password') }}</strong></p>
       <p id="pw-note" class="pw-note">{{ pwDialog.mode === 'compare'
         ? t('The other version is encrypted. Enter its password to compare it: it is checked on this device and never sent anywhere.')
         : t('Anyone who opens the downloaded file, in Word or here, needs this password. Keep it safe: a lost password can’t be recovered, and nor can the document. It stays on this device.') }}</p>
@@ -1079,9 +1079,9 @@
     <!-- As Word's Insert Page Number (Top of Page, Bottom of Page) and Edit Header / Edit Footer. -->
     <div v-if="pageNumberMenu.open" ref="pageNumberMenuEl" class="change-menu insert-menu page-number-menu" role="menu" :aria-label="t('Page number and header')" :style="{ left: `${pageNumberMenu.x}px`, top: `${pageNumberMenu.y}px` }" @mousedown.prevent @keydown.esc="closePageNumberMenu(true)" @keydown="onMenuArrows">
       <p class="menu-label" role="presentation">{{ t('Top of page (header)') }}</p>
-      <button v-for="a in PAGE_NUMBER_ALIGNS" :key="`header-${a.value}`" type="button" role="menuitem" :aria-label="t('Page number at the top, {where}', { where: t(a.label).toLowerCase() })" @click="pageNumberAt('header', a.value)">{{ t(a.label) }}<span v-if="a.value === 'right'" class="hint">{{ t('Surname 1 (MLA)') }}</span></button>
+      <button v-for="a in PAGE_NUMBER_ALIGNS" :key="`header-${a.value}`" type="button" role="menuitem" :aria-label="t('Page number at the top, {{where}}', { where: t(a.label).toLowerCase() })" @click="pageNumberAt('header', a.value)">{{ t(a.label) }}<span v-if="a.value === 'right'" class="hint">{{ t('Surname 1 (MLA)') }}</span></button>
       <p class="menu-label" role="presentation">{{ t('Bottom of page (footer)') }}</p>
-      <button v-for="a in PAGE_NUMBER_ALIGNS" :key="`footer-${a.value}`" type="button" role="menuitem" :aria-label="t('Page number at the bottom, {where}', { where: t(a.label).toLowerCase() })" @click="pageNumberAt('footer', a.value)">{{ t(a.label) }}</button>
+      <button v-for="a in PAGE_NUMBER_ALIGNS" :key="`footer-${a.value}`" type="button" role="menuitem" :aria-label="t('Page number at the bottom, {{where}}', { where: t(a.label).toLowerCase() })" @click="pageNumberAt('footer', a.value)">{{ t(a.label) }}</button>
       <button type="button" role="menuitem" class="menu-sep" @click="openPageNumberFormat">{{ t('Format page numbers…') }}<span class="hint">{{ t('Number format, and where numbering starts') }}</span></button>
       <button type="button" role="menuitem" class="menu-sep" @click="editHeaderFooter('header')">{{ t('Edit header') }}<span class="hint">{{ t('Text on every page, at the top') }}</span></button>
       <button type="button" role="menuitem" @click="editHeaderFooter('footer')">{{ t('Edit footer') }}<span class="hint">{{ t('Text on every page, at the bottom') }}</span></button>
@@ -1092,7 +1092,7 @@
     <form v-if="numDialog.open" ref="numDialogEl" class="chooser author-dialog para-dialog page-dialog" role="dialog" :aria-label="t('Page number format')" :style="{ left: `${numDialog.x}px`, top: `${numDialog.y}px`, maxHeight: `calc(100vh - ${numDialog.y + 8}px)` }" novalidate @submit.prevent="applyPageNumberFormat" @keydown.esc="closePageNumberFormat">
       <label class="apply-to">{{ t('Apply to') }}
         <select v-model="numDialog.scope" :aria-label="t('Apply page number format to')">
-          <option v-if="numDialog.sections > 1" value="section">{{ t('This section ({n} of {total})', { n: numDialog.sectionNo, total: numDialog.sections }) }}</option>
+          <option v-if="numDialog.sections > 1" value="section">{{ t('This section ({\{n}\} of {\{total}\})', { n: numDialog.sectionNo, total: numDialog.sections }) }}</option>
           <option value="whole">{{ t('Whole document') }}</option>
           <option v-if="numDialog.canSplit" value="forward">{{ t('This point forward') }}</option>
         </select>
@@ -1251,14 +1251,14 @@
 
     <footer class="statusbar">
       <span :title="`${chars.withSpaces} characters with spaces, ${chars.withoutSpaces} without`"><button type="button" class="word-count" :class="{ over: overTarget }" :aria-label="`${wordCountText} – ${t('Word count, length and readability')}`" @click="openWordCount">{{ wordCountText }}</button></span>
-      <button v-if="lengthTarget.headline && headline" type="button" class="headline-count" :class="{ over: headline.chars > lengthTarget.headline }" :title="headlineTitle" @click="openWordCount">{{ t('Headline {chars} / {limit}', { chars: headline.chars, limit: lengthTarget.headline }) }}</button>
+      <button v-if="lengthTarget.headline && headline" type="button" class="headline-count" :class="{ over: headline.chars > lengthTarget.headline }" :title="headlineTitle" @click="openWordCount">{{ t('Headline {\{chars}\} / {\{limit}\}', { chars: headline.chars, limit: lengthTarget.headline }) }}</button>
       <button type="button" class="nav-toggle" :aria-pressed="navOpen" :title="t('Headings: move around the document by its headings, as Word’s Navigation pane')" @click="toggleNav">{{ t('Headings') }}</button>
       <button v-if="pageCount" type="button" class="page-count" :aria-pressed="showPageBreaks" :title="pageCountTitle" :aria-label="`About ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}: show where the pages break`" @click="togglePageBreaks">≈ {{ pageCount }} {{ pageCount === 1 ? t('page') : t('pages') }}</button>
       <button type="button" class="smart-typing" :aria-pressed="autoFormat" :title="autoFormat ? 'As you type, as in Word: &quot; and \' give curly quotes, -- a dash, ... an ellipsis, (c) ©, --&gt; an arrow, 1. or * then a space at the start of a paragraph a list, and a web or e-mail address then a space a link – click to type them as they are' : 'Quotes, dashes, ellipses, list numbers and addresses are typed as they are – click to format them as you type, as in Word'" @click="toggleAutoFormat">AutoFormat: {{ autoFormat ? 'on' : 'off' }}</button>
       <!-- Word's AutoCorrect Options, which hold AutoFormat As You Type too: your entries and common typos. -->
       <button type="button" class="smart-typing" :aria-label="t('AutoCorrect options')" :title="t('AutoCorrect: your own words to replace as you type (cllr → Councillor), and common typos')" @click="openAutoCorrect">{{ t('AutoCorrect') }}</button>
       <span v-if="fontsMissing.length" class="fonts-missing" :title="`Not on this device, so shown in another font: ${fontsMissing.join(', ')}. The document keeps them: the text looks as it should in Word on a computer that has them.`">{{ fontsMissing.length === 1 ? `Font shown with a substitute: ${fontsMissing[0]}` : `${fontsMissing.length} fonts shown with substitutes` }}</span>
-      <button v-if="tracking" type="button" class="tracking-status" :title="t('Change your name on tracked changes')" @click="openAuthorDialog">{{ t('Tracking changes as {name}', { name: author }) }}</button>
+      <button v-if="tracking" type="button" class="tracking-status" :title="t('Change your name on tracked changes')" @click="openAuthorDialog">{{ t('Tracking changes as {\{name}\}', { name: author }) }}</button>
       <span v-if="draftKept" class="draft-status" :title="draftTitle">{{ t('Changes kept on this device') }}</span>
       <span role="status" aria-live="polite" :title="message || null">{{ message }}</span>
       <span class="zoom" role="group" :aria-label="t('Zoom')">
@@ -1292,7 +1292,8 @@ import NewStyleDialog from '../components/NewStyleDialog.vue';
 import IndexEntryDialog from '../components/IndexEntryDialog.vue';
 import NavigationPane from '../components/NavigationPane.vue';
 import { tocXml, indexXml, xeInstr, tableOfFiguresXml, captionXml, bibliographyXml, citationXml, citationStyle, CITATION_STYLES } from '../docx/references.js';
-import { t, lang } from '../i18n.js';
+import { t, msg, lang } from '../i18n.js';
+import { formatDate, languageDisplayName } from '../locale.js';
 import CompareDialog from '../components/CompareDialog.vue';
 import { nextVersionName, initialsOf } from '../editor/versionName.js';
 import { evaluateFormula, formatResult, formulaInstr, parseCellNumber, separators, FORMULA_FUNCTIONS } from '../docx/formulas.js';
@@ -1383,7 +1384,7 @@ const baseName = ref(doc.name.replace(/\.(docx|dotx|docm|dotm)$/i, ''));
 // A template can be made into a new document instead (see templateBar below).
 const fromTemplate = ref(doc.fromTemplate);
 const fileExt = computed(() => (fromTemplate.value, doc.format.ext));
-const extTitle = computed(() => ({ docx: 'Word document', dotx: 'Word template', docm: 'Word document with macros', dotm: 'Word template with macros' }[fileExt.value]));
+const extTitle = computed(() => ({ docx: t('Word document'), dotx: t('Word template'), docm: t('Word document with macros'), dotm: t('Word template with macros') }[fileExt.value]));
 // The document's own paragraph styles, offered in the style menu after the built-in ones.
 const styleChoices = ref([]);
 const knownBlock = computed(() => ['normal', 'title', 'h1', 'h2', 'h3'].includes(state.block)
@@ -1524,7 +1525,7 @@ const labelChip = computed(() => {
   const { label, marking } = doc.properties || {};
   if (label) {
     const how = { privileged: 'chosen by a person', standard: 'applied by default or automatically' }[(label.method || '').toLowerCase()];
-    const when = label.date && !Number.isNaN(Date.parse(label.date)) ? new Date(label.date).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '';
+    const when = label.date && !Number.isNaN(Date.parse(label.date)) ? formatDate(new Date(label.date), { dateStyle: 'medium' }) : '';
     const marks = label.markings.filter((m) => m !== 'encryption');
     return {
       text: label.name || 'Sensitivity label',
@@ -1589,7 +1590,7 @@ function replaceWithSynonym(word) {
   undoStack.commit();
   markDirty();
   const tracked = tracking.value ? t(' (tracked)') : '';
-  message.value = was ? t('“{old}” replaced with “{new}”{tracked}', { old: was, new: text, tracked }) : t('“{new}” inserted{tracked}', { new: text, tracked });
+  message.value = was ? t('“{{old}}” replaced with “{{new}}”{{tracked}}', { old: was, new: text, tracked }) : t('“{{new}}” inserted{{tracked}}', { new: text, tracked });
 }
 
 // ------------------------------------------------------------------ AutoCorrect entries
@@ -1632,25 +1633,25 @@ function copyForWeb(kind, selection = false) {
     message.value = t('The browser didn’t copy: try again from the menu');
     return;
   }
-  const what = [left.pictures && t(left.pictures === 1 ? '1 picture' : '{n} pictures', { n: left.pictures }), left.textBoxes && t(left.textBoxes === 1 ? '1 text box' : '{n} text boxes', { n: left.textBoxes }),
-    left.notes && t(left.notes === 1 ? '1 note' : '{n} notes', { n: left.notes }), left.equations && t(left.equations === 1 ? '1 equation' : '{n} equations', { n: left.equations })].filter(Boolean);
-  const counted = t(blocks.length === 1 ? '1 paragraph' : '{n} paragraphs', { n: blocks.length });
-  message.value = `${kind === 'markdown' ? t(meta ? 'Copied as Markdown: {what}, after front matter from the document’s properties (title, description, keywords)' : 'Copied as Markdown: {what}', { what: counted }) : t('Copied for the web: {what}, with headings, bold, italic, links and lists – paste it into your site’s editor or an e-mail', { what: counted })}${what.length ? t(' · left out: {what}', { what: what.join(', ') }) : ''}`;
+  const what = [left.pictures && t(left.pictures === 1 ? '1 picture' : '{{n}} pictures', { n: left.pictures }), left.textBoxes && t(left.textBoxes === 1 ? '1 text box' : '{{n}} text boxes', { n: left.textBoxes }),
+    left.notes && t(left.notes === 1 ? '1 note' : '{{n}} notes', { n: left.notes }), left.equations && t(left.equations === 1 ? '1 equation' : '{{n}} equations', { n: left.equations })].filter(Boolean);
+  const counted = t(blocks.length === 1 ? '1 paragraph' : '{{n}} paragraphs', { n: blocks.length });
+  message.value = `${kind === 'markdown' ? t(meta ? 'Copied as Markdown: {{what}}, after front matter from the document’s properties (title, description, keywords)' : 'Copied as Markdown: {{what}}', { what: counted }) : t('Copied for the web: {{what}}, with headings, bold, italic, links and lists – paste it into your site’s editor or an e-mail', { what: counted })}${what.length ? t(' · left out: {{what}}', { what: what.join(', ') }) : ''}`;
 }
 
 // ------------------------------------------------------------------ word count and length
 
 // What the status bar's word count shows, which starts its name too (the name holds what is seen).
-const wordCountText = computed(() => t('{words} words · {chars} characters', {
-  words: selectedWords.value != null ? t('{n} of {total}', { n: selectedWords.value, total: words.value }) : lengthTarget.words ? `${words.value} / ${lengthTarget.words}` : words.value,
-  chars: selectedChars.value != null ? t('{n} of {total}', { n: selectedChars.value, total: chars.withSpaces }) : chars.withSpaces,
+const wordCountText = computed(() => t('{{words}} words · {{chars}} characters', {
+  words: selectedWords.value != null ? t('{{n}} of {{total}}', { n: selectedWords.value, total: words.value }) : lengthTarget.words ? `${words.value} / ${lengthTarget.words}` : words.value,
+  chars: selectedChars.value != null ? t('{{n}} of {{total}}', { n: selectedChars.value, total: chars.withSpaces }) : chars.withSpaces,
 }));
 const overTarget = computed(() => selectedWords.value == null && !!lengthTarget.words && words.value > lengthTarget.words);
 const headlineTitle = computed(() => {
   const h = headline.value;
   if (!h || !lengthTarget.headline) return '';
   const d = lengthTarget.headline - h.chars;
-  return `${t('Headline: {chars} characters, with spaces – “{text}”', { chars: h.chars, text: h.text })}. ${d >= 0 ? t('{n} to spare', { n: d }) : t('{n} over the limit', { n: -d })}`;
+  return `${t('Headline: {{chars}} characters, with spaces – “{{text}}”', { chars: h.chars, text: h.text })}. ${d >= 0 ? t('{{n}} to spare', { n: d }) : t('{{n}} over the limit', { n: -d })}`;
 });
 // What Word count found to look at again, when it last opened: { long, longParagraphs, repeated },
 // each [{ block, start, end, words?, text? }], and the one of each shown last, to show the next each time.
@@ -1680,8 +1681,8 @@ function setLengthTarget({ words: target, headline: limit }) {
   wordCountData.value = null;
   scheduleDraft();
   refocus();
-  const parts = [target && t('a target of {n} words', { n: target }), limit && t('a headline limit of {n} characters', { n: limit })].filter(Boolean);
-  message.value = parts.length ? t('Length: {what}, shown in the status bar', { what: parts.join(t(' and ')) }) : t('No length target');
+  const parts = [target && t('a target of {{n}} words', { n: target }), limit && t('a headline limit of {{n}} characters', { n: limit })].filter(Boolean);
+  message.value = parts.length ? t('Length: {{what}}, shown in the status bar', { what: parts.join(t(' and ')) }) : t('No length target');
 }
 
 /**
@@ -1700,9 +1701,9 @@ function showFinding(kind) {
   selectRange(range);
   s.block.scrollIntoView({ block: 'center' });
   const where = { i: i + 1, count: live.length };
-  message.value = kind === 'long' ? t('Long sentence: {n} words ({i} of {count}) – Word count shows the next', { n: s.words, ...where })
-    : kind === 'longParagraphs' ? t('Long paragraph: {n} words ({i} of {count}) – Word count shows the next', { n: s.words, ...where })
-      : t('Typed twice: “{text}” ({i} of {count}) – Word count shows the next', { text: s.text, ...where });
+  message.value = kind === 'long' ? t('Long sentence: {{n}} words ({{i}} of {{count}}) – Word count shows the next', { n: s.words, ...where })
+    : kind === 'longParagraphs' ? t('Long paragraph: {{n}} words ({{i}} of {{count}}) – Word count shows the next', { n: s.words, ...where })
+      : t('Typed twice: “{{text}}” ({{i}} of {{count}}) – Word count shows the next', { text: s.text, ...where });
 }
 
 // ------------------------------------------------------------------ redaction
@@ -2380,13 +2381,13 @@ let toolbarLabels = null;
 // ------------------------------------------------------------------ the ribbon
 
 const RIBBON_TABS = [
-  { id: 'file', label: 'File', title: 'File: download or save, print, PDF, share, mail merge, protect with a password, and inspect the document before it goes' },
-  { id: 'home', label: 'Home', title: 'Home: styles, fonts, formatting, paragraphs and lists, Find and formatting marks' },
-  { id: 'insert', label: 'Insert', title: 'Insert: a link, check box, date, reference, symbol, picture, signature or table, and filling in placeholders' },
-  { id: 'layout', label: 'Layout', title: 'Layout: page setup (paper, margins, sections, headers and footers, watermark), page numbers and table layout' },
-  { id: 'references', label: 'References', title: 'References: footnotes, endnotes and updating fields' },
-  { id: 'review', label: 'Review', title: 'Review: Track Changes, accepting and rejecting, comments and checking before you send' },
-  { id: 'view', label: 'View', title: 'View: the Navigation pane, zoom, formatting marks and how tracked changes show' },
+  { id: 'file', label: msg('File'), title: msg('File: download or save, print, PDF, share, mail merge, protect with a password, and inspect the document before it goes') },
+  { id: 'home', label: msg('Home'), title: msg('Home: styles, fonts, formatting, paragraphs and lists, Find and formatting marks') },
+  { id: 'insert', label: msg('Insert'), title: msg('Insert: a link, check box, date, reference, symbol, picture, signature or table, and filling in placeholders') },
+  { id: 'layout', label: msg('Layout'), title: msg('Layout: page setup (paper, margins, sections, headers and footers, watermark), page numbers and table layout') },
+  { id: 'references', label: msg('References'), title: msg('References: footnotes, endnotes and updating fields') },
+  { id: 'review', label: msg('Review'), title: msg('Review: Track Changes, accepting and rejecting, comments and checking before you send') },
+  { id: 'view', label: msg('View'), title: msg('View: the Navigation pane, zoom, formatting marks and how tracked changes show') },
 ];
 const RIBBON_KEY = 'intact.ribbon';
 const RIBBON_TAB_KEY = 'intact.ribbonTab';
@@ -2550,7 +2551,7 @@ onMounted(() => {
   page.value.addEventListener('compositionstart', () => { composing = true; });
   page.value.addEventListener('compositionend', () => { composing = false; });
   if (doc.restoredFrom) {
-    const when = new Date(doc.restoredFrom.savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    const when = formatDate(new Date(doc.restoredFrom.savedAt), { dateStyle: 'medium', timeStyle: 'short' });
     message.value = `Restored your unsaved changes from ${when}`;
     draftKept.value = true;
   }
@@ -5522,7 +5523,7 @@ function insertAnswerLine() {
 
 // ------------------------------------------------------------------ lines, arrows and text boxes
 
-const SHAPE_NAMES = { line: 'Line', arrow: 'Arrow', textbox: 'Text box' };
+const SHAPE_NAMES = { line: msg('Line'), arrow: msg('Arrow'), textbox: msg('Text box') };
 
 /**
  * Insert > Line, Arrow or Text box, as Word's Insert > Shapes makes them. A line or an arrow, 4 cm
@@ -5541,11 +5542,11 @@ async function insertShape(kind) {
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
   if (noteAt(range.startContainer)) {
-    message.value = t('{what} goes in the text itself, not in a header, footer, note or text box', { what: t(SHAPE_NAMES[kind]) });
+    message.value = t('{{what}} goes in the text itself, not in a header, footer, note or text box', { what: t(SHAPE_NAMES[kind]) });
     return;
   }
   if (controlAt(range.startContainer, page.value) || formTextAt(range.startContainer)) {
-    message.value = t('{what} can’t go in a field: put the caret after it', { what: t(SHAPE_NAMES[kind]) });
+    message.value = t('{{what}} can’t go in a field: put the caret after it', { what: t(SHAPE_NAMES[kind]) });
     return;
   }
   const where = range.cloneRange();
@@ -5583,10 +5584,10 @@ async function insertShape(kind) {
     caret.collapse(true);
     p.closest('[contenteditable="true"]')?.focus();
     selectRange(caret);
-    message.value = t('Text box inserted: type in it{tracked}', { tracked: tracked ? t(' (tracked)') : '' });
+    message.value = t('Text box inserted: type in it{{tracked}}', { tracked: tracked ? t(' (tracked)') : '' });
   } else {
     selectPicture(span);
-    message.value = t('{what} inserted{tracked}: drag it into place, a handle to make it longer, or Layout Options to turn it', { what: t(SHAPE_NAMES[kind]), tracked: tracked ? t(' (tracked)') : '' });
+    message.value = t('{{what}} inserted{{tracked}}: drag it into place, a handle to make it longer, or Layout Options to turn it', { what: t(SHAPE_NAMES[kind]), tracked: tracked ? t(' (tracked)') : '' });
   }
   onSelectionChange();
 }
@@ -5604,7 +5605,7 @@ const langOf = (block) => block.querySelector('[lang]')?.lang || block.closest('
 /** A language's name for messages ("Indonesian", not its region: any voice of the language reads it), or its tag. */
 function languageName(tag) {
   const primary = tag.split(/[-_]/)[0];
-  try { return new Intl.DisplayNames([lang.value === 'id' ? 'id' : 'en'], { type: 'language' }).of(primary) || tag; } catch { return tag; }
+  return languageDisplayName(primary);
 }
 
 function readerState({ reading: on, paused, error }) {
@@ -5613,7 +5614,7 @@ function readerState({ reading: on, paused, error }) {
   if (!error) return;
   if (error === 'unsupported') message.value = t('This browser can’t read aloud');
   else if (error === 'no-local-voices') message.value = t('No voice on this device to read with: add one in the system’s speech settings. Intact reads only with voices on this device, so the text isn’t sent anywhere');
-  else if (error.startsWith('no-voice:')) message.value = t('No voice on this device reads {language}: add one in the system’s speech settings. Intact reads only with voices on this device, so the text isn’t sent anywhere', { language: languageName(error.slice(9) || 'en') });
+  else if (error.startsWith('no-voice:')) message.value = t('No voice on this device reads {{language}}: add one in the system’s speech settings. Intact reads only with voices on this device, so the text isn’t sent anywhere', { language: languageName(error.slice(9) || 'en') });
   else message.value = t('Reading aloud stopped: the browser’s speech failed');
 }
 
@@ -6300,9 +6301,9 @@ function insertPageNumber(where = null) {
 
 // Insert Page Number's positions (Top of Page, Bottom of Page), as Word's galleries offer them.
 const PAGE_NUMBER_ALIGNS = [
-  { value: 'left', label: 'Left' },
-  { value: 'center', label: 'Centre' },
-  { value: 'right', label: 'Right' },
+  { value: 'left', label: msg('Left') },
+  { value: 'center', label: msg('Centre') },
+  { value: 'right', label: msg('Right') },
 ];
 const pageNumberMenu = reactive({ open: false, x: 0, y: 0 });
 const pageNumberMenuEl = ref(null);
@@ -6360,10 +6361,10 @@ function editHeaderFooter(which) {
 // Word's Numbering Library and Multilevel List gallery: its own numbering, and ready-made multilevel
 // lists (numbering.js LIST_PRESETS), Indonesia's legal numbering first.
 const LIST_LIBRARY = [
-  { id: 'pasal', label: 'Pasal 1 → (1) → a. → 1.', hint: 'Articles of a regulation: Pasal, ayat, huruf, angka' },
-  { id: 'bab', label: 'BAB I → Pasal 1 → (1) → a.', hint: 'Chapters, with Pasal numbered on through them' },
-  { id: 'outline', label: '1. → 1.1. → 1.1.1.', hint: 'Numbered headings and paragraphs, as a report has them' },
-  { id: 'number', label: '1. → a. → i.', hint: 'Word’s numbering' },
+  { id: 'pasal', label: msg('Pasal 1 → (1) → a. → 1.'), hint: msg('Articles of a regulation: Pasal, ayat, huruf, angka') },
+  { id: 'bab', label: msg('BAB I → Pasal 1 → (1) → a.'), hint: msg('Chapters, with Pasal numbered on through them') },
+  { id: 'outline', label: msg('1. → 1.1. → 1.1.1.'), hint: msg('Numbered headings and paragraphs, as a report has them') },
+  { id: 'number', label: msg('1. → a. → i.'), hint: msg('Word’s numbering') },
 ];
 const listLibrary = reactive({ open: false, x: 0, y: 0, headingsNumbered: false });
 const listLibraryEl = ref(null);
@@ -6404,7 +6405,7 @@ function applyListPreset(id) {
     made = true;
     return true;
   });
-  if (made) message.value = t('Numbered {list}: Tab and Shift+Tab change the level', { list: t(LIST_LIBRARY.find((p) => p.id === id).label) });
+  if (made) message.value = t('Numbered {{list}}: Tab and Shift+Tab change the level', { list: t(LIST_LIBRARY.find((p) => p.id === id).label) });
 }
 
 /**
@@ -6457,7 +6458,7 @@ const formulaPreview = computed(() => {
   if (!formulaDialog.open) return { text: '', error: false };
   try {
     const value = evaluateFormula(formulaDialog.formula, formulaCell(), formulaLang());
-    return { text: t('Result: {value}', { value: formatResult(value, formulaDialog.picture, formulaLang()) }), error: false };
+    return { text: t('Result: {{value}}', { value: formatResult(value, formulaDialog.picture, formulaLang()) }), error: false };
   } catch (e) {
     return { text: e.message === 'zero' ? t('Division by zero') : t('Word wouldn’t understand this formula: start with = and use SUM(ABOVE), B2*C2 and the like'), error: true };
   }
@@ -6525,7 +6526,7 @@ function insertFormula() {
   onInput();
   undoStack.commit();
   markDirty();
-  message.value = t('Formula {formula}: {value} – Update fields (F9) works it out again', { formula, value });
+  message.value = t('Formula {{formula}}: {{value}} – Update fields (F9) works it out again', { formula, value });
 }
 
 // ------------------------------------------------------------------ comparing documents
@@ -6582,7 +6583,7 @@ async function confirmPasswordDialog() {
       } else {
         const name = pwDialog.file.name;
         closePasswordDialog();
-        message.value = t('{name} can’t be compared: {why}', { name, why: e.message });
+        message.value = t('{{name}} can’t be compared: {{why}}', { name, why: e.message });
       }
     }
     return;
@@ -6711,7 +6712,7 @@ function applyPageNumberFormat() {
   pageChanged();
   undoStack.commit();
   markDirty();
-  message.value = t('Page numbers: {format}{start} {where}', { format: formatLabel(d.fmt), start: start != null ? t(', starting at {n}', { n: start }) : '', where });
+  message.value = t('Page numbers: {{format}}{{start}} {{where}}', { format: formatLabel(d.fmt), start: start != null ? t(', starting at {{n}}', { n: start }) : '', where });
 }
 
 // The page as it was right after fields were updated here (for the review: "updated here").
@@ -6820,10 +6821,10 @@ const PAPER_MIN = 144;
 const PAPER_MAX = 31680;
 // Word's margin presets, in twips: 1 inch, ½ inch, 1 and ¾ inch, 1 and 2 inches.
 const MARGIN_PRESETS = [
-  { name: 'Normal', top: 1440, bottom: 1440, left: 1440, right: 1440 },
-  { name: 'Narrow', top: 720, bottom: 720, left: 720, right: 720 },
-  { name: 'Moderate', top: 1440, bottom: 1440, left: 1080, right: 1080 },
-  { name: 'Wide', top: 1440, bottom: 1440, left: 2880, right: 2880 },
+  { name: msg('Normal'), top: 1440, bottom: 1440, left: 1440, right: 1440 },
+  { name: msg('Narrow'), top: 720, bottom: 720, left: 720, right: 720 },
+  { name: msg('Moderate'), top: 1440, bottom: 1440, left: 1080, right: 1080 },
+  { name: msg('Wide'), top: 1440, bottom: 1440, left: 2880, right: 2880 },
 ];
 const MARGINS = ['top', 'bottom', 'left', 'right'];
 const pageDialog = reactive({
@@ -6977,7 +6978,7 @@ function applyPageSetup() {
     const typed = (k, exact) => (num(d[k]) === i[k] ? exact : toTwips(num(d[k]), d.unit));
     const [a, b] = paper ? [paper.w, paper.h] : [typed('width', i.w), typed('height', i.h)];
     if (custom && [a, b].some((v) => v < PAPER_MIN || v > PAPER_MAX)) {
-      message.value = t('The paper’s width and height must be between {min} and {max}: nothing was changed', d.unit === 'in' ? { min: '0.1 in', max: '22 in' } : { min: '0.25 cm', max: '55.88 cm' });
+      message.value = t('The paper’s width and height must be between {{min}} and {{max}}: nothing was changed', d.unit === 'in' ? { min: '0.1 in', max: '22 in' } : { min: '0.25 cm', max: '55.88 cm' });
       refocus();
       return;
     }
@@ -7006,14 +7007,14 @@ function applyPageSetup() {
     const left = change.left ?? pageTwips.left;
     const right = change.right ?? pageTwips.right;
     if (width - left - right < 1440) {
-      message.value = t('The margins leave less than {room} for the text: nothing was changed', { room: d.unit === 'in' ? '1 in' : '2.5 cm' });
+      message.value = t('The margins leave less than {{room}} for the text: nothing was changed', { room: d.unit === 'in' ? '1 in' : '2.5 cm' });
       return;
     }
     // Each column at least half an inch wide, as Word's Columns dialog allows.
     const cols = change.cols ?? i.cols;
     const space = change.colSpace ?? pageTwips.colSpace;
     if (cols > 1 && (width - left - right - (cols - 1) * space) / cols < 720) {
-      message.value = t('{n} columns with that spacing leave less than {room} for each: nothing was changed', { n: cols, room: d.unit === 'in' ? '0.5 in' : '1.27 cm' });
+      message.value = t('{{n}} columns with that spacing leave less than {{room}} for each: nothing was changed', { n: cols, room: d.unit === 'in' ? '0.5 in' : '1.27 cm' });
       return;
     }
   }
@@ -7027,7 +7028,7 @@ function applyPageSetup() {
   undoStack.commit();
   markDirty();
   const said = [];
-  if (paged) said.push(t('Page setup changed {where}', { where }));
+  if (paged) said.push(t('Page setup changed {{where}}', { where }));
   if (hfChanged) said.push([d.titlePg !== i.titlePg && `${d.titlePg ? 'A' : 'No'} different first page`, d.evenAndOdd !== i.evenAndOdd && `odd and even pages ${d.evenAndOdd ? 'different' : 'alike'}`].filter(Boolean).join(', ') + (d.titlePg && !i.titlePg || d.evenAndOdd && !i.evenAndOdd ? ': their header and footer are in the tabs above and below the page' : ''));
   if (markChanged) said.push(markText ? `Watermark: ${markText}` : 'Watermark removed');
   message.value = said.join(' · ');
@@ -7103,7 +7104,7 @@ function applySetupTo(scope, change, breakType = 'nextPage') {
   const first = blocks[0];
   if (scope === 'section') {
     setFor(sectionEndOf(first));
-    return t('for section {n}', { n: sectionEnds().indexOf(sectionEndOf(first)) + 1 || sectionEnds().length + 1 });
+    return t('for section {{n}}', { n: sectionEnds().indexOf(sectionEndOf(first)) + 1 || sectionEnds().length + 1 });
   }
   let made = 0;
   const tops = () => topBlocks();
@@ -7131,7 +7132,7 @@ function applySetupTo(scope, change, breakType = 'nextPage') {
     setFor(sectionEndOf(first));
   }
   doc.renumber(page.value);
-  return `${scope === 'selected' ? t('for the selected text') : t('from this point forward')}${made ? t(made === 1 ? ' ({n} section break added)' : ' ({n} section breaks added)', { n: made }) : ''}`;
+  return `${scope === 'selected' ? t('for the selected text') : t('from this point forward')}${made ? t(made === 1 ? ' ({{n}} section break added)' : ' ({{n}} section breaks added)', { n: made }) : ''}`;
 }
 
 /** Names each section break on the page with its section and its paper, where there is more than one section. */
@@ -7141,10 +7142,10 @@ function refreshSections() {
   ends.forEach((el, n) => {
     const s = doc.sectionSetup(el);
     const paper = PAPERS.find((p) => Math.abs(p.w - Math.min(s.w, s.h)) <= 20 && Math.abs(p.h - Math.max(s.w, s.h)) <= 20);
-    const numbering = [s.numFmt && s.numFmt !== 'decimal' ? t('pages {format}', { format: formatLabel(s.numFmt) }) : '', s.numStart != null ? t('from {n}', { n: s.numStart }) : ''].filter(Boolean).join(' ');
-    const columns = s.cols > 1 ? ` · ${t('{n} columns', { n: s.cols })}` : '';
+    const numbering = [s.numFmt && s.numFmt !== 'decimal' ? t('pages {{format}}', { format: formatLabel(s.numFmt) }) : '', s.numStart != null ? t('from {{n}}', { n: s.numStart }) : ''].filter(Boolean).join(' ');
+    const columns = s.cols > 1 ? ` · ${t('{{n}} columns', { n: s.cols })}` : '';
     const kind = el.dataset.sectionEnd === 'continuous' ? t('section break (continuous)') : t('section break (next page)');
-    const note = `${t('Section {n}', { n: n + 1 })}: ${paper ? `${paper.name} ` : ''}${t(s.w > s.h || s.orient === 'landscape' ? 'landscape' : 'portrait')}${columns}${numbering ? ` · ${numbering}` : ''} · ${kind}`;
+    const note = `${t('Section {{n}}', { n: n + 1 })}: ${paper ? `${paper.name} ` : ''}${t(s.w > s.h || s.orient === 'landscape' ? 'landscape' : 'portrait')}${columns}${numbering ? ` · ${numbering}` : ''} · ${kind}`;
     if (el.dataset.sectionNote !== note) el.dataset.sectionNote = note;
   });
   for (const el of page.value.querySelectorAll('[data-section-note]')) if (el.dataset.sectionEnd == null) delete el.dataset.sectionNote;

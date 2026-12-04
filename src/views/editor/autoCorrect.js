@@ -35,7 +35,7 @@ export function useAutoCorrect(ctx) {
     ctx.refocus();
     const n = settings.entries.length;
     ctx.message.value = !settings.on ? t('AutoCorrect is off: text is typed as it is')
-      : `${t(n === 1 ? 'AutoCorrect: 1 entry of yours' : 'AutoCorrect: {n} entries of yours', { n })}${kept ? '' : t(' – for this session only: the browser doesn’t keep them')}`;
+      : `${t(n === 1 ? 'AutoCorrect: 1 entry of yours' : 'AutoCorrect: {{n}} entries of yours', { n })}${kept ? '' : t(' – for this session only: the browser doesn’t keep them')}`;
   }
 
   /** The AutoCorrect replacement for the word just before the caret (`range`, collapsed), or null. */

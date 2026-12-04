@@ -3,6 +3,7 @@
 // it, its author and date, the words it is on and its replies; those in a header, footer or note
 // say where they are. Made just before printing, beside the page (never in it, so neither the
 // document nor Undo sees it), and taken away after.
+import { formatDate } from '../locale.js';
 
 const MAX_QUOTE = 90;
 
@@ -14,9 +15,10 @@ function shorten(text, max = MAX_QUOTE) {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6))}…`;
 }
 
-const formatDate = (iso) => {
+// In the interface's locale (see locale.js).
+const commentDate = (iso) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? '' : formatDate(d, { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 function el(tag, className, text) {
@@ -31,7 +33,7 @@ function addComment(into, c, lead) {
   const who = el('p', 'who');
   if (lead) who.append(lead);
   who.append(el('strong', null, c.author || 'Author'));
-  const date = c.date ? formatDate(c.date) : '';
+  const date = c.date ? commentDate(c.date) : '';
   if (date) who.append(`, ${date}`);
   into.append(who);
   for (const text of c.paragraphs?.length ? c.paragraphs : ['(no text)']) into.append(el('p', 'text', text));

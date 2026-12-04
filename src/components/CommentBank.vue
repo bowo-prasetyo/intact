@@ -10,10 +10,10 @@
       <input v-if="list.length > 6" v-model="filter" type="search" autocomplete="off" :aria-label="t('Find a saved comment')" :placeholder="t('Find a saved comment')" />
       <ul v-if="list.length" :aria-label="t('Saved comments')">
         <li v-for="item in shown" :key="item.text">
-          <button type="button" class="use" :title="item.i < 9 ? t('Put it in the comment (Alt+{n})', { n: item.i + 1 }) : t('Put it in the comment')" @click="use(item.text)">
+          <button type="button" class="use" :title="item.i < 9 ? t('Put it in the comment (Alt+{{n}})', { n: item.i + 1 }) : t('Put it in the comment')" @click="use(item.text)">
             <span v-if="item.i < 9" class="key" aria-hidden="true">{{ item.i + 1 }}</span>{{ item.text }}
           </button>
-          <button type="button" class="remove" :aria-label="t('Remove saved comment: {text}', { text: item.text })" :title="t('Remove from saved comments')" @click="remove(item.text)">×</button>
+          <button type="button" class="remove" :aria-label="t('Remove saved comment: {{text}}', { text: item.text })" :title="t('Remove from saved comments')" @click="remove(item.text)">×</button>
         </li>
       </ul>
       <p v-else class="hint">{{ t('None yet: write a comment you give often, then Save for reuse. Alt+1 to Alt+9 put in the first nine.') }}</p>
@@ -68,7 +68,7 @@ function saveCurrent() {
     return;
   }
   keep(next);
-  said.value = next.length <= 9 ? t('Saved: Alt+{n} puts it in a comment', { n: next.length }) : t('Saved for reuse');
+  said.value = next.length <= 9 ? t('Saved: Alt+{{n}} puts it in a comment', { n: next.length }) : t('Saved for reuse');
 }
 
 function remove(text) {
@@ -100,7 +100,7 @@ function exportList() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  said.value = t(list.value.length === 1 ? 'Exported 1 saved comment to saved-comments.csv, in your downloads' : 'Exported {n} saved comments to saved-comments.csv, in your downloads', { n: list.value.length });
+  said.value = t(list.value.length === 1 ? 'Exported 1 saved comment to saved-comments.csv, in your downloads' : 'Exported {{n}} saved comments to saved-comments.csv, in your downloads', { n: list.value.length });
 }
 
 /** Import…: a CSV file's comments added after these (those already saved left out). */
@@ -109,15 +109,15 @@ async function importList(e) {
   e.target.value = '';
   if (!picked) return;
   if (picked.size > MAX_FILE) {
-    said.value = t('{name} is too big for a list of comments (1 MB at most).', { name: picked.name });
+    said.value = t('{{name}} is too big for a list of comments (1 MB at most).', { name: picked.name });
     return;
   }
   const { list: next, added, skipped } = addToBank(list.value, bankFromCsv(decodeCsv(await picked.arrayBuffer()), parseCsv));
   keep(next);
   open.value = true;
   said.value = [
-    t(added === 1 ? '1 comment imported' : '{n} comments imported', { n: added }),
-    skipped && t(skipped === 1 ? '1 already saved' : '{n} already saved', { n: skipped }),
+    t(added === 1 ? '1 comment imported' : '{{n}} comments imported', { n: added }),
+    skipped && t(skipped === 1 ? '1 already saved' : '{{n}} already saved', { n: skipped }),
   ].filter(Boolean).join(', ');
 }
 </script>

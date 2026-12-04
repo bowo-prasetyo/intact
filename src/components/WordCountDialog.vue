@@ -21,7 +21,7 @@
         </label>
       </div>
       <p class="hint">{{ toGo }}</p>
-      <p class="hint">{{ headline ? t('Headline: {chars} characters, with spaces – “{text}”', { chars: headline.chars, text: short(headline.text) }) : t('No headline: the limit counts the text’s first paragraph when it is a heading (Title or Heading 1, Ctrl+Alt+1).') }}</p>
+      <p class="hint">{{ headline ? t('Headline: {\{chars}\} characters, with spaces – “{\{text}\}”', { chars: headline.chars, text: short(headline.text) }) : t('No headline: the limit counts the text’s first paragraph when it is a heading (Title or Heading 1, Ctrl+Alt+1).') }}</p>
       <p class="hint">{{ t('The status bar shows them as you write. They stay with this document while it is open here (and in its unsaved copy), never in the file.') }}</p>
     </fieldset>
 
@@ -60,6 +60,7 @@
 import { computed, ref } from 'vue';
 import ModalDialog from './ModalDialog.vue';
 import { t } from '../i18n.js';
+import { formatNumber } from '../locale.js';
 import { easeLabel, LONG_SENTENCE, LONG_PARAGRAPH } from '../editor/readability.js';
 
 const props = defineProps({
@@ -75,7 +76,7 @@ const emit = defineEmits(['close', 'save', 'show']);
 
 const wordsTarget = ref(props.target.words ?? '');
 const headlineLimit = ref(props.target.headline ?? '');
-const n = (x) => x.toLocaleString();
+const n = (x) => formatNumber(x);
 const short = (s) => (s.length > 60 ? `${s.slice(0, 60)}…` : s);
 const whole = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
@@ -83,9 +84,9 @@ const whole = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) :
 const findings = computed(() => {
   const { long, longParagraphs = [], repeated = [] } = props.stats;
   return [
-    { kind: 'long', count: long.length, label: long.length ? t(long.length === 1 ? '1 long sentence (more than {limit} words)' : '{n} long sentences (more than {limit} words)', { n: long.length, limit: LONG_SENTENCE }) : t('No sentences of more than {limit} words', { limit: LONG_SENTENCE }) },
-    { kind: 'longParagraphs', count: longParagraphs.length, label: longParagraphs.length ? t(longParagraphs.length === 1 ? '1 long paragraph (more than {limit} words)' : '{n} long paragraphs (more than {limit} words)', { n: longParagraphs.length, limit: LONG_PARAGRAPH }) : t('No paragraphs of more than {limit} words', { limit: LONG_PARAGRAPH }) },
-    { kind: 'repeated', count: repeated.length, label: repeated.length ? t(repeated.length === 1 ? '1 word typed twice in a row' : '{n} words typed twice in a row', { n: repeated.length }) : t('No words typed twice in a row') },
+    { kind: 'long', count: long.length, label: long.length ? t(long.length === 1 ? '1 long sentence (more than {{limit}} words)' : '{{n}} long sentences (more than {{limit}} words)', { n: long.length, limit: LONG_SENTENCE }) : t('No sentences of more than {{limit}} words', { limit: LONG_SENTENCE }) },
+    { kind: 'longParagraphs', count: longParagraphs.length, label: longParagraphs.length ? t(longParagraphs.length === 1 ? '1 long paragraph (more than {{limit}} words)' : '{{n}} long paragraphs (more than {{limit}} words)', { n: longParagraphs.length, limit: LONG_PARAGRAPH }) : t('No paragraphs of more than {{limit}} words', { limit: LONG_PARAGRAPH }) },
+    { kind: 'repeated', count: repeated.length, label: repeated.length ? t(repeated.length === 1 ? '1 word typed twice in a row' : '{{n}} words typed twice in a row', { n: repeated.length }) : t('No words typed twice in a row') },
   ];
 });
 
@@ -93,8 +94,8 @@ const toGo = computed(() => {
   const target = whole(wordsTarget.value);
   if (!target) return t('No target: set one to see how far you are from it.');
   const d = target - props.words;
-  if (d > 0) return t('{n} words to go', { n: n(d) });
-  if (d < 0) return t('{n} words over: cut to fit', { n: n(-d) });
+  if (d > 0) return t('{{n}} words to go', { n: n(d) });
+  if (d < 0) return t('{{n}} words over: cut to fit', { n: n(-d) });
   return t('On target');
 });
 

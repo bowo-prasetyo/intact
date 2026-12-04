@@ -58,13 +58,19 @@ a version it can't read, and asks for the password of one encrypted with a passw
   main part's content type changed, so the quote, letter or invoice written from it never replaces
   the template. "Edit the template instead" goes back. The template file opened is never changed
 - The interface in English or Indonesian (Bahasa Indonesia): the browser's language chooses it, and
-  the start page's Language menu changes it (remembered in this browser). The start page, the
+  the start page's Language menu changes it (remembered in this browser). The choice is the
+  family's: Plumb, Unsaid and Unsent follow a language chosen here, and Intact follows one chosen in
+  them, in tabs already open too; a link with `?lang=id` opens a page in Indonesian without
+  changing it (see [docs/i18n-family.md](docs/i18n-family.md)). The start page, the
   header, the ribbon and its tools, the status bar, Page setup, Page number and its Format page
   numbers, Fill in and the Paragraph dialog's labels are translated, with Word's own Indonesian
   names (Beranda, Sisipkan, Tata Letak, Referensi, Tinjau; Pengaturan halaman, Lacak perubahan);
   the rest is in English for now (see Limitations). Only the interface changes: a document's text,
   styles and fields, and the file saved, are the same in both. The strings are looked up by their
-  English text (`src/i18n.js`, `src/locales/id.js`), loaded only when Indonesian is chosen. A
+  English text, in the i18next JSON format translation tools read (`src/i18n.js`,
+  `src/locales/id.json`; `src/locales/en.json` is made from the code by `npm run i18n:extract`),
+  loaded only when Indonesian is chosen; the words the family's apps share are in
+  [docs/i18n-glossary.md](docs/i18n-glossary.md). A
   blank document started in Indonesian is in Indonesian (`w:lang` id-ID), named "Tanpa judul", so
   the browser checks its spelling in Indonesian where it can
 - Indonesian government documents (naskah dinas), first on the start page when the interface is in

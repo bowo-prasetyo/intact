@@ -34,7 +34,7 @@
             <div class="meta">
               <span class="avatar" aria-hidden="true">{{ initials(c) }}</span>
               <span class="author">{{ c.author }}</span>
-              <time v-if="c.date" :datetime="c.date">{{ formatDate(c.date) }}</time>
+              <time v-if="c.date" :datetime="c.date">{{ commentDate(c.date) }}</time>
             </div>
             <form v-if="editing?.id === c.id" class="inline" aria-label="Edit comment" @submit.prevent="saveEdit" @click.stop @keydown.stop @keydown.esc="editing = null">
               <textarea ref="editInput" v-model="editing.text" rows="3" aria-label="Comment text" @keydown.enter.ctrl.prevent="saveEdit" @keydown.enter.meta.prevent="saveEdit" />
@@ -83,6 +83,7 @@
 
 <script setup>
 import { nextTick, ref, watch } from 'vue';
+import { formatDate } from '../locale.js';
 import CommentBank from './CommentBank.vue';
 
 const props = defineProps({
@@ -193,9 +194,10 @@ function initials(c) {
   return c.author.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
 }
 
-function formatDate(iso) {
+// In the interface's locale (see locale.js).
+function commentDate(iso) {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? '' : formatDate(d, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 </script>
 

@@ -1,60 +1,116 @@
-// The interface's language: English, or Indonesian (Bahasa Indonesia). Chosen on the start page and
-// remembered in this browser; else the browser's own language decides (Indonesian for "id", English
-// for any other). Only the interface is translated: a document's own text, styles and fields are
-// never changed by it.
+// The interface's language, by the family's rules (docs/i18n-family.md), shared with Plumb, Unsaid
+// and Unsent: the page's ?lang=, else the language chosen in any of the four apps (on the start
+// page's Language menu here), else the browser's, else English. Only the interface is translated: a
+// document's own text, styles and fields are never changed by it.
 //
-// Strings are looked up by their English text, so a string not (yet) translated shows in English,
-// as it did before: t('Page setup') is "Pengaturan halaman" in Indonesian. Placeholders in braces
-// are filled in from `vars`: t('Section {n}', { n: 2 }). A language's strings are loaded when it is
-// chosen (a file of the app's own, kept for offline use like the rest), so English costs nothing.
+//   t('Page setup')                  -> "Pengaturan halaman" in Indonesian
+//   t('Section {{n}}', { n: 2 })     -> "Section 2" (numbers formatted for the locale)
+//
+// Messages are in the i18next JSON v4 format (src/locales/<language>.json) that translation tools
+// read and write, with {{name}} placeholders. Intact's key is the English text itself (natural
+// keys, a flat file): a string not (yet) translated shows in English. src/locales/en.json, the
+// source file translators start from, is generated from the code: `npm run i18n:extract`.
+// A message given to t() from a table, not as a literal, is marked msg('…') where it is written,
+// so the extraction finds it.
+//
+// In a template's {{ }}, write a placeholder's braces escaped, {{ t('Restore {\{name}\}', { name }) }}:
+// Vue ends {{ }} at the first }} even inside a string, and '{\{name}\}' is '{{name}}' to JavaScript.
+// (In a bound attribute, :title="t('Restore {{name}}', …)", and in scripts, write them as they are.)
+//
+// Plural forms are two messages chosen in code (n === 1 ? '1 page' : '{{n}} pages'): enough for
+// English, Indonesian and Japanese (which have one form each); see docs/i18n-family.md.
+//
+// A language's strings are loaded when it is chosen (a file of the app's own, kept for offline use
+// like the rest), so English costs nothing. "en-XA" is a pseudo-language for testing: each message
+// accented, a third longer and in ⟦brackets⟧, so text that wasn't made translatable stands out.
 import { ref, shallowRef, watch } from 'vue';
+import {
+  LANGUAGE_NAMES, PSEUDO, SOURCE, adoptLanguage, onLanguageChanged, resolveLanguage, saveLanguage, savedLanguage,
+} from './familyLanguage.js';
+import { formatNumber, setLocale } from './locale.js';
 
-export const LANGUAGES = [
-  { code: 'en', name: 'English' },
-  { code: 'id', name: 'Bahasa Indonesia' },
-];
-const LOADERS = { id: () => import('./locales/id.js') };
-const dictionaries = shallowRef({}); // code -> its strings, once loaded
-const KEY = 'intact.lang';
+export { PSEUDO, SOURCE };
 
-/** The language the browser asks for: 'id' for Indonesian, else 'en'. */
-export function browserLanguage(language = (typeof navigator !== 'undefined' && navigator.language) || 'en') {
-  return /^(id|in)\b/i.test(language) ? 'id' : 'en';
-}
+const LOADERS = { id: () => import('./locales/id.json') };
 
-function rememberedLanguage() {
-  try {
-    const v = localStorage.getItem(KEY);
-    return LANGUAGES.some((l) => l.code === v) ? v : null;
-  } catch {
-    return null;
-  }
-}
+/** The languages Intact has, English first. */
+export const LANGUAGES = [SOURCE, ...Object.keys(LOADERS)];
 
-/** The interface's language now ('en' or 'id'), reactive. */
-export const lang = ref(rememberedLanguage() || browserLanguage());
+/** The languages offered in the Language menu: the pseudo-language too in development, or once chosen. */
+export const languageChoices = () => (import.meta.env?.DEV || choice.value === PSEUDO ? [...LANGUAGES, PSEUDO] : LANGUAGES);
 
-/** Chooses the interface's language, remembered in this browser. */
+/** A language's name in that language, as the family's menus name it. */
+export const languageName = (code) => LANGUAGE_NAMES[code] || code;
+
+// Intact's own setting, from before the family shared one, becomes the family's choice once.
+try { adoptLanguage(localStorage.getItem('intact.lang')); } catch { /* storage blocked */ }
+
+/** The family's choice: a language, or '' for the browser's (reactive). */
+export const choice = ref(savedLanguage() ?? '');
+
+/** The interface's language now ('en', 'id', or 'en-XA'), reactive. */
+export const lang = ref(resolveLanguage(choice.value, LANGUAGES));
+
+/** The language the browser asks for, of those Intact has (for "Same as the browser"). */
+export const browserLanguage = () => resolveLanguage('', LANGUAGES, { search: '' });
+
+/** Chooses the interface's language for the family ('' for the browser's), remembered in this browser. */
 export function setLanguage(code) {
-  if (!LANGUAGES.some((l) => l.code === code)) return;
-  lang.value = code;
-  try { localStorage.setItem(KEY, code); } catch { /* this session only */ }
+  if (code && code !== PSEUDO && !LANGUAGES.includes(code)) return;
+  saveLanguage(code);
+  choice.value = code;
 }
 
-// The page's language follows the interface's, for screen readers and the browser's own tools; the
-// document's page says its own language (see EditorView).
-if (typeof document !== 'undefined') {
-  watch(lang, (code) => { document.documentElement.lang = code; }, { immediate: true });
-}
+// A choice made in another tab, of any of the family's apps, applies here at once.
+onLanguageChanged((code) => { choice.value = code; });
+watch(choice, (code) => { lang.value = resolveLanguage(code, LANGUAGES); });
+
+const dictionaries = shallowRef({}); // language -> its strings, once loaded
+
+const base = (tag) => tag.split('-')[0].toLowerCase();
+
+// The page's language follows the interface's, for screen readers and the browser's own tools (the
+// document's page says its own language: see EditorView); so do numbers and dates: the browser's
+// own locale when it is the same language (British English keeps British dates), else the
+// language's.
 watch(lang, async (code) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = code;
+  const runtime = new Intl.DateTimeFormat().resolvedOptions().locale;
+  const formatLang = code === PSEUDO ? SOURCE : code;
+  setLocale(base(runtime) === base(formatLang) ? runtime : formatLang);
   if (!LOADERS[code] || dictionaries.value[code]) return;
-  const strings = (await LOADERS[code]()).default;
-  dictionaries.value = { ...dictionaries.value, [code]: strings };
+  try {
+    const strings = (await LOADERS[code]()).default;
+    dictionaries.value = { ...dictionaries.value, [code]: strings };
+  } catch (e) {
+    console.error(`Couldn't load the ${code} translation`, e); // English it is
+  }
 }, { immediate: true });
 
-/** `english` in the interface's language, with {name} placeholders filled in from `vars`. */
+/** Marks `english` as a message, shown later with t(): for tables of messages. It returns it as it is. */
+export const msg = (english) => english;
+
+/** `english` in the interface's language, with {{name}} placeholders filled in from `vars`. */
 export function t(english, vars) {
-  const dict = dictionaries.value[lang.value];
-  const text = (dict && dict[english]) || english;
-  return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : text;
+  const text = lang.value === PSEUDO ? pseudo(english) : (dictionaries.value[lang.value]?.[english] || english);
+  return vars ? interpolate(text, vars) : text;
+}
+
+function interpolate(text, vars) {
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => {
+    if (!(k in vars) || vars[k] == null) return m;
+    return typeof vars[k] === 'number' ? formatNumber(vars[k]) : String(vars[k]);
+  });
+}
+
+// Pseudo-translation: accented look-alikes, a third longer, in brackets, with {{placeholders}}
+// left as they are.
+const ACCENTED = Object.fromEntries(
+  [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c, i) => [c, [...'àƀçđéƒĝĥíĵķĺɱñóþǫŕšţúṽŵẋýžÀƁÇĐÉƑĜĤÍĴĶĹḾÑÓÞǪŔŠŢÚṼŴẊÝŽ'][i]]),
+);
+export function pseudo(english) {
+  const parts = english.split(/(\{\{[^}]*\}\})/);
+  const body = parts.map((p, i) => (i % 2 ? p : [...p].map((c) => ACCENTED[c] ?? c).join(''))).join('');
+  const letters = english.replace(/\{\{[^}]*\}\}/g, '').length;
+  return `⟦${body}${'·'.repeat(Math.ceil(letters / 3))}⟧`;
 }

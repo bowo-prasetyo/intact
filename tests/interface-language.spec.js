@@ -14,7 +14,8 @@ test.describe('in English', () => {
   test('the interface is in English, as before', async ({ page }) => {
     await page.goto('./');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Change what you need. Keep the rest intact.');
-    await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('en');
+    await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('');
+    await expect(page.getByRole('combobox', { name: 'Language' }).locator('option').first()).toHaveText('Same as the browser (English)');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('region', { name: 'Naskah dinas (Tata Naskah Dinas)' })).toHaveCount(0);
   });

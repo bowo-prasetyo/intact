@@ -78,10 +78,10 @@ export function useCompare(ctx) {
     try {
       // A .doc, or a file encrypted by rights management: say which, as opening one does.
       const unreadable = sniffFile(bytes);
-      if (unreadable) throw new Error(t('{name} can’t be compared: {why}', { name: file.name, why: unreadable.message }));
+      if (unreadable) throw new Error(t('{{name}} can’t be compared: {{why}}', { name: file.name, why: unreadable.message }));
       const zip = await JSZip.loadAsync(bytes);
       const main = Object.keys(zip.files).find((f) => /^word\/document\d*\.xml$/i.test(f));
-      if (!main) throw new Error(t('{name} isn’t a Word document (.docx)', { name: file.name }));
+      if (!main) throw new Error(t('{{name}} isn’t a Word document (.docx)', { name: file.name }));
       const otherXml = await zip.file(main).async('string');
       const before = paragraphsOfXml(otherXml);
       await ctx.draftSettled();
@@ -102,7 +102,7 @@ export function useCompare(ctx) {
       compare.redline = compare.result.changes.length ? makeRedline().catch((e) => e) : null;
     } catch (err) {
       ctx.message.value = /zip|central directory|End of data/i.test(err.message)
-        ? t('{name} can’t be compared: it isn’t a .docx (an older .doc can’t be read here)', { name: file.name })
+        ? t('{{name}} can’t be compared: it isn’t a .docx (an older .doc can’t be read here)', { name: file.name })
         : err.message;
     }
   }
@@ -141,8 +141,8 @@ export function useCompare(ctx) {
     ctx.placeCaret(block, change.kind !== 'removed' || !!change.n);
     el.scrollIntoView({ block: 'center' });
     const name = change.note === 'footnote' ? t('footnote') : t('endnote');
-    ctx.message.value = change.kind === 'removed' ? t('A {note} taken out was here', { note: name })
-      : change.kind === 'added' ? t('Added in this document: {note} {n}', { note: name, n: change.n }) : t('Changed in this document: {note} {n}', { note: name, n: change.n });
+    ctx.message.value = change.kind === 'removed' ? t('A {{note}} taken out was here', { note: name })
+      : change.kind === 'added' ? t('Added in this document: {{note}} {{n}}', { note: name, n: change.n }) : t('Changed in this document: {{note}} {{n}}', { note: name, n: change.n });
   }
 
   /**
