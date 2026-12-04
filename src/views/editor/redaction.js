@@ -86,9 +86,9 @@ export function useRedaction(ctx) {
     const left = redactedLeftovers().find((l) => l.text === text);
     const more = left ? left.redactable + left.tracked + left.locked : 0;
     ctx.message.value = [
-      t('Redacted{tracked} – Undo (Ctrl+Z) brings it back', { tracked: ctx.tracking.value ? t(' (not tracked: a tracked deletion would keep the text in the file)') : '' }),
+      t('Redacted{{tracked}} – Undo (Ctrl+Z) brings it back', { tracked: ctx.tracking.value ? t(' (not tracked: a tracked deletion would keep the text in the file)') : '' }),
       pictures && t('pictures in it stay: delete them'),
-      more && t('“{text}” is in the document {n} more times: Before you release (Review) redacts them all', { text: text.length > 40 ? `${text.slice(0, 40)}…` : text, n: more }),
+      more && t('“{{text}}” is in the document {{n}} more times: Before you release (Review) redacts them all', { text: text.length > 40 ? `${text.slice(0, 40)}…` : text, n: more }),
     ].filter(Boolean).join(' · ');
   }
 
@@ -133,7 +133,7 @@ export function useRedaction(ctx) {
     ctx.undoStack.commit();
     ctx.markDirty();
     ctx.countWords();
-    ctx.message.value = t('Redacted {n} more places{tracked} – Undo (Ctrl+Z) brings them back', { n, tracked: ctx.tracking.value ? t(' (not tracked)') : '' });
+    ctx.message.value = t('Redacted {{n}} more places{{tracked}} – Undo (Ctrl+Z) brings them back', { n, tracked: ctx.tracking.value ? t(' (not tracked)') : '' });
   }
 
   /** Redacted passages in the page: runs of █ (also from an earlier session, or another tool). */

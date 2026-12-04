@@ -301,6 +301,13 @@ The family meets only where the jobs meet, and only through the file itself:
   (`src/family.js`): Unsent for a PDF, picture or data file, Plumb for a text or Markdown file.
 - **The About page** names the family, and the unsaved-changes list says that clearing the shared address's data in the browser removes them, as it does the other apps' saved work.
 - **Checked in CI** (`.github/workflows/family-links.yml`): `src/family-pages.json` lists the family pages Intact links to, `scripts/check-family-links.mjs` (the same in all four apps) checks them on the live sites, and fails a pull request that removes a page another app lists for Intact.
+- **One language for the family** ([docs/i18n-family.md](docs/i18n-family.md), the same in all four apps): the
+  language chosen on Intact's start page is the family's, kept under one key on the shared origin, so Plumb, Unsaid
+  and Unsent follow it, and Intact follows one chosen in them; `?lang=` opens a page in a language without changing
+  it. The four write their messages in one format (i18next JSON) and use the same words for the same things
+  ([docs/i18n-glossary.md](docs/i18n-glossary.md)), with the same checks: Intact's are `tests/i18n-catalog.spec.js`,
+  `tests/pseudo-language.spec.js` and `tests/family-language.spec.js`. Which languages Intact offers stays its own
+  decision (Next: the beachhead); a language it hasn't yet shows in English.
 
 This keeps every promise: the file goes from one tab to another in the browser, never through a server, and
 nothing is stored for it. It is not a workspace beside the document either (a non-goal): Intact links to the others,

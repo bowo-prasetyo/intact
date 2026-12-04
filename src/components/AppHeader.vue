@@ -11,9 +11,11 @@
     </RouterLink>
     <slot />
     <nav class="nav">
-      <!-- The interface's language (see i18n.js), on the start page and About. -->
-      <select v-if="showLanguage" class="language" :value="lang" :aria-label="t('Language')" :title="t('Language of the interface (remembered in this browser); the documents keep their own')" @change="setLanguage($event.target.value)">
-        <option v-for="l in LANGUAGES" :key="l.code" :value="l.code" :lang="l.code">{{ l.name }}</option>
+      <!-- The interface's language (see i18n.js), on the start page and About: the family's choice,
+           so Plumb, Unsaid and Unsent follow it too. -->
+      <select v-if="showLanguage" class="language" :value="choice" :aria-label="t('Language')" :title="t('Language of the interface, for Intact and its family (remembered in this browser); the documents keep their own')" @change="setLanguage($event.target.value)">
+        <option value="">{{ t('Same as the browser ({\{language}\})', { language: languageName(browserLanguage()) }) }}</option>
+        <option v-for="code in languageChoices()" :key="code" :value="code" :lang="code">{{ languageName(code) }}</option>
       </select>
       <RouterLink to="/about">{{ t('About') }}</RouterLink>
     </nav>
@@ -21,7 +23,7 @@
 </template>
 
 <script setup>
-import { t, lang, setLanguage, LANGUAGES } from '../i18n.js';
+import { t, choice, setLanguage, languageChoices, languageName, browserLanguage } from '../i18n.js';
 
 defineProps({ showLanguage: { type: Boolean, default: false } });
 </script>

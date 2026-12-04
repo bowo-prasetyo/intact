@@ -33,7 +33,7 @@ export function useTableSort(ctx) {
     const count = Math.max(0, ...rows.map((r) => [...r.cells].reduce((n, td) => n + (ctx.doc.cellPosition(td)?.span || 1), 0)));
     sortDialog.columns = Array.from({ length: count }, (_, c) => {
       const head = sortDialog.header && rows[0] ? cellInColumn(rows[0], c)?.textContent.trim() : '';
-      return { value: c, label: head ? head.slice(0, 40) : t('Column {n}', { n: c + 1 }) };
+      return { value: c, label: head ? head.slice(0, 40) : t('Column {{n}}', { n: c + 1 }) };
     });
     if (sortDialog.col >= count) sortDialog.col = 0;
   }
@@ -146,7 +146,7 @@ export function useTableSort(ctx) {
     ctx.onInput();
     ctx.undoStack.commit();
     ctx.markDirty();
-    ctx.message.value = t('Sorted {n} rows by {column}, {order}', { n: body.length, column: d.columns[d.col]?.label || '', order: t(d.desc ? 'descending' : 'ascending') });
+    ctx.message.value = t('Sorted {{n}} rows by {{column}}, {{order}}', { n: body.length, column: d.columns[d.col]?.label || '', order: t(d.desc ? 'descending' : 'ascending') });
   }
 
   return { sortDialog, sortDialogEl, openSortDialog, closeSortDialog, refreshSortColumns, sortTable };

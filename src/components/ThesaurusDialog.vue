@@ -16,9 +16,9 @@
     <p v-if="state === 'loading'" class="hint" role="status">{{ t('Opening the thesaurus…') }}</p>
     <p v-else-if="state === 'failed'" class="error" role="status">{{ t('The thesaurus couldn’t be opened. Reload the page and try again.') }}</p>
     <template v-else-if="result">
-      <p v-if="!result.meanings.length" class="hint" role="status">{{ t('No meanings found for “{word}”.', { word: looked }) }} {{ language === 'id' ? t('The Indonesian thesaurus is small: it has only words checked by hand.') : '' }}</p>
+      <p v-if="!result.meanings.length" class="hint" role="status">{{ t('No meanings found for “{\{word}\}”.', { word: looked }) }} {{ language === 'id' ? t('The Indonesian thesaurus is small: it has only words checked by hand.') : '' }}</p>
       <template v-else>
-        <p class="hint" role="status">{{ replacing ? t('Click a word to put it in place of “{word}”.', { word: replacing }) : t('Click a word to insert it at the caret.') }}{{ result.inflected ? ` ${t('Words for “{base}” are shown as “{word}” is: {example}.', { base: baseOf(result), word: looked, example: exampleOf(result) })}` : '' }}</p>
+        <p class="hint" role="status">{{ replacing ? t('Click a word to put it in place of “{\{word}\}”.', { word: replacing }) : t('Click a word to insert it at the caret.') }}{{ result.inflected ? ` ${t('Words for “{\{base}\}” are shown as “{\{word}\}” is: {\{example}\}.', { base: baseOf(result), word: looked, example: exampleOf(result) })}` : '' }}</p>
         <section v-for="(m, i) in result.meanings.slice(0, LIMIT)" :key="i" class="meaning">
           <h3>{{ m.words[0] || m.similar[0] || m.opposite[0] }} <span class="pos">({{ t(m.label) }}{{ m.form !== looked.toLowerCase() ? ` · ${m.form}` : '' }})</span></h3>
           <div v-if="m.words.length" class="words">
@@ -33,7 +33,7 @@
             <button v-for="w in m.opposite" :key="w" type="button" @click="$emit('insert', w)">{{ w }}</button>
           </div>
         </section>
-        <p v-if="result.meanings.length > LIMIT" class="hint">{{ t('{n} more meanings: look up a word from those above to narrow it down.', { n: result.meanings.length - LIMIT }) }}</p>
+        <p v-if="result.meanings.length > LIMIT" class="hint">{{ t('{\{n}\} more meanings: look up a word from those above to narrow it down.', { n: result.meanings.length - LIMIT }) }}</p>
       </template>
     </template>
     <p class="credit">{{ language === 'id' ? t('Words from Wordnet Bahasa (MIT licence).') : t('Words from WordNet, Princeton University.') }} {{ t('On this device: nothing is sent anywhere.') }}</p>

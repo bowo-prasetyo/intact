@@ -2,7 +2,7 @@
   <form class="fill-in" role="dialog" :aria-label="t('Fill in placeholders')" aria-describedby="fill-in-how" @submit.prevent="fill" @keydown.esc="emit('close')">
     <p id="fill-in-how" class="how">
       <template v-if="items.length">{{ t('Type what goes in each placeholder: it is filled in everywhere it appears. Leave one empty to keep it.') }}</template>
-      <template v-else>{{ t('No placeholders found. Placeholders are text in brackets, such as {examples}.', { examples: EXAMPLES }) }}</template>
+      <template v-else>{{ t('No placeholders found. Placeholders are text in brackets, such as {\{examples}\}.', { examples: EXAMPLES }) }}</template>
     </p>
     <ul v-if="items.length" class="fields">
       <li v-for="item in items" :key="item.text">
@@ -62,10 +62,10 @@ function scan() {
 
 function where(item) {
   const n = item.matches.length;
-  const places = t(n === 1 ? '{n} place' : '{n} places', { n });
+  const places = t(n === 1 ? '{{n}} place' : '{{n}} places', { n });
   const locked = n - item.editable;
-  if (!item.editable) return t('{places}, read-only here', { places });
-  return locked ? t('{places}, {n} read-only', { places, n: locked }) : places;
+  if (!item.editable) return t('{{places}}, read-only here', { places });
+  return locked ? t('{{places}}, {{n}} read-only', { places, n: locked }) : places;
 }
 
 const highlights = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined';

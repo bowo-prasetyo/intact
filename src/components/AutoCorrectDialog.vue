@@ -17,7 +17,7 @@
           <button type="button" class="pick" :title="t('Change it')" @click="from = f; to = w">{{ f }}</button>
           <span class="arrow" aria-hidden="true">→</span>
           <span class="with">{{ w }}</span>
-          <button type="button" class="delete" :aria-label="t('Delete {entry}', { entry: f })" @click="entries.splice(i, 1)">×</button>
+          <button type="button" class="delete" :aria-label="t('Delete {{entry}}', { entry: f })" @click="entries.splice(i, 1)">×</button>
         </li>
       </ul>
       <div class="move">
@@ -31,7 +31,7 @@
 
     <label class="check"><input v-model="typos" type="checkbox" /> {{ t('Correct common English typos (teh → the, adn → and…), in English text') }}</label>
     <details class="typos">
-      <summary>{{ t('The typos corrected ({n})', { n: TYPOS.length }) }}</summary>
+      <summary>{{ t('The typos corrected ({\{n}\})', { n: TYPOS.length }) }}</summary>
       <p>{{ TYPOS.map(([f, w]) => `${f} → ${w}`).join(', ') }}</p>
     </details>
     <p class="hint">{{ t('Kept in this browser, on this device: another browser or device doesn’t have them.') }}</p>
@@ -94,7 +94,7 @@ function exportEntries() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  moved.value = t(entries.value.length === 1 ? 'Exported 1 entry to autocorrect.csv, in your downloads' : 'Exported {n} entries to autocorrect.csv, in your downloads', { n: entries.value.length });
+  moved.value = t(entries.value.length === 1 ? 'Exported 1 entry to autocorrect.csv, in your downloads' : 'Exported {{n}} entries to autocorrect.csv, in your downloads', { n: entries.value.length });
 }
 
 /** Import…: a list's entries put into this one (an entry for the same word replaced); kept once OK is chosen. */
@@ -103,22 +103,22 @@ async function importEntries(e) {
   e.target.value = ''; // the same file can be chosen again
   if (!picked) return;
   if (picked.size > MAX_FILE) {
-    moved.value = t('{name} is too big for a list of entries (1 MB at most).', { name: picked.name });
+    moved.value = t('{{name}} is too big for a list of entries (1 MB at most).', { name: picked.name });
     return;
   }
   const { entries: incoming, skipped } = entriesFromCsv(decodeCsv(await picked.arrayBuffer()), parseCsv);
   const merged = mergeEntries(entries.value, incoming);
   if (merged.entries.length > MAX_ENTRIES) {
-    moved.value = t('{name} would make more than {max} entries: import a shorter list.', { name: picked.name, max: MAX_ENTRIES });
+    moved.value = t('{{name}} would make more than {{max}} entries: import a shorter list.', { name: picked.name, max: MAX_ENTRIES });
     return;
   }
   entries.value = merged.entries;
   const parts = [
-    t(merged.added === 1 ? '1 entry added' : '{n} entries added', { n: merged.added }),
-    merged.changed && t(merged.changed === 1 ? '1 changed' : '{n} changed', { n: merged.changed }),
-    skipped && t(skipped === 1 ? '1 row skipped (not an entry: a word to replace with spaces, or nothing to replace it with)' : '{n} rows skipped (not entries: a word to replace with spaces, or nothing to replace it with)', { n: skipped }),
+    t(merged.added === 1 ? '1 entry added' : '{{n}} entries added', { n: merged.added }),
+    merged.changed && t(merged.changed === 1 ? '1 changed' : '{{n}} changed', { n: merged.changed }),
+    skipped && t(skipped === 1 ? '1 row skipped (not an entry: a word to replace with spaces, or nothing to replace it with)' : '{{n}} rows skipped (not entries: a word to replace with spaces, or nothing to replace it with)', { n: skipped }),
   ].filter(Boolean);
-  moved.value = `${t('From {name}:', { name: picked.name })} ${parts.join(', ')}. ${t('Choose OK to keep them.')}`;
+  moved.value = `${t('From {{name}}:', { name: picked.name })} ${parts.join(', ')}. ${t('Choose OK to keep them.')}`;
 }
 
 function save() {
