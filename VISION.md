@@ -306,8 +306,12 @@ The family meets only where the jobs meet, and only through the file itself:
   and Unsent follow it, and Intact follows one chosen in them; `?lang=` opens a page in a language without changing
   it. The four write their messages in one format (i18next JSON) and use the same words for the same things
   ([docs/i18n-glossary.md](docs/i18n-glossary.md)), with the same checks: Intact's are `tests/i18n-catalog.spec.js`,
-  `tests/pseudo-language.spec.js` and `tests/family-language.spec.js`. Which languages Intact offers stays its own
-  decision (Next: the beachhead); a language it hasn't yet shows in English.
+  `tests/pseudo-language.spec.js` and `tests/family-language.spec.js`. Intact's interface is in the family's three
+  languages, English, Indonesian and Japanese, and every message made translatable is translated in each before it
+  merges. That is the interface only, for the people Intact already serves: documents in Japanese (East Asian fonts,
+  `w:lang`'s eastAsia, line breaking) aren't built out, so a blank document started in Japanese is in English, and
+  a Japanese market would be a new group, held as Direction says. A language the family adds shows in English
+  until Intact has it.
 
 This keeps every promise: the file goes from one tab to another in the browser, never through a server, and
 nothing is stored for it. It is not a workspace beside the document either (a non-goal): Intact links to the others,

@@ -10,8 +10,8 @@
   >
     <AppHeader show-language />
     <main class="home-main">
-      <h1>{{ t('Change what you need.') }}<br /> {{ t('Keep the rest') }} <span class="brand-word">{{ t('intact') }}</span>.</h1>
-      <p class="lead">{{ t('Open a') }} <code>.docx</code>{{ t(', fix it and download it again, or start a new one, ready for Word, right here in your browser.') }}</p>
+      <h1>{{ t('Change what you need.') }}<br /> {{ headline[0] }}<span class="brand-word">{{ t('intact') }}</span>{{ headline[1] }}</h1>
+      <p class="lead">{{ lead[0] }}<code>.docx</code>{{ lead[1] }}</p>
       <ul class="promises" :aria-label="t('What Intact promises')">
         <li v-for="p in promises" :key="p.title">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
@@ -315,6 +315,10 @@ function onDrop(e) {
 const createNew = () => { cancelPassword(); run(newDocument); };
 const createFrom = (id) => { cancelPassword(); run(() => newFromStarter(id)); };
 const paper = localPaper();
+// Whole sentences, as translators need them (word order differs): the brand word and the file type
+// go where each language puts them, in place of {{intact}} and {{docx}}.
+const headline = computed(() => t('Keep the rest {{intact}}.').split('{{intact}}'));
+const lead = computed(() => t('Open a {{docx}}, fix it and download it again, or start a new one, ready for Word, right here in your browser.').split('{{docx}}'));
 // The starters, in groups: in Indonesian, the official documents first, then those for teachers in
 // Indonesian, then the English ones; else the English ones, then the English ones for teachers;
 // last, in both, the healthcare administration templates (in English).

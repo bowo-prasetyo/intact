@@ -30,7 +30,11 @@ export async function openFile(file, handle = null, password = null) {
   setDocument(doc);
 }
 
-/** A blank document: its text in the interface's language (Indonesian, or English), so spelling is checked in it. */
+/**
+ * A blank document: its text in the interface's language where Intact writes documents in it
+ * (Indonesian), so spelling is checked in it; else in English. Japanese is the interface only: a
+ * document in Japanese needs East Asian fonts and w:lang's eastAsia (VISION.md, Family).
+ */
 export async function newDocument() {
   const language = lang.value === 'id' ? 'id-ID' : 'en-US';
   const [DocxDocument, { blankDocxFiles }] = await Promise.all([docx(), import('./docx/blank.js')]);
