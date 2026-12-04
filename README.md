@@ -57,22 +57,24 @@ a version it can't read, and asks for the password of one encrypted with a passw
   document" makes it download as a `.docx` instead (a `.dotm` as a `.docm`, macros kept), only the
   main part's content type changed, so the quote, letter or invoice written from it never replaces
   the template. "Edit the template instead" goes back. The template file opened is never changed
-- The interface in English or Indonesian (Bahasa Indonesia): the browser's language chooses it, and
+- The interface in English, Indonesian (Bahasa Indonesia) or Japanese (日本語): the browser's language chooses it, and
   the start page's Language menu changes it (remembered in this browser). The choice is the
   family's: Plumb, Unsaid and Unsent follow a language chosen here, and Intact follows one chosen in
   them, in tabs already open too; a link with `?lang=id` opens a page in Indonesian without
   changing it (see [docs/i18n-family.md](docs/i18n-family.md)). The start page, the
   header, the ribbon and its tools, the status bar, Page setup, Page number and its Format page
   numbers, Fill in and the Paragraph dialog's labels are translated, with Word's own Indonesian
-  names (Beranda, Sisipkan, Tata Letak, Referensi, Tinjau; Pengaturan halaman, Lacak perubahan);
-  the rest is in English for now (see Limitations). Only the interface changes: a document's text,
-  styles and fields, and the file saved, are the same in both. The strings are looked up by their
-  English text, in the i18next JSON format translation tools read (`src/i18n.js`,
-  `src/locales/id.json`; `src/locales/en.json` is made from the code by `npm run i18n:extract`),
-  loaded only when Indonesian is chosen; the words the family's apps share are in
-  [docs/i18n-glossary.md](docs/i18n-glossary.md). A
-  blank document started in Indonesian is in Indonesian (`w:lang` id-ID), named "Tanpa judul", so
-  the browser checks its spelling in Indonesian where it can
+  and Japanese names (Beranda, Sisipkan, Tata Letak, Referensi, Tinjau; ホーム, 挿入, レイアウト,
+  参考資料, 校閲); every message made translatable is in both, and the rest is in English for now
+  (see Limitations). Only the interface changes: a document's text, styles and fields, and the
+  file saved, are the same in each. The strings are looked up by their English text, in the
+  i18next JSON format translation tools read (`src/i18n.js`, `src/locales/id.json` and
+  `ja.json`; `src/locales/en.json` is made from the code by `npm run i18n:extract`), loaded only
+  when that language is chosen; the words the family's apps share are in
+  [docs/i18n-glossary.md](docs/i18n-glossary.md). A blank document started in Indonesian is in
+  Indonesian (`w:lang` id-ID), named "Tanpa judul", so the browser checks its spelling in
+  Indonesian where it can. Japanese is the interface only: a blank document started in it is
+  named "無題" and its text is in English (en-US), as documents in Japanese aren't built out yet
 - Indonesian government documents (naskah dinas), first on the start page when the interface is in
   Indonesian: a surat dinas (an office's letter), a nota dinas (an internal memo between officials),
   a surat undangan (an invitation to a meeting or event: day and date, time, place, agenda) and a
@@ -1297,7 +1299,7 @@ node scripts/thesaurus.mjs package/dict id-wordnet/database/1.2/wn-msa-all.tab
 Each pull request fills in the template (`.github/pull_request_template.md`): the entry in
 [VISION.md](VISION.md)'s Direction it serves (or the change to VISION.md it makes, in the same pull
 request), and a checklist of the promises (private, faithful, instant, honest), the non-goals, the
-Word checks for anything it writes, where a new tool lives, translation into Indonesian, and the
+Word checks for anything it writes, where a new tool lives, translation into Indonesian and Japanese, and the
 README, About page and Direction. A feature without a VISION entry isn't ready for review. New
 kinds of user and new groups of templates are on hold until VISION's Now is done: each is proposed
 first in a pull request that changes only VISION.md, with evidence that someone wants it.
@@ -1566,9 +1568,11 @@ The About page shows the version.
   a design to choose from. The naskah dinas follow the common layout of the rules for official
   documents; an office's own rules (a logo beside the letterhead, another font, the date's place)
   are set by typing over them, Insert picture and Page setup
-- In Indonesian, the interface is translated where it is used most (see Features); dialogs such as
+- In Indonesian and Japanese, the interface is translated where it is used most (see Features); dialogs such as
   Review your changes, Help, comments, mail merge, pictures' Layout Options and messages in the
-  status bar are still in English, as is the About page
+  status bar are still in English, as is the About page. Japanese is the interface only: documents
+  in Japanese get no East Asian fonts or `w:eastAsia` language from Intact, and a blank document
+  started in Japanese is in English
 - Page numbers print in their section's format and from its start where the header or footer goes
   in the page's margin boxes (Chrome and Edge); elsewhere (see Printing above) the header and footer
   print once, and Word numbers the pages when it opens the file

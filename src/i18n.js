@@ -31,7 +31,7 @@ import { formatNumber, setLocale } from './locale.js';
 
 export { PSEUDO, SOURCE };
 
-const LOADERS = { id: () => import('./locales/id.json') };
+const LOADERS = { id: () => import('./locales/id.json'), ja: () => import('./locales/ja.json') };
 
 /** The languages Intact has, English first. */
 export const LANGUAGES = [SOURCE, ...Object.keys(LOADERS)];
@@ -48,7 +48,7 @@ try { adoptLanguage(localStorage.getItem('intact.lang')); } catch { /* storage b
 /** The family's choice: a language, or '' for the browser's (reactive). */
 export const choice = ref(savedLanguage() ?? '');
 
-/** The interface's language now ('en', 'id', or 'en-XA'), reactive. */
+/** The interface's language now ('en', 'id', 'ja', or 'en-XA'), reactive. */
 export const lang = ref(resolveLanguage(choice.value, LANGUAGES));
 
 /** The language the browser asks for, of those Intact has (for "Same as the browser"). */

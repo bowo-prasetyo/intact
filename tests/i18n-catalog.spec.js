@@ -7,7 +7,7 @@ import { englishCatalog, readCatalog } from '../scripts/i18n-messages.mjs';
 
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== 'chromium', 'files only: once is enough'));
 
-const TRANSLATIONS = ['id'];
+const TRANSLATIONS = ['id', 'ja'];
 const en = readCatalog('en');
 const placeholders = (message) => [...message.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
 

@@ -159,12 +159,20 @@ test.describe('Intact', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 
-  test('a family choice Intact has no translation for yet shows English', async ({ page }) => {
+  test('Japanese chosen in another family app is Intact\'s language too', async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'ja'), FAMILY_LANGUAGE)
+    await page.goto('./')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('必要なところだけ変える。 残りはそのまま。')
+    expect(await stored(page, FAMILY_LANGUAGE)).toBe('ja')
+  })
+
+  test('a family choice Intact has no translation for shows English, and stays the family\'s', async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'ko'), FAMILY_LANGUAGE)
     await page.goto('./')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Change what you need. Keep the rest intact.')
-    expect(await stored(page, FAMILY_LANGUAGE)).toBe('ja')
+    expect(await stored(page, FAMILY_LANGUAGE)).toBe('ko')
   })
 
   test('?lang= in the address is for that page only, and never saved', async ({ page }) => {

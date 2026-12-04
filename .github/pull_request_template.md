@@ -46,7 +46,7 @@ kind of feature, add the entry to VISION.md in this pull request and quote it he
 - [ ] It works on a phone, or the reason it doesn't is given here
 
 **Words**
-- [ ] Every new interface string goes through `t()` (a table's through `msg()`), `npm run i18n:extract` has updated `src/locales/en.json`, and it has its Indonesian in `src/locales/id.json`, with the family's words (`docs/i18n-glossary.md`)
+- [ ] Every new interface string goes through `t()` (a table's through `msg()`), `npm run i18n:extract` has updated `src/locales/en.json`, and it has its Indonesian in `src/locales/id.json` and its Japanese in `src/locales/ja.json`, with the family's words (`docs/i18n-glossary.md`)
 - [ ] README's Features, the About page (`src/views/AboutView.vue`) and VISION (the item ticked and moved from Now or Next to Done) say what changed, in the same words
 
 ## How it was tested
