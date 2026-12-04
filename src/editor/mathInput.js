@@ -7,6 +7,7 @@
 // Vmatrix), cases, and working lined up at its = signs (\begin{aligned} x &= 1 \\ &= 2 \end{aligned},
 // as Word's equation arrays, its alignment points the &s in the text); accents (\hat, \bar, \vec,
 // \dot, \ddot, \tilde) and lines over and under (\overline, \underline).
+import { t } from '../i18n.js';
 
 export const SYMBOLS = {
   alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
@@ -49,7 +50,7 @@ class Parser {
   command() {
     // After a backslash: a name of letters, or one other character.
     const m = /^[A-Za-z]+|^./.exec(this.src.slice(this.i));
-    if (!m) this.error('A \\ needs a name after it, such as \\frac or \\alpha');
+    if (!m) this.error(t('A \\ needs a name after it, such as \\frac or \\alpha'));
     this.i += m[0].length;
     return m[0];
   }
@@ -61,9 +62,9 @@ class Parser {
       const c = this.peek();
       if (c === undefined) {
         if (stop === 'cell') this.error(`A \\begin{${this.env}} has no \\end{${this.env}} to close it`);
-        if (stop === '}') this.error('A { has no } to close it');
-        if (stop === 'right') this.error('A \\left has no \\right to close it');
-        if (stop === ']') this.error('A [ has no ] to close it');
+        if (stop === '}') this.error(t('A { has no } to close it'));
+        if (stop === 'right') this.error(t('A \\left has no \\right to close it'));
+        if (stop === ']') this.error(t('A [ has no ] to close it'));
         return out;
       }
       if (stop === '}' && c === '}') { this.i++; return out; }
@@ -75,7 +76,7 @@ class Parser {
         if (this.src.startsWith('\\\\', this.i)) { this.i += 2; this.ended = 'row'; return out; }
         if (this.src.startsWith('\\end', this.i)) { this.ended = 'end'; return out; }
       }
-      if (c === '}') this.error('A } has no { before it');
+      if (c === '}') this.error(t('A } has no { before it'));
       if (c === '^' || c === '_') {
         this.i++;
         const base = out.pop() || { t: 'run', text: '' };
@@ -114,7 +115,7 @@ class Parser {
   /** A braced group, or one character or command. */
   argument() {
     const c = this.peek();
-    if (c === undefined) this.error('Something should follow ^, _, \\frac or \\sqrt');
+    if (c === undefined) this.error(t('Something should follow ^, _, \\frac or \\sqrt'));
     if (c === '{') {
       this.i++;
       return this.list('}');
@@ -150,9 +151,9 @@ class Parser {
       const close = this.delimiter();
       return { t: 'delim', open, close, e };
     }
-    if (name === 'right') this.error('A \\right has no \\left before it');
+    if (name === 'right') this.error(t('A \\right has no \\left before it'));
     if (name === 'begin') return this.environment();
-    if (name === 'end') this.error('An \\end has no \\begin before it');
+    if (name === 'end') this.error(t('An \\end has no \\begin before it'));
     if (ACCENTS[name]) return { t: 'acc', chr: ACCENTS[name], e: this.argument() };
     if (name === 'overline' || name === 'underline') return { t: 'bar', pos: name === 'overline' ? 'top' : 'bot', e: this.argument() };
     if (NARY[name]) {
@@ -180,7 +181,7 @@ class Parser {
       // Its text as typed, spaces too (elsewhere spaces are LaTeX's, and left out).
       if (this.peek() === '{') {
         const end = this.src.indexOf('}', this.i);
-        if (end < 0) this.error('A { has no } to close it');
+        if (end < 0) this.error(t('A { has no } to close it'));
         const text = this.src.slice(this.i + 1, end);
         this.i = end + 1;
         return { t: 'run', text, fn: true };
@@ -188,15 +189,15 @@ class Parser {
       return { t: 'run', text: this.argument().map(textOf).join(''), fn: true };
     }
     if (SYMBOLS[name] !== undefined) return { t: 'run', text: SYMBOLS[name], op: /[^\p{L}\p{N}]/u.test(SYMBOLS[name]) };
-    this.error(`\\${name} isn’t one this editor knows: try \\frac, \\sqrt, \\sum, \\alpha or ^ and _`);
+    this.error(t('{{name}} isn’t one this editor knows: try \\frac, \\sqrt, \\sum, \\alpha or ^ and _', { name: `\\${name}` }));
     return null;
   }
 
   /** The name in braces after \begin or \end. */
   envName() {
-    if (this.peek() !== '{') this.error('\\begin and \\end need a name in braces, such as {pmatrix}');
+    if (this.peek() !== '{') this.error(t('\\begin and \\end need a name in braces, such as {{example}}', { example: '{pmatrix}' }));
     const end = this.src.indexOf('}', this.i);
-    if (end < 0) this.error('A { has no } to close it');
+    if (end < 0) this.error(t('A { has no } to close it'));
     const name = this.src.slice(this.i + 1, end).trim();
     this.i = end + 1;
     return name;
@@ -209,7 +210,7 @@ class Parser {
   environment() {
     const name = this.envName();
     const known = name in MATRICES || name === 'cases' || ARRAYS.has(name);
-    if (!known) this.error(`{${name}} isn’t one this editor knows: try pmatrix, bmatrix, cases or aligned`);
+    if (!known) this.error(t('{{name}} isn’t one this editor knows: try pmatrix, bmatrix, cases or aligned', { name: `{${name}}` }));
     const outer = this.env;
     this.env = name;
     const rows = [[]];
@@ -237,7 +238,7 @@ class Parser {
 
   delimiter() {
     const c = this.peek();
-    if (c === undefined) this.error('\\left and \\right need a bracket after them, such as ( or [');
+    if (c === undefined) this.error(t('\\left and \\right need a bracket after them, such as ( or ['));
     if (c === '\\') {
       const start = this.i;
       this.i++;
@@ -301,7 +302,7 @@ function omml(nodes) {
  */
 export function latexToOmml(src, { display = false } = {}) {
   const text = (src || '').trim().replace(/^\$+|\$+$/g, '').trim();
-  if (!text) return { error: 'Type an equation, such as x^2 + \\frac{1}{2}' };
+  if (!text) return { error: t('Type an equation, such as x^2 + \\frac{1}{2}') };
   try {
     const body = omml(new Parser(text).list());
     const math = `<m:oMath>${body}</m:oMath>`;

@@ -1,19 +1,19 @@
 <template>
-  <ModalDialog :title="editing ? 'Edit equation' : 'Equation'" @close="$emit('close')" @submit="insert">
-    <label>Type the equation, as in LaTeX
-      <textarea ref="input" v-model="src" rows="3" spellcheck="false" autocomplete="off" aria-label="Equation, as in LaTeX" placeholder="x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}" @keydown.enter.exact.prevent="insert" />
+  <ModalDialog :title="editing ? t('Edit equation') : t('Equation')" @close="$emit('close')" @submit="insert">
+    <label>{{ t('Type the equation, as in LaTeX') }}
+      <textarea ref="input" v-model="src" rows="3" spellcheck="false" autocomplete="off" :aria-label="t('Equation, as in LaTeX')" placeholder="x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}" @keydown.enter.exact.prevent="insert" />
     </label>
-    <div class="examples" role="group" aria-label="Examples">
-      <button v-for="e in EXAMPLES" :key="e.src" type="button" :title="e.src" @click="src = e.src">{{ e.label }}</button>
+    <div class="examples" role="group" :aria-label="t('Examples')">
+      <button v-for="e in EXAMPLES" :key="e.src" type="button" :title="e.src" @click="src = e.src">{{ t(e.label) }}</button>
     </div>
     <div class="preview" aria-live="polite">
       <p v-if="result.error" class="error">{{ result.error }}</p>
-      <div v-else ref="previewEl" class="maths" aria-label="Preview" />
+      <div v-else ref="previewEl" class="maths" :aria-label="t('Preview')" />
     </div>
-    <label v-if="!editing" class="check"><input v-model="display" type="checkbox" /> On its own line (when the paragraph is empty)</label>
-    <p class="hint">In a matrix, cases or lines of working, &amp; separates cells (in working, the point the lines are lined up at) and \\ starts a new row. Written as Word’s own equations (Office Math): Word edits them as its own.<template v-if="editing"> The equation is written again only if it is changed.</template></p>
+    <label v-if="!editing" class="check"><input v-model="display" type="checkbox" /> {{ t('On its own line (when the paragraph is empty)') }}</label>
+    <p class="hint">{{ t('In a matrix, cases or lines of working, & separates cells (in working, the point the lines are lined up at) and \\\\ starts a new row. Written as Word’s own equations (Office Math): Word edits them as its own.') }}<template v-if="editing"> {{ t('The equation is written again only if it is changed.') }}</template></p>
     <template #actions>
-      <button type="submit" class="confirm" :disabled="!!result.error">{{ editing ? 'Update' : 'Insert' }}</button>
+      <button type="submit" class="confirm" :disabled="!!result.error">{{ editing ? t('Update') : t('Insert') }}</button>
     </template>
   </ModalDialog>
 </template>
@@ -21,6 +21,7 @@
 <script setup>
 // Insert Equation: the equation typed as LaTeX (see editor/mathInput.js), shown as it will look,
 // and put at the caret as Word's Office Math.
+import { t, msg } from '../i18n.js';
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import ModalDialog from './ModalDialog.vue';
 import { latexToOmml } from '../editor/mathInput.js';
@@ -38,12 +39,12 @@ const EXAMPLES = [
   { label: '√x', src: '\\sqrt{x}' },
   { label: 'Σ', src: '\\sum_{i=1}^{n} x_i' },
   { label: '∫', src: '\\int_{0}^{1} f(x)\\,dx' },
-  { label: 'Quadratic', src: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}' },
+  { label: msg('Quadratic'), src: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}' },
   { label: 'α β π', src: '\\alpha + \\beta = \\pi' },
   // Matrices, cases and working lined up at its = signs: & between cells, \\ between rows.
-  { label: 'Matrix', src: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}' },
-  { label: 'Cases', src: '|x| = \\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}' },
-  { label: 'Working', src: '\\begin{aligned} 2x + 3 &= 11 \\\\ 2x &= 8 \\\\ x &= 4 \\end{aligned}' },
+  { label: msg('Matrix'), src: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}' },
+  { label: msg('Cases'), src: '|x| = \\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}' },
+  { label: msg('Working'), src: '\\begin{aligned} 2x + 3 &= 11 \\\\ 2x &= 8 \\\\ x &= 4 \\end{aligned}' },
   { label: 'Vector', src: '\\vec{v} = \\overline{AB}' },
 ];
 const src = ref(props.latex);

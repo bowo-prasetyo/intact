@@ -97,7 +97,9 @@ function fill() {
   for (const i of chosen) delete values[i.text];
   clearPaint();
   const places = todo.length;
-  const message = `Filled in ${chosen.length} ${chosen.length === 1 ? 'placeholder' : 'placeholders'} in ${places} ${places === 1 ? 'place' : 'places'}`;
+  const count = chosen.length === 1 ? t('1 placeholder') : t('{{n}} placeholders', { n: chosen.length });
+  const where = places === 1 ? t('1 place') : t('{{n}} places', { n: places });
+  const message = t('Filled in {{count}} in {{where}}', { count, where });
   scan();
   emit('filled', message);
   const left = items.value.filter((i) => i.editable).length;

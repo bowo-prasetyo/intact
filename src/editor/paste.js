@@ -8,6 +8,7 @@
 // monospaced font. Everything else (other fonts, colours, styles, pictures, other links, data-*
 // attributes) is dropped, because it can't be mapped faithfully to the document's own formatting.
 import { isLinkable } from '../docx/links.js';
+import { t } from '../i18n.js';
 
 const BLOCKS = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'PRE', 'TR', 'TABLE', 'UL', 'OL', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'DL', 'DT', 'DD', 'FIGURE']);
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'HEAD', 'TITLE', 'META', 'LINK', 'NOSCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'CANVAS', 'VIDEO', 'AUDIO', 'BUTTON', 'SELECT', 'TEXTAREA', 'INPUT']);
@@ -350,7 +351,7 @@ export function newLink(href, nodes) {
   a.href = href;
   a.setAttribute('href', href);
   a.dataset.link = 'new';
-  a.title = `${href} (Ctrl+click to open)`;
+  a.title = t('{{address}} (Ctrl+click to open)', { address: href });
   a.append(...nodes);
   return a;
 }

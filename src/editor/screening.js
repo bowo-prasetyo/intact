@@ -5,6 +5,8 @@
 // Like the accessibility check it reads the page as rendered, and each issue lists the elements it
 // was found in, so the editor can show them one by one. It doesn't change anything.
 
+import { formatList, msg, quoted, t, tn } from '../i18n.js';
+
 const BLOCKS = 'p, h1, h2, h3, h4, h5, h6';
 const EMAIL = /[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[a-z]{2,}/i;
 const PHONE = /(?:\+|\b)\d[\d ().-]{7,}\d\b/;
@@ -23,7 +25,6 @@ const GENERIC_NAME = /^(cv|resume|résumé|curriculum[ _-]?vitae|my[ _-]?cv|docu
 
 const inBody = (el) => !el.closest('.docx-notes, .docx-hf-band');
 const textOf = (el) => (el.innerText ?? el.textContent ?? '').trim();
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Whether `page` (with the file's `name`, no extension) reads as a CV. */
 export function looksLikeCv(page, name = '') {
@@ -55,47 +56,52 @@ export function checkScreening(page, name = '') {
   const emailInBody = EMAIL.test(bodyText);
   if (bands.length) {
     const what = bands.map(textOf).join(' ');
-    const missing = [EMAIL.test(what) && !emailInBody && 'e-mail address', PHONE.test(what) && !PHONE.test(bodyText) && 'phone number', WEB.test(what) && !WEB.test(bodyText) && 'web address'].filter(Boolean);
+    const missing = [EMAIL.test(what) && !emailInBody && msg('e-mail address'), PHONE.test(what) && !PHONE.test(bodyText) && msg('phone number'), WEB.test(what) && !WEB.test(bodyText) && msg('web address')].filter(Boolean);
     if (missing.length) {
-      add('contact', 'warning', 'Contact details in the header or footer', `Your ${missing.join(' and ')} ${missing.length === 1 ? 'is' : 'are'} only in the ${bands.some((el) => el.dataset.which === 'header') ? 'header' : 'footer'}: some screening software skips headers and footers, so the employer’s system may not find how to reach you. Put ${missing.length === 1 ? 'it' : 'them'} in the text at the top of the first page too.`, bands);
+      const header = bands.some((el) => el.dataset.which === 'header');
+      add('contact', 'warning', t('Contact details in the header or footer'), t(missing.length === 1
+        ? (header ? 'Your {{what}} is only in the header: some screening software skips headers and footers, so the employer’s system may not find how to reach you. Put it in the text at the top of the first page too.'
+          : 'Your {{what}} is only in the footer: some screening software skips headers and footers, so the employer’s system may not find how to reach you. Put it in the text at the top of the first page too.')
+        : (header ? 'Your {{what}} are only in the header: some screening software skips headers and footers, so the employer’s system may not find how to reach you. Put them in the text at the top of the first page too.'
+          : 'Your {{what}} are only in the footer: some screening software skips headers and footers, so the employer’s system may not find how to reach you. Put them in the text at the top of the first page too.'), { what: formatList(missing.map((m) => t(m))) }), bands);
     }
   }
   if (cv && !emailInBody && !bands.some((el) => EMAIL.test(textOf(el)))) {
-    add('email', 'warning', 'No e-mail address', 'No e-mail address was found in the text: screening software looks for one to fill in your contact details.');
+    add('email', 'warning', t('No e-mail address'), t('No e-mail address was found in the text: screening software looks for one to fill in your contact details.'));
   }
 
   // Text boxes and shapes: often read out of order, or not at all.
   const boxes = [...page.querySelectorAll('.textbox')].filter((el) => inBody(el) && textOf(el.querySelector(':scope > .textbox-content') || el));
   if (boxes.length) {
-    add('textbox', 'warning', 'Text in text boxes', `${plural(boxes.length, 'text box', 'text boxes')} or ${boxes.length === 1 ? 'shape holds' : 'shapes hold'} text: screening software often reads ${boxes.length === 1 ? 'it' : 'them'} out of order, or not at all. Put what matters in the page’s own paragraphs.`, boxes);
+    add('textbox', 'warning', t('Text in text boxes'), tn(boxes.length, '1 text box or shape holds text: screening software often reads it out of order, or not at all. Put what matters in the page’s own paragraphs.', '{{n}} text boxes or shapes hold text: screening software often reads them out of order, or not at all. Put what matters in the page’s own paragraphs.'), boxes);
   }
 
   // Columns: read across, two lists become one.
   const columns = [...page.querySelectorAll(':scope > .docx-columns')].filter((el) => Number(el.dataset.cols) > 1 && textOf(el));
   if (columns.length) {
-    add('columns', 'warning', 'Text in columns', `${plural(columns.length, 'part')} of the document ${columns.length === 1 ? 'is' : 'are'} set in columns: screening software may read across them, mixing the lines of one column with the next. A single column reads reliably.`, columns);
+    add('columns', 'warning', t('Text in columns'), tn(columns.length, '1 part of the document is set in columns: screening software may read across them, mixing the lines of one column with the next. A single column reads reliably.', '{{n}} parts of the document are set in columns: screening software may read across them, mixing the lines of one column with the next. A single column reads reliably.'), columns);
   }
 
   // Tables laid out in columns: most software reads them, some read across the cells.
   const tables = [...page.querySelectorAll('table')].filter((t) => inBody(t) && !t.parentElement.closest('table')
     && [...t.rows].some((r) => [...r.cells].filter((c) => textOf(c)).length > 1));
   if (tables.length) {
-    add('tables', 'tip', 'Text laid out in a table', `${plural(tables.length, 'table')} ${tables.length === 1 ? 'sets' : 'set'} text side by side: much screening software reads tables, but some read across the cells, joining a job title to the dates beside it. Check that each line still makes sense read row by row, or use tabs instead.`, tables);
+    add('tables', 'tip', t('Text laid out in a table'), tn(tables.length, '1 table sets text side by side: much screening software reads tables, but some read across the cells, joining a job title to the dates beside it. Check that each line still makes sense read row by row, or use tabs instead.', '{{n}} tables set text side by side: much screening software reads tables, but some read across the cells, joining a job title to the dates beside it. Check that each line still makes sense read row by row, or use tabs instead.'), tables);
   }
 
   // Charts, diagrams and other objects kept as they are, and pictures: no text to read.
   const objects = [...page.querySelectorAll('.raw-block')].filter(inBody);
   if (objects.length) {
-    add('objects', 'warning', 'Charts or diagrams', `${plural(objects.length, 'chart, diagram or object', 'charts, diagrams or objects')}: screening software can’t read the text in ${objects.length === 1 ? 'it' : 'them'}. Say the same in words in the text.`, objects);
+    add('objects', 'warning', t('Charts or diagrams'), tn(objects.length, '1 chart, diagram or object: screening software can’t read the text in it. Say the same in words in the text.', '{{n}} charts, diagrams or objects: screening software can’t read the text in them. Say the same in words in the text.'), objects);
   }
   const pictures = [...page.querySelectorAll('.picture')].filter((el) => !el.closest('.docx-notes'));
   if (pictures.length) {
-    add('pictures', 'tip', 'Pictures', `${plural(pictures.length, 'picture')} (a photo, logo, icons or skill bars): screening software reads no text in pictures. Make sure nothing important, such as a skill level or contact detail, is only in a picture.`, pictures);
+    add('pictures', 'tip', t('Pictures'), tn(pictures.length, '1 picture (a photo, logo, icons or skill bars): screening software reads no text in pictures. Make sure nothing important, such as a skill level or contact detail, is only in a picture.', '{{n}} pictures (a photo, logo, icons or skill bars): screening software reads no text in pictures. Make sure nothing important, such as a skill level or contact detail, is only in a picture.'), pictures);
   }
 
   // A file called "CV": the recruiter has many.
   if (cv && GENERIC_NAME.test(name.trim())) {
-    add('name', 'tip', 'File name', `The file is called “${name}”: recruiters receive many of those. A name such as Firstname_Lastname_CV is easy to find again.`);
+    add('name', 'tip', t('File name'), t('The file is called {{name}}: recruiters receive many of those. A name such as Firstname_Lastname_CV is easy to find again.', { name: quoted(name) }));
   }
   return { cv, issues };
 }

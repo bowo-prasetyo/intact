@@ -3,6 +3,7 @@
 // the effect can be changed or taken off. Each effect has an amount (0–100), as Word's Artistic
 // Effects Options have a main setting (a blur's radius, a pencil's size, a grain's size…); noise
 // comes from a fixed seed, so an effect always draws the same.
+import { t } from '../i18n.js';
 
 const MAX = 1600; // the drawn picture is at most this many pixels across
 
@@ -10,7 +11,7 @@ function load(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('The picture couldn’t be read'));
+    img.onerror = () => reject(new Error(t('The picture couldn’t be read')));
     img.src = url;
   });
 }

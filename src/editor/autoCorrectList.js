@@ -3,6 +3,7 @@
 // initials), in the case it was typed in ("Cllr" → "Councillor", "CLLR" → "COUNCILLOR"). Your own
 // entries are kept in this browser, as your colours are; common English typos ("teh" → "the") are
 // corrected too, in English text only (Indonesian's "teh" is tea). Nothing leaves the device.
+import { t } from '../i18n.js';
 
 const KEY = 'intact.autocorrect';
 
@@ -46,9 +47,9 @@ export function saveAutoCorrect(settings) {
 
 /** Why `from` can't be an entry's text to replace, or '' if it can. */
 export function entryProblem(from, to) {
-  if (!from) return 'Type the text to replace';
-  if (/\s/.test(from)) return 'The text to replace is one word, without spaces';
-  if (!to.trim()) return 'Type what to replace it with';
+  if (!from) return t('Type the text to replace');
+  if (/\s/.test(from)) return t('The text to replace is one word, without spaces');
+  if (!to.trim()) return t('Type what to replace it with');
   return '';
 }
 

@@ -1,16 +1,16 @@
 <template>
   <div class="more-colors">
     <template v-if="remembered.length">
-      <p class="palette-label">Your colours</p>
+      <p class="palette-label">{{ t('Your colours') }}</p>
       <div class="swatches">
-        <button v-for="hex in remembered" :key="hex" type="button" class="swatch" :class="{ current: current === hex }" :style="{ background: `#${hex}` }" :title="`#${hex}`" :aria-label="`Your colour #${hex}`" @click="emit('pick', hex)" />
+        <button v-for="hex in remembered" :key="hex" type="button" class="swatch" :class="{ current: current === hex }" :style="{ background: `#${hex}` }" :title="`#${hex}`" :aria-label="t('Your colour #{{hex}}', { hex })" @click="emit('pick', hex)" />
       </div>
     </template>
-    <p class="palette-label">More colours</p>
+    <p class="palette-label">{{ t('More colours') }}</p>
     <form class="hex-row" @submit.prevent="apply">
-      <input class="picker" type="color" :value="`#${valid || current || '000000'}`" aria-label="Pick a colour" title="Pick a colour" @input="text = $event.target.value.toUpperCase()" @change="apply" />
-      <input v-model="text" class="code" type="text" inputmode="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#0E6467" aria-label="Colour code, such as #0E6467" :aria-invalid="text && !valid ? 'true' : null" />
-      <button type="submit" :disabled="!valid">Apply</button>
+      <input class="picker" type="color" :value="`#${valid || current || '000000'}`" :aria-label="t('Pick a colour')" :title="t('Pick a colour')" @input="text = $event.target.value.toUpperCase()" @change="apply" />
+      <input v-model="text" class="code" type="text" inputmode="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#0E6467" :aria-label="t('Colour code, such as #0E6467')" :aria-invalid="text && !valid ? 'true' : null" />
+      <button type="submit" :disabled="!valid">{{ t('Apply') }}</button>
     </form>
   </div>
 </template>
@@ -18,6 +18,7 @@
 <script setup>
 // "More colours…" for a palette: a colour picker and a box for a hex code (a brand colour, say), and
 // the colours chosen that way before, remembered in this browser (see editor/colors.js).
+import { t } from '../i18n.js';
 import { ref, computed } from 'vue';
 import { parseHex, rememberedColors, rememberColor } from '../editor/colors.js';
 

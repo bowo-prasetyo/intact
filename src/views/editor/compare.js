@@ -3,14 +3,14 @@
 // `ctx`, read when it is used, never copied at setup.
 import { reactive, ref } from 'vue';
 import JSZip from 'jszip';
-import { t } from '../../i18n.js';
+import { t, tn } from '../../i18n.js';
 import { paragraphsOfXml, compareParagraphs, notesOfPackage, compareNotes } from '../../editor/compare.js';
 import { redlinePackage } from '../../docx/redline.js';
 import { openFileInNewTab } from '../../tabs.js';
 import { sniffFile } from '../../docx/package.js';
 
 /**
- * `ctx`: { BLOCK_SELECTOR, doc, page, openPasswordDialog, draftSettled, withHostsUnlocked, message, refocus, placeCaret, author, baseName, fileExt, passwordProtected, count, downloadBlob }, as the editor has them.
+ * `ctx`: { BLOCK_SELECTOR, doc, page, openPasswordDialog, draftSettled, withHostsUnlocked, message, refocus, placeCaret, author, baseName, fileExt, passwordProtected, downloadBlob }, as the editor has them.
  * Returns { compare, compareInput, startCompare, onCompareFile, compareWith, closeCompare, goToChange, sendRedline }.
  */
 export function useCompare(ctx) {
@@ -165,23 +165,24 @@ export function useCompare(ctx) {
   async function sendRedline(how) {
     const made = await compare.redline;
     if (!made || made instanceof Error) {
-      ctx.message.value = `The redline couldn’t be made: ${made?.message || 'nothing changed'}`;
+      ctx.message.value = t('The redline couldn’t be made: {{reason}}', { reason: made?.message || t('nothing changed') });
       return;
     }
-    const accepted = made.accepted ? ` – the ${ctx.count(made.accepted, 'tracked change')} already in this document ${made.accepted === 1 ? 'is' : 'are'} accepted in it, as Word’s Compare does` : '';
-    const locked = ctx.passwordProtected.value ? ', encrypted with this document’s password' : '';
+    const locked = ctx.passwordProtected.value;
+    const accepted = made.accepted ? tn(made.accepted, 'the 1 tracked change already in this document is accepted in it, as Word’s Compare does', 'the {{n}} tracked changes already in this document are accepted in it, as Word’s Compare does') : '';
+    const withAccepted = (text) => (accepted ? `${text} – ${accepted}` : text);
     if (how === 'open') {
       const result = openFileInNewTab(new File([made.blob], made.name, { type: made.blob.type }));
       ctx.message.value = {
-        opened: `The redline is opening in a new tab${locked}${accepted}`,
-        blocked: 'The browser didn’t open a new tab: allow pop-ups for this site, or download the redline',
-        unsupported: `A new tab is open: download the redline and choose it there${locked}`,
-      }[result];
+        opened: () => withAccepted(locked ? t('The redline is opening in a new tab, encrypted with this document’s password') : t('The redline is opening in a new tab')),
+        blocked: () => t('The browser didn’t open a new tab: allow pop-ups for this site, or download the redline'),
+        unsupported: () => (locked ? t('A new tab is open: download the redline and choose it there, encrypted with this document’s password') : t('A new tab is open: download the redline and choose it there')),
+      }[result]();
       if (result === 'opened') closeCompare();
       return;
     }
     ctx.downloadBlob(made.blob, made.name);
-    ctx.message.value = `Redline downloaded: ${made.name}${locked}${accepted}`;
+    ctx.message.value = withAccepted(locked ? t('Redline downloaded: {{name}}, encrypted with this document’s password', { name: made.name }) : t('Redline downloaded: {{name}}', { name: made.name }));
     closeCompare();
   }
 

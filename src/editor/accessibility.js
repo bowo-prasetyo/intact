@@ -4,6 +4,7 @@
 // the editor can show them one by one.
 import { isEmptyBlock } from './structure.js';
 import { readability, LONG_SENTENCE } from './readability.js';
+import { quoted, t, tn } from '../i18n.js';
 
 const DECORATIVE = 'http://schemas.microsoft.com/office/drawing/2017/decorative';
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -22,7 +23,6 @@ const wChild = (el, local) => el && [...el.children].find((c) => c.namespaceURI 
 export function checkAccessibility(page, doc) {
   const issues = [];
   const add = (id, severity, title, text, targets = []) => issues.push({ id, severity, title, text, targets });
-  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
   // Pictures need alternative text, unless marked decorative (Word 2019 and later).
   const pictures = [...page.querySelectorAll('.picture[data-raw]')];
@@ -32,7 +32,7 @@ export function checkAccessibility(page, doc) {
   };
   const noAlt = pictures.filter((span) => !doc.pictureLayout(span)?.descr?.trim() && !decorative(span));
   if (noAlt.length) {
-    add('alt', 'error', 'Missing alternative text', `${plural(noAlt.length, 'picture')} without alt text: people who can’t see ${noAlt.length === 1 ? 'it' : 'them'} won’t know what ${noAlt.length === 1 ? 'it shows' : 'they show'}. Show ${noAlt.length === 1 ? 'it' : 'each'} to describe it in Layout Options, or mark decorative pictures as decorative in Word.`, noAlt);
+    add('alt', 'error', t('Missing alternative text'), tn(noAlt.length, '1 picture without alt text: people who can’t see it won’t know what it shows. Show it to describe it in Layout Options, or mark decorative pictures as decorative in Word.', '{{n}} pictures without alt text: people who can’t see them won’t know what they show. Show each to describe it in Layout Options, or mark decorative pictures as decorative in Word.'), noAlt);
   }
 
   // Tables need a header row, so screen readers can name each cell's column.
@@ -43,7 +43,7 @@ export function checkAccessibility(page, doc) {
     return !onOff(wChild(wChild(first, 'trPr'), 'tblHeader'));
   });
   if (noHeader.length) {
-    add('header', 'error', 'No header row', `${plural(noHeader.length, 'table')} without a header row: screen readers can’t say which column a cell is in. In Word, select the first row and tick Table Properties › Row › Repeat as header row at the top of each page.`, noHeader);
+    add('header', 'error', t('No header row'), tn(noHeader.length, '1 table without a header row: screen readers can’t say which column a cell is in. In Word, select the first row and tick Table Properties › Row › Repeat as header row at the top of each page.', '{{n}} tables without a header row: screen readers can’t say which column a cell is in. In Word, select the first row and tick Table Properties › Row › Repeat as header row at the top of each page.'), noHeader);
   }
 
   // Headings in order, without skipping a level (Heading 1, then 2, not 3).
@@ -57,12 +57,12 @@ export function checkAccessibility(page, doc) {
     previous = h.level;
   }
   if (skipped.length) {
-    add('levels', 'warning', 'Skipped heading level', `${plural(skipped.length, 'heading')} ${skipped.length === 1 ? 'skips' : 'skip'} a level (such as Heading 1 followed by Heading 3), which makes the document’s outline hard to follow. Change ${skipped.length === 1 ? 'its' : 'their'} style to the next level down.`, skipped);
+    add('levels', 'warning', t('Skipped heading level'), tn(skipped.length, '1 heading skips a level (such as Heading 1 followed by Heading 3), which makes the document’s outline hard to follow. Change its style to the next level down.', '{{n}} headings skip a level (such as Heading 1 followed by Heading 3), which makes the document’s outline hard to follow. Change their style to the next level down.'), skipped);
   }
 
   // The document's language, for screen readers' pronunciation (and spelling).
   if (!doc.styles.language()) {
-    add('language', 'warning', 'No document language', 'The document doesn’t say what language it is in, so screen readers may pronounce it wrongly. Set it in Word (Review › Language › Set Proofing Language, Set As Default).');
+    add('language', 'warning', t('No document language'), t('The document doesn’t say what language it is in, so screen readers may pronounce it wrongly. Set it in Word (Review › Language › Set Proofing Language, Set As Default).'));
   }
 
   // Text in colours too faint to read: WCAG's contrast minimum (4.5:1, 3:1 for large text).
@@ -81,7 +81,7 @@ export function checkAccessibility(page, doc) {
     if (ratio < (large ? 3 : 4.5)) faint.push(span);
   }
   if (faint.length) {
-    add('contrast', 'warning', 'Hard-to-read text contrast', `${plural(faint.length, 'passage')} of text in a colour too light (or dark) for its background, such as “${sample(faint[0])}” – choose a darker colour, or Automatic.`, faint);
+    add('contrast', 'warning', t('Hard-to-read text contrast'), tn(faint.length, '1 passage of text in a colour too light (or dark) for its background, such as {{sample}} – choose a darker colour, or Automatic.', '{{n}} passages of text in a colour too light (or dark) for its background, such as {{sample}} – choose a darker colour, or Automatic.', { sample: quoted(sample(faint[0])) }), faint);
   }
 
   // Links that say where they go: not "click here" or a bare web address.
@@ -90,7 +90,7 @@ export function checkAccessibility(page, doc) {
     return VAGUE_LINK.test(t) || /^(https?:\/\/|www\.)\S{30,}$/i.test(t);
   });
   if (vague.length) {
-    add('links', 'tip', 'Unclear link text', `${plural(vague.length, 'link')} whose text doesn’t say where ${vague.length === 1 ? 'it goes' : 'they go'}, such as “${sample(vague[0])}” – people using screen readers often list links on their own: write what each one opens.`, vague);
+    add('links', 'tip', t('Unclear link text'), tn(vague.length, '1 link whose text doesn’t say where it goes, such as {{sample}} – people using screen readers often list links on their own: write what each one opens.', '{{n}} links whose text doesn’t say where they go, such as {{sample}} – people using screen readers often list links on their own: write what each one opens.', { sample: quoted(sample(vague[0])) }), vague);
   }
 
   // Blank paragraphs used for spacing: screen readers announce each one as "blank".
@@ -103,13 +103,13 @@ export function checkAccessibility(page, doc) {
   }
   flush();
   if (blanks.length) {
-    add('blank', 'tip', 'Repeated blank paragraphs', `${plural(blanks.length, 'place')} where empty paragraphs make space: screen readers announce each one as “blank”. Use the paragraph’s spacing (Paragraph › Spacing before and after) instead.`, blanks);
+    add('blank', 'tip', t('Repeated blank paragraphs'), tn(blanks.length, '1 place where empty paragraphs make space: screen readers announce each one as “blank”. Use the paragraph’s spacing (Paragraph › Spacing before and after) instead.', '{{n}} places where empty paragraphs make space: screen readers announce each one as “blank”. Use the paragraph’s spacing (Paragraph › Spacing before and after) instead.'), blanks);
   }
 
   // Pictures not in line with text may be read out of order.
   const floating = pictures.filter((span) => (doc.pictureLayout(span)?.wrap || 'inline') !== 'inline');
   if (floating.length) {
-    add('inline', 'tip', 'Pictures not in line with text', `${plural(floating.length, 'picture')} with text wrapping around ${floating.length === 1 ? 'it' : 'them'}: screen readers may read ${floating.length === 1 ? 'it' : 'them'} out of order. Where the layout allows, choose In line with text in Layout Options.`, floating);
+    add('inline', 'tip', t('Pictures not in line with text'), tn(floating.length, '1 picture with text wrapping around it: screen readers may read it out of order. Where the layout allows, choose In line with text in Layout Options.', '{{n}} pictures with text wrapping around them: screen readers may read them out of order. Where the layout allows, choose In line with text in Layout Options.'), floating);
   }
 
   // Plain language (WCAG 3.1.5): long sentences, and in English a reading grade above secondary
@@ -119,13 +119,19 @@ export function checkAccessibility(page, doc) {
   const long = [...new Set(stats.long.map((s) => s.block))];
   const grade = stats.scores && stats.words >= 100 && stats.scores.grade > 12 ? stats.scores.grade : null;
   if (long.length || grade) {
-    const what = [long.length && `${plural(stats.long.length, 'sentence')} of more than ${LONG_SENTENCE} words`, grade && `a reading grade of ${grade} (Flesch-Kincaid: the years of school a reader needs)`].filter(Boolean).join(' and ');
-    add('reading', 'tip', 'Hard to read', `${what}. Shorter sentences and everyday words help everyone, and most of all people with reading or cognitive disabilities and those reading in a second language.${long.length ? ' Show goes to them;' : ''} Word count (the word count in the status bar) has the readability statistics.`, long);
+    const sentences = long.length && tn(stats.long.length, '1 sentence of more than {{words}} words', '{{n}} sentences of more than {{words}} words', { words: LONG_SENTENCE });
+    const reading = grade && t('a reading grade of {{grade}} (Flesch-Kincaid: the years of school a reader needs)', { grade });
+    const what = sentences && reading ? t('{{sentences}} and {{reading}}', { sentences, reading }) : sentences || reading;
+    add('reading', 'tip', t('Hard to read'), long.length
+      ? t('{{what}}. Shorter sentences and everyday words help everyone, and most of all people with reading or cognitive disabilities and those reading in a second language. Show goes to them; Word count (the word count in the status bar) has the readability statistics.', { what })
+      : t('{{what}}. Shorter sentences and everyday words help everyone, and most of all people with reading or cognitive disabilities and those reading in a second language. Word count (the word count in the status bar) has the readability statistics.', { what }), long);
   }
 
   // A title, which screen readers announce and PDFs made from the document show.
   if (!doc.properties?.core.some((p) => p.label === 'Title') && doc.newTitle == null) {
-    add('title', 'tip', 'No title', `The document has no title in its properties, which screen readers announce and PDFs made from it show instead of the file name.${doc.coreOriginal == null ? ' Add one in Word (File › Info › Title).' : ''}`);
+    add('title', 'tip', t('No title'), doc.coreOriginal == null
+      ? t('The document has no title in its properties, which screen readers announce and PDFs made from it show instead of the file name. Add one in Word (File › Info › Title).')
+      : t('The document has no title in its properties, which screen readers announce and PDFs made from it show instead of the file name.'));
     issues.at(-1).form = doc.coreOriginal != null; // a title can be written into its core properties
   }
   return issues;

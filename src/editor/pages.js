@@ -7,6 +7,7 @@
 // lines together" kept whole, and a new page at each page break, "page break before" and
 // section break that starts a new page. Like the line numbers and the formatting marks, the result
 // is drawn in a layer over the page, never in it, so it can't change the document.
+import { t } from '../i18n.js';
 
 const BLOCKS = 'p, h1, h2, h3, h4, h5, h6';
 const SKIP = '.docx-notes, .docx-hf-band, .textbox, .raw-block';
@@ -188,7 +189,7 @@ export function drawPageBreaks(layer, breaks, zoom = 1) {
     // Just above the first line of the new page, in the gap between the pages' lines.
     mark.style.top = `${(y - base.top) / zoom - 2}px`;
     const label = document.createElement('span');
-    label.textContent = `Page ${i + 2}`;
+    label.textContent = t('Page {{n}}', { n: i + 2 });
     mark.append(label);
     fragment.append(mark);
   });

@@ -1,80 +1,80 @@
 <template>
-  <aside class="comments" aria-label="Comments">
+  <aside class="comments" :aria-label="t('Comments')">
     <header>
-      <h2>Comments <span class="count">{{ threads.length }}</span></h2>
-      <button type="button" class="close" title="Hide comments" aria-label="Hide comments" @click="$emit('close')">✕</button>
+      <h2>{{ t('Comments') }} <span class="count">{{ threads.length }}</span></h2>
+      <button type="button" class="close" :title="t('Hide comments')" :aria-label="t('Hide comments')" @click="$emit('close')">✕</button>
     </header>
-    <p class="note">Add, reply to, edit, resolve and delete comments here.</p>
-    <form v-if="composing" class="composer" aria-label="New comment" @submit.prevent="post" @keydown.esc.stop="$emit('cancel')" @keydown="savedByKey">
+    <p class="note">{{ t('Add, reply to, edit, resolve and delete comments here.') }}</p>
+    <form v-if="composing" class="composer" :aria-label="t('New comment')" @submit.prevent="post" @keydown.esc.stop="$emit('cancel')" @keydown="savedByKey">
       <!-- No browser autocomplete: its list of earlier entries would cover the buttons below. -->
-      <label v-if="askName" class="field">Your name
+      <label v-if="askName" class="field">{{ t('Your name') }}
         <input ref="nameInput" v-model="nameDraft" type="text" maxlength="100" autocomplete="off" />
       </label>
-      <label class="field">New comment
+      <label class="field">{{ t('New comment') }}
         <textarea ref="textInput" v-model="text" rows="3" @keydown.enter.ctrl.prevent="post" @keydown.enter.meta.prevent="post" />
       </label>
       <CommentBank ref="bank" :current="text" @use="useSaved" />
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="actions">
-        <button type="button" @click="$emit('cancel')">Cancel</button>
-        <button type="submit" class="primary" title="Comment (Ctrl+Enter)">Comment</button>
+        <button type="button" @click="$emit('cancel')">{{ t('Cancel') }}</button>
+        <button type="submit" class="primary" :title="t('Comment (Ctrl+Enter)')">{{ t('Comment') }}</button>
       </div>
     </form>
     <ol>
-      <li v-for="t in threads" :key="t.id">
+      <li v-for="th in threads" :key="th.id">
         <article
           class="thread"
-          :class="{ active: t.id === active, done: t.done }"
+          :class="{ active: th.id === active, done: th.done }"
           tabindex="0"
-          :aria-current="t.id === active"
-          @click="$emit('select', t.id)"
-          @keydown.enter.prevent="$emit('select', t.id)"
+          :aria-current="th.id === active"
+          @click="$emit('select', th.id)"
+          @keydown.enter.prevent="$emit('select', th.id)"
         >
-          <div v-for="c in [t, ...t.replies]" :key="c.id" class="comment" :class="{ reply: c !== t }">
+          <div v-for="c in [th, ...th.replies]" :key="c.id" class="comment" :class="{ reply: c !== th }">
             <div class="meta">
               <span class="avatar" aria-hidden="true">{{ initials(c) }}</span>
               <span class="author">{{ c.author }}</span>
               <time v-if="c.date" :datetime="c.date">{{ commentDate(c.date) }}</time>
             </div>
-            <form v-if="editing?.id === c.id" class="inline" aria-label="Edit comment" @submit.prevent="saveEdit" @click.stop @keydown.stop @keydown.esc="editing = null">
-              <textarea ref="editInput" v-model="editing.text" rows="3" aria-label="Comment text" @keydown.enter.ctrl.prevent="saveEdit" @keydown.enter.meta.prevent="saveEdit" />
+            <form v-if="editing?.id === c.id" class="inline" :aria-label="t('Edit comment')" @submit.prevent="saveEdit" @click.stop @keydown.stop @keydown.esc="editing = null">
+              <textarea ref="editInput" v-model="editing.text" rows="3" :aria-label="t('Comment text')" @keydown.enter.ctrl.prevent="saveEdit" @keydown.enter.meta.prevent="saveEdit" />
               <div class="actions">
-                <button type="button" @click="editing = null">Cancel</button>
-                <button type="submit" class="primary">Save</button>
+                <button type="button" @click="editing = null">{{ t('Cancel') }}</button>
+                <button type="submit" class="primary">{{ t('Save') }}</button>
               </div>
             </form>
             <template v-else>
               <p v-for="(text, i) in c.paragraphs" :key="i" class="text">{{ text }}</p>
-              <p v-if="!c.paragraphs.length" class="text empty">(no text)</p>
-              <div v-if="t.anchored && !readOnly" class="comment-actions" @click.stop>
-                <button type="button" class="link" :title="`Edit this comment by ${c.author}`" @click="startEdit(c)">Edit</button>
-                <button v-if="c !== t" type="button" class="link" title="Delete this reply (Undo brings it back)" @click="$emit('delete', c.id)">Delete</button>
+              <p v-if="!c.paragraphs.length" class="text empty">{{ t('(no text)') }}</p>
+              <div v-if="th.anchored && !readOnly" class="comment-actions" @click.stop>
+                <button type="button" class="link" :title="t('Edit this comment by {{author}}', { author: c.author })" @click="startEdit(c)">{{ t('Edit') }}</button>
+                <button v-if="c !== th" type="button" class="link" :title="t('Delete this reply (Undo brings it back)')" @click="$emit('delete', c.id)">{{ t('Delete') }}</button>
               </div>
             </template>
           </div>
-          <form v-if="replying?.id === t.id" class="inline" aria-label="Reply" @submit.prevent="saveReply" @click.stop @keydown.stop @keydown.esc="replying = null">
-            <label v-if="askName" class="field">Your name
+          <form v-if="replying?.id === th.id" class="inline" :aria-label="t('Reply')" @submit.prevent="saveReply" @click.stop @keydown.stop @keydown.esc="replying = null">
+            <label v-if="askName" class="field">{{ t('Your name') }}
               <input ref="replyName" v-model="replying.name" type="text" maxlength="100" autocomplete="off" />
             </label>
-            <textarea ref="replyInput" v-model="replying.text" rows="2" aria-label="Reply text" @keydown.enter.ctrl.prevent="saveReply" @keydown.enter.meta.prevent="saveReply" />
+            <textarea ref="replyInput" v-model="replying.text" rows="2" :aria-label="t('Reply text')" @keydown.enter.ctrl.prevent="saveReply" @keydown.enter.meta.prevent="saveReply" />
             <p v-if="replying.error" class="error" role="alert">{{ replying.error }}</p>
             <div class="actions">
-              <button type="button" @click="replying = null">Cancel</button>
-              <button type="submit" class="primary">Reply</button>
+              <button type="button" @click="replying = null">{{ t('Cancel') }}</button>
+              <button type="submit" class="primary">{{ t('Reply') }}</button>
             </div>
           </form>
           <div class="tags">
-            <span v-if="t.n" class="tag">{{ t.n }}</span>
-            <span v-else class="tag muted">{{ t.place || 'Not anchored in the text' }}</span>
-            <span v-if="t.done" class="tag resolved">Resolved</span>
-            <span v-if="t.isNew" class="tag new">New</span>
+            <span v-if="th.n" class="tag">{{ th.n }}</span>
+            <span v-else class="tag muted">{{ th.place || t('Not anchored in the text') }}</span>
+            <span v-if="th.done" class="tag resolved">{{ t('Resolved') }}</span>
+            <span v-if="th.isNew" class="tag new">{{ t('New') }}</span>
           </div>
-          <div v-if="t.anchored && !readOnly" class="thread-actions" @click.stop>
-            <button type="button" @click="startReply(t)">Reply</button>
-            <button type="button" @click="$emit('resolve', { id: t.id, done: !t.done })">{{ t.done ? 'Reopen' : 'Resolve' }}</button>
-            <button type="button" title="Delete this comment and its replies (Undo brings them back)" @click="$emit('delete', t.id)">Delete</button>
+          <div v-if="th.anchored && !readOnly" class="thread-actions" @click.stop>
+            <button type="button" @click="startReply(th)">{{ t('Reply') }}</button>
+            <button type="button" @click="$emit('resolve', { id: th.id, done: !th.done })">{{ th.done ? t('Reopen') : t('Resolve') }}</button>
+            <button type="button" :title="t('Delete this comment and its replies (Undo brings them back)')" @click="$emit('delete', th.id)">{{ t('Delete') }}</button>
           </div>
-          <p v-else class="hint">Not in the document’s text: reply to, edit or resolve it in Word.</p>
+          <p v-else class="hint">{{ t('Not in the document’s text: reply to, edit or resolve it in Word.') }}</p>
         </article>
       </li>
     </ol>
@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+import { t } from '../i18n.js';
 import { nextTick, ref, watch } from 'vue';
 import { formatDate } from '../locale.js';
 import CommentBank from './CommentBank.vue';
@@ -164,11 +165,11 @@ async function startReply(t) {
 function saveReply() {
   const r = replying.value;
   if (props.askName && !r.name.trim()) {
-    r.error = 'Your name goes on the reply';
+    r.error = t('Your name goes on the reply');
     return;
   }
   if (!r.text.trim()) {
-    r.error = 'Write the reply first';
+    r.error = t('Write the reply first');
     return;
   }
   replying.value = null;
@@ -177,12 +178,12 @@ function saveReply() {
 
 function post() {
   if (props.askName && !nameDraft.value.trim()) {
-    error.value = 'Your name goes on the comment';
+    error.value = t('Your name goes on the comment');
     nameInput.value?.focus();
     return;
   }
   if (!text.value.trim()) {
-    error.value = 'Write the comment first';
+    error.value = t('Write the comment first');
     textInput.value?.focus();
     return;
   }

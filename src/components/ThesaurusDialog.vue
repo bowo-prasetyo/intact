@@ -6,8 +6,8 @@
       </label>
       <label>{{ t('Language') }}
         <select v-model="language" @change="look(query)">
-          <option value="en">English</option>
-          <option value="id">Bahasa Indonesia</option>
+          <option value="en">{{ t('English') }}</option>
+          <option value="id">{{ t('Bahasa Indonesia') }}</option>
         </select>
       </label>
       <button type="submit" class="go">{{ t('Look up') }}</button>

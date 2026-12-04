@@ -1,13 +1,14 @@
 // Change Case, as Word's Aa button and Shift+F3: Sentence case., lowercase, UPPERCASE, Capitalize Each
 // Word and tOGGLE cASE. Text is changed character by character, so a selection that spans several
 // runs keeps each run's formatting: each piece is changed in place and keeps its length in pieces.
+import { msg } from '../i18n.js';
 
 export const CASES = [
-  { id: 'sentence', label: 'Sentence case.' },
-  { id: 'lower', label: 'lowercase' },
-  { id: 'upper', label: 'UPPERCASE' },
-  { id: 'title', label: 'Capitalize Each Word' },
-  { id: 'toggle', label: 'tOGGLE cASE' },
+  { id: 'sentence', label: msg('Sentence case.') },
+  { id: 'lower', label: msg('lowercase') },
+  { id: 'upper', label: msg('UPPERCASE') },
+  { id: 'title', label: msg('Capitalize Each Word') },
+  { id: 'toggle', label: msg('tOGGLE cASE') },
 ];
 
 const LETTER = /[\p{L}\p{N}]/u;

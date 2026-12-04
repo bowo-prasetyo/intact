@@ -96,6 +96,28 @@ export function t(english, vars) {
   return vars ? interpolate(text, vars) : text;
 }
 
+/**
+ * ["a", "b", "c"] as "a, b and c" in the interface's language. English (and the pseudo-language)
+ * keep Intact's wording, without a serial comma; a translation uses its own (Intl.ListFormat).
+ */
+export function formatList(items) {
+  if (items.length < 2) return items.join('');
+  if (dictionaries.value[lang.value]) return new Intl.ListFormat(lang.value, { type: 'conjunction' }).format(items);
+  return t('{{list}} and {{last}}', { list: items.slice(0, -1).join(', '), last: items[items.length - 1] });
+}
+
+/** What separates the items of a list that has no "and": ", ", or "、" in Japanese. */
+export const listSeparator = () => (lang.value === 'ja' ? '、' : ', ');
+
+/** Text quoted in the interface's language: “text” in English, 「text」 in Japanese. */
+export const quoted = (text) => t('“{{text}}”', { text });
+
+/**
+ * A count in a whole message: `one` for 1, `many` (with {{n}}) for any other number, as in
+ * tn(pages, '1 page', '{{n}} pages'). Both are messages (`npm run i18n:extract` finds them).
+ */
+export const tn = (n, one, many, vars) => t(n === 1 ? one : many, { ...vars, n });
+
 function interpolate(text, vars) {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => {
     if (!(k in vars) || vars[k] == null) return m;
@@ -104,13 +126,14 @@ function interpolate(text, vars) {
 }
 
 // Pseudo-translation: accented look-alikes, a third longer, in brackets, with {{placeholders}}
-// left as they are.
+// and the markup a message may have (<strong>, <em>, <kbd>, <code>: see components/T.vue) left as
+// they are.
 const ACCENTED = Object.fromEntries(
   [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c, i) => [c, [...'àƀçđéƒĝĥíĵķĺɱñóþǫŕšţúṽŵẋýžÀƁÇĐÉƑĜĤÍĴĶĹḾÑÓÞǪŔŠŢÚṼŴẊÝŽ'][i]]),
 );
 export function pseudo(english) {
-  const parts = english.split(/(\{\{[^}]*\}\})/);
+  const parts = english.split(/(\{\{[^}]*\}\}|<\/?(?:strong|em|kbd|code)>)/);
   const body = parts.map((p, i) => (i % 2 ? p : [...p].map((c) => ACCENTED[c] ?? c).join(''))).join('');
-  const letters = english.replace(/\{\{[^}]*\}\}/g, '').length;
+  const letters = english.replace(/\{\{[^}]*\}\}|<\/?(?:strong|em|kbd|code)>/g, '').length;
   return `⟦${body}${'·'.repeat(Math.ceil(letters / 3))}⟧`;
 }

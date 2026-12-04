@@ -2,13 +2,35 @@
 // Split out of EditorView.vue: see src/views/editor/README.md. The editor's shared state comes in as
 // `ctx`, read when it is used, never copied at setup.
 import { reactive, ref, nextTick } from 'vue';
-import { t } from '../../i18n.js';
+import { msg, t } from '../../i18n.js';
 import { WRAPS, PICTURE_STYLES, SHAPES, CAMERAS, ARTISTIC } from '../../docx/pictures.js';
 import { CAMERA_ANGLES } from '../../docx/lighting.js';
 import { EMU_PER } from '../../editor/units.js';
 import { pictureOutline } from '../../editor/outline.js';
 import { pictureZoom } from '../../editor/fitPictures.js';
 import { renderArtistic } from '../../editor/artistic.js';
+
+// The names in Layout Options, from docx/pictures.js (WRAPS, SHAPES, BEVELS, MATERIALS, LIGHTS, CAMERAS,
+// ARTISTIC, PICTURE_STYLES), shown with t(): marked here, as docx/ has no interface language.
+msg('In line with text'); msg('Square'); msg('Tight'); msg('Through'); msg('Top and bottom');
+msg('Behind text'); msg('In front of text'); msg('Rectangle'); msg('Rounded rectangle'); msg('Oval');
+msg('Diagonal corners snipped'); msg('Diagonal corners rounded'); msg('Single corner snipped');
+msg('Circle'); msg('Relaxed inset'); msg('Cross'); msg('Cool slant'); msg('Angle'); msg('Soft round');
+msg('Convex'); msg('Matte'); msg('Warm Matte'); msg('Plastic'); msg('Metal'); msg('Dark Edge');
+msg('Soft Edge'); msg('Flat'); msg('Wireframe'); msg('Powder'); msg('Translucent Powder'); msg('Clear');
+msg('Soft Metal'); msg('Three Point'); msg('Balanced'); msg('Soft'); msg('Harsh'); msg('Flood');
+msg('Contrasting'); msg('Morning'); msg('Sunrise'); msg('Sunset'); msg('Chilly'); msg('Freezing');
+msg('Two Point'); msg('Glow'); msg('Bright Room'); msg('Off axis 1: right'); msg('Off axis 1: left');
+msg('Perspective: right'); msg('Perspective: left'); msg('Perspective: relaxed'); msg('Isometric: top up');
+msg('Marker'); msg('Pencil Grayscale'); msg('Pencil Sketch'); msg('Line Drawing'); msg('Chalk Sketch');
+msg('Paint Strokes'); msg('Paint Brush'); msg('Glow Diffused'); msg('Blur'); msg('Light Screen');
+msg('Watercolor Sponge'); msg('Film Grain'); msg('Mosaic Bubbles'); msg('Glass'); msg('Cement');
+msg('Texturizer'); msg('Crisscross Etching'); msg('Pastels Smooth'); msg('Plastic Wrap'); msg('Cutout');
+msg('Photocopy'); msg('Glow Edges'); msg('Simple Frame, White'); msg('Simple Frame, Black');
+msg('Beveled Matte, White'); msg('Metal Frame'); msg('Drop Shadow Rectangle');
+msg('Rounded Diagonal Corner, White'); msg('Snip Diagonal Corner, White'); msg('Moderate Frame, Black');
+msg('Soft Edge Rectangle'); msg('Soft Edge Oval'); msg('Center Shadow Rectangle');
+msg('Reflected Rounded Rectangle'); msg('Bevel Rectangle'); msg('Bevel Perspective');
 
 /**
  * `ctx`: { BLOCK_SELECTOR, changes, doc, docUnit, lockMode, markDirty, message, page, savedRange, sheetZoom, undoStack }, as the editor has them.
@@ -64,7 +86,7 @@ export function usePictureLayout(ctx) {
     picture.el = span;
     picture.shape = span?.dataset.shape != null;
     updatePictureFrame();
-    if (span) ctx.message.value = picture.shape ? 'Shape: drag it to move it, a handle to resize it, or open Layout Options to turn it' : 'Picture: drag a corner to resize, or open Layout Options for wrapping and position';
+    if (span) ctx.message.value = picture.shape ? t('Shape: drag it to move it, a handle to resize it, or open Layout Options to turn it') : t('Picture: drag a corner to resize, or open Layout Options for wrapping and position');
   }
 
   /** Puts the frame over the selected picture (in the sheet's coordinates). */
@@ -128,7 +150,7 @@ export function usePictureLayout(ctx) {
       target.removeEventListener('pointercancel', up);
       if (size.w === start.w && size.h === start.h) return;
       const unit = ctx.docUnit();
-      changePicture((s) => ctx.doc.setPictureSize(s, size.w * PX, size.h * PX), `Picture resized to ${round(size.w * PX / EMU_PER[unit], 1)} × ${round(size.h * PX / EMU_PER[unit], 1)} ${unit}`);
+      changePicture((s) => ctx.doc.setPictureSize(s, size.w * PX, size.h * PX), t('Picture resized to {{w}} × {{h}} {{unit}}', { w: round(size.w * PX / EMU_PER[unit], 1), h: round(size.h * PX / EMU_PER[unit], 1), unit }));
     };
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerup', up);
@@ -170,7 +192,7 @@ export function usePictureLayout(ctx) {
       changePicture((s) => ctx.doc.setPicturePosition(s, {
         h: { relativeFrom: 'margin', offset: Math.round(left) * PX },
         v: { relativeFrom: 'paragraph', offset: Math.round(top) * PX },
-      }), 'Picture moved');
+      }), t('Picture moved'));
       void ev;
     };
     window.addEventListener('pointermove', move);
@@ -242,7 +264,7 @@ export function usePictureLayout(ctx) {
     // Tight and Through: the text wraps to the picture's outline (what isn't transparent), as in Word.
     const outline = (wrap === 'tight' || wrap === 'through') && picture.el
       ? pictureOutline(picture.el.querySelector('img'), ctx.doc.pictureLookOf(picture.el).crop) : null;
-    changePicture((s) => ctx.doc.setPictureWrap(s, wrap, outline), `Text wrapping: ${WRAP_NAMES[wrap]}${outline ? ', around its outline' : ''}`);
+    changePicture((s) => ctx.doc.setPictureWrap(s, wrap, outline), outline ? t('Text wrapping: {{wrap}}, around its outline', { wrap: t(WRAP_NAMES[wrap]) }) : t('Text wrapping: {{wrap}}', { wrap: t(WRAP_NAMES[wrap]) }));
   }
 
   function applyPosition(which) {
@@ -255,7 +277,7 @@ export function usePictureLayout(ctx) {
       ? (p.vAlign === 'offset' ? { relativeFrom: 'paragraph', offset: (Number(p.vOffset) || 0) * PER_UNIT } : { relativeFrom: 'margin', align: p.vAlign })
       : null;
     if (!h && !v) return;
-    changePicture((s) => ctx.doc.setPicturePosition(s, { h, v }), 'Picture positioned');
+    changePicture((s) => ctx.doc.setPicturePosition(s, { h, v }), t('Picture positioned'));
   }
 
   function applySize(which) {
@@ -268,7 +290,7 @@ export function usePictureLayout(ctx) {
       if (which === 'width') h = (w * info.cy) / info.cx;
       else w = (h * info.cx) / info.cy;
     }
-    changePicture((s) => ctx.doc.setPictureSize(s, w, h), `Picture resized to ${round(w / PER_UNIT, 1)} × ${round(h / PER_UNIT, 1)} ${picturePanel.unit}`);
+    changePicture((s) => ctx.doc.setPictureSize(s, w, h), t('Picture resized to {{w}} × {{h}} {{unit}}', { w: round(w / PER_UNIT, 1), h: round(h / PER_UNIT, 1), unit: picturePanel.unit }));
   }
 
   /** Back to the picture's own size (at 96 pixels an inch), narrowed to fit between the margins. */
@@ -277,13 +299,13 @@ export function usePictureLayout(ctx) {
     if (!img?.naturalWidth) return;
     const max = ctx.doc.page.width - ctx.doc.page.left - ctx.doc.page.right;
     const scale = Math.min(1, max / img.naturalWidth);
-    changePicture((s) => ctx.doc.setPictureSize(s, img.naturalWidth * scale * PX, img.naturalHeight * scale * PX), 'Picture back to its own size');
+    changePicture((s) => ctx.doc.setPictureSize(s, img.naturalWidth * scale * PX, img.naturalHeight * scale * PX), t('Picture back to its own size'));
   }
 
   /** Crop with the handles, as Word's Crop button: dragging a handle cuts (or uncuts) that side. */
   function toggleCropping() {
     picture.cropping = !picture.cropping;
-    ctx.message.value = picture.cropping ? 'Crop: drag the handles to cut the picture; Esc or Done cropping when finished' : 'Picture cropped';
+    ctx.message.value = picture.cropping ? t('Crop: drag the handles to cut the picture; Esc or Done cropping when finished') : t('Picture cropped');
   }
 
   function startCrop(e, handle) {
@@ -319,7 +341,7 @@ export function usePictureLayout(ctx) {
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', up);
       if (crop === c0) return;
-      changePicture((s) => ctx.doc.setPictureCrop(s, crop), 'Picture cropped');
+      changePicture((s) => ctx.doc.setPictureCrop(s, crop), t('Picture cropped'));
       nextTick(() => { picture.cropping = true; });
     };
     target.addEventListener('pointermove', move);
@@ -348,7 +370,7 @@ export function usePictureLayout(ctx) {
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', up);
       if (rot === look.rot) return;
-      changePicture((s) => ctx.doc.setPictureRotation(s, { rot, flipH: look.flipH, flipV: look.flipV }), `Picture rotated to ${rot}°`);
+      changePicture((s) => ctx.doc.setPictureRotation(s, { rot, flipH: look.flipH, flipV: look.flipV }), t('Picture rotated to {{deg}}°', { deg: rot }));
     };
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerup', up);
@@ -357,12 +379,12 @@ export function usePictureLayout(ctx) {
   function applyCrop() {
     const p = picturePanel;
     const crop = { l: (Number(p.cropL) || 0) / 100, t: (Number(p.cropT) || 0) / 100, r: (Number(p.cropR) || 0) / 100, b: (Number(p.cropB) || 0) / 100 };
-    changePicture((s) => ctx.doc.setPictureCrop(s, crop), 'Picture cropped');
+    changePicture((s) => ctx.doc.setPictureCrop(s, crop), t('Picture cropped'));
   }
 
   function applyRotation() {
     const p = picturePanel;
-    changePicture((s) => ctx.doc.setPictureRotation(s, { rot: Number(p.rot) || 0, flipH: p.flipH, flipV: p.flipV }), `Picture rotated to ${((Math.round(Number(p.rot) || 0) % 360) + 360) % 360}°`);
+    changePicture((s) => ctx.doc.setPictureRotation(s, { rot: Number(p.rot) || 0, flipH: p.flipH, flipV: p.flipV }), t('Picture rotated to {{deg}}°', { deg: ((Math.round(Number(p.rot) || 0) % 360) + 360) % 360 }));
   }
 
   function rotateBy(deg) {
@@ -373,7 +395,7 @@ export function usePictureLayout(ctx) {
   function flip(axis) {
     picturePanel[axis] = !picturePanel[axis];
     const p = picturePanel;
-    changePicture((s) => ctx.doc.setPictureRotation(s, { rot: Number(p.rot) || 0, flipH: p.flipH, flipV: p.flipV }), axis === 'flipH' ? 'Picture flipped horizontally' : 'Picture flipped vertically');
+    changePicture((s) => ctx.doc.setPictureRotation(s, { rot: Number(p.rot) || 0, flipH: p.flipH, flipV: p.flipV }), axis === 'flipH' ? t('Picture flipped horizontally') : t('Picture flipped vertically'));
   }
 
   function applyEffects() {
@@ -383,7 +405,7 @@ export function usePictureLayout(ctx) {
       shadow: p.shadow, glow: p.glow ? 'FFC000' : null, softEdge: p.softEdge, reflection: p.reflection,
       greyscale: p.colour === 'greyscale', brightness: (Number(p.brightness) || 0) / 100, contrast: (Number(p.contrast) || 0) / 100,
     };
-    changePicture((s) => ctx.doc.setPictureEffects(s, look), 'Picture effects changed');
+    changePicture((s) => ctx.doc.setPictureEffects(s, look), t('Picture effects changed'));
   }
 
   /** A picture style from Word's gallery: its shape, border, effects and 3-D format replace the picture's. */
@@ -391,12 +413,12 @@ export function usePictureLayout(ctx) {
     const name = picturePanel.style;
     if (!name) return;
     const style = name === 'none' ? null : PICTURE_STYLES.find((st) => st.name === name);
-    changePicture((s) => ctx.doc.setPictureStyle(s, style), style ? `Picture style: ${style.name}` : 'Picture style taken off');
+    changePicture((s) => ctx.doc.setPictureStyle(s, style), style ? t('Picture style: {{name}}', { name: t(style.name) }) : t('Picture style taken off'));
   }
 
   function applyShape() {
     const label = SHAPES.find(([v]) => v === picturePanel.shape)?.[1] || picturePanel.shape;
-    changePicture((s) => ctx.doc.setPictureGeometry(s, picturePanel.shape), `Picture shape: ${label}`);
+    changePicture((s) => ctx.doc.setPictureGeometry(s, picturePanel.shape), t('Picture shape: {{name}}', { name: t(label) }));
   }
 
   /**
@@ -425,7 +447,7 @@ export function usePictureLayout(ctx) {
     changePicture((s) => ctx.doc.setPicture3D(s, {
       bevel, camera: p.camera || null, material: p.material || null,
       light: { rig: p.lightRig || 'threePt', dir: look.light?.dir || 't', angle: Number(p.lightAngle) || 0 },
-    }), label ? `3-D rotation: ${label}` : '3-D rotation taken off');
+    }), label ? t('3-D rotation: {{name}}', { name: t(label) }) : t('3-D rotation taken off'));
   }
 
   /** An artistic effect: the picture is drawn with it here (the original kept), or taken off. */
@@ -435,24 +457,24 @@ export function usePictureLayout(ctx) {
     if (!span) return;
     const label = ARTISTIC.find(([v]) => v === effect)?.[1];
     if (!effect) {
-      changePicture((s) => ctx.doc.setPictureArtistic(s, null), 'Artistic effect taken off');
+      changePicture((s) => ctx.doc.setPictureArtistic(s, null), t('Artistic effect taken off'));
       return;
     }
     picturePanel.drawing = true;
-    ctx.message.value = `Drawing ${label}…`;
+    ctx.message.value = t('Drawing {{name}}…', { name: t(label) });
     try {
       const amount = Number(picturePanel.amount) || 0;
       const png = await renderArtistic(ctx.doc.pictureOriginal(span).url, effect, amount);
-      changePicture((s) => ctx.doc.setPictureArtistic(s, effect, png, amount), `Artistic effect: ${label}`);
+      changePicture((s) => ctx.doc.setPictureArtistic(s, effect, png, amount), t('Artistic effect: {{name}}', { name: t(label) }));
     } catch (err) {
-      ctx.message.value = err.message || 'The effect couldn’t be drawn';
+      ctx.message.value = err.message || t('The effect couldn’t be drawn');
     } finally {
       picturePanel.drawing = false;
     }
   }
 
   function applyAlt() {
-    changePicture((s) => ctx.doc.setPictureDescription(s, picturePanel.alt.trim()), picturePanel.alt.trim() ? 'Alt text saved' : 'Alt text removed');
+    changePicture((s) => ctx.doc.setPictureDescription(s, picturePanel.alt.trim()), picturePanel.alt.trim() ? t('Alt text saved') : t('Alt text removed'));
   }
 
   return { HANDLES, apply3D, applyAlt, applyArtistic, applyCameraPreset, applyCrop, applyEffects, applyPosition, applyRotation, applyShape, applySize, applyStyle, applyWrap, closePicturePanel, flip, layoutOptionsButton, picture, picturePanel, picturePanelEl, resetPictureSize, rotateBy, round, startCrop, startResize, startRotate, toggleCropping, togglePicturePanel, onPictureMousedown, pictureInSelection, selectPicture, showPicture, updatePictureFrame };

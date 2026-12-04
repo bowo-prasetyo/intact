@@ -6,6 +6,7 @@
 // DocxDocument writes these as <w:ins>, <w:del> (with <w:delText>) and paragraph-mark revisions.
 // Everything here is from this session, so deleting your own insertion removes it, as in Word.
 // Others' revisions (labelled data-tracked when rendered) are protected by protect.js.
+import { t } from '../i18n.js';
 
 export const BLOCKS = 'p, h1, h2, h3, h4, h5, h6, li';
 
@@ -15,7 +16,7 @@ export function revisionDate() {
 }
 
 function revisionTitle(kind, author) {
-  return `${kind === 'ins' ? 'Inserted' : 'Deleted'} by ${author} – tracked change: Accept or Reject on the toolbar`;
+  return kind === 'ins' ? t('Inserted by {{author}} – tracked change: Accept or Reject on the toolbar', { author }) : t('Deleted by {{author}} – tracked change: Accept or Reject on the toolbar', { author });
 }
 
 function makeSpan(kind, { author, date = revisionDate() }) {

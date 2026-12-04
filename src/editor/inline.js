@@ -2,13 +2,14 @@
 // commands differ, and know nothing of Word's rules): superscript and subscript (<sup>, <sub>, which
 // exclude each other) and highlight (<mark data-color>, one of Word's named highlight colours).
 // DocxDocument writes them as <w:vertAlign> and <w:highlight>.
+import { msg } from '../i18n.js';
 
 /** Word's highlight colours, in the order of its palette: [name in the file, label]. */
 export const HIGHLIGHT_COLORS = [
-  ['yellow', 'Yellow'], ['green', 'Bright green'], ['cyan', 'Turquoise'], ['magenta', 'Pink'],
-  ['blue', 'Blue'], ['red', 'Red'], ['darkBlue', 'Dark blue'], ['darkCyan', 'Teal'],
-  ['darkGreen', 'Green'], ['darkMagenta', 'Violet'], ['darkRed', 'Dark red'], ['darkYellow', 'Dark yellow'],
-  ['darkGray', 'Grey 50%'], ['lightGray', 'Grey 25%'], ['black', 'Black'],
+  ['yellow', msg('Yellow')], ['green', msg('Bright green')], ['cyan', msg('Turquoise')], ['magenta', msg('Pink')],
+  ['blue', msg('Blue')], ['red', msg('Red')], ['darkBlue', msg('Dark blue')], ['darkCyan', msg('Teal')],
+  ['darkGreen', msg('Green')], ['darkMagenta', msg('Violet')], ['darkRed', msg('Dark red')], ['darkYellow', msg('Dark yellow')],
+  ['darkGray', msg('Grey 50%')], ['lightGray', msg('Grey 25%')], ['black', msg('Black')],
 ];
 
 const hostOf = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest('[contenteditable]');

@@ -6,18 +6,18 @@
         v-model="query"
         class="field"
         type="text"
-        placeholder="Find"
-        aria-label="Find"
+        :placeholder="t('Find')"
+        :aria-label="t('Find')"
         spellcheck="false"
         @keydown.enter.prevent="$event.shiftKey ? go(-1) : go(1)"
       />
       <span class="status" aria-live="polite">{{ status }}</span>
-      <button type="button" title="Previous (Shift+Enter)" aria-label="Previous match" :disabled="!matches.length" @click="go(-1)">↑</button>
-      <button type="button" title="Next (Enter)" aria-label="Next match" :disabled="!matches.length" @click="go(1)">↓</button>
-      <label class="opt"><input v-model="matchCase" type="checkbox" /> Match case</label>
-      <label class="opt"><input v-model="wholeWord" type="checkbox" /> Whole words</label>
-      <button type="button" class="toggle" :aria-expanded="showReplace" title="Replace (Ctrl+H)" @click="toggleReplace">Replace…</button>
-      <button type="button" class="close" title="Close (Esc)" aria-label="Close find" @click="close">✕</button>
+      <button type="button" :title="t('Previous (Shift+Enter)')" :aria-label="t('Previous match')" :disabled="!matches.length" @click="go(-1)">↑</button>
+      <button type="button" :title="t('Next (Enter)')" :aria-label="t('Next match')" :disabled="!matches.length" @click="go(1)">↓</button>
+      <label class="opt"><input v-model="matchCase" type="checkbox" /> {{ t('Match case') }}</label>
+      <label class="opt"><input v-model="wholeWord" type="checkbox" /> {{ t('Whole words') }}</label>
+      <button type="button" class="toggle" :aria-expanded="showReplace" :title="t('Replace (Ctrl+H)')" @click="toggleReplace">{{ t('Replace…') }}</button>
+      <button type="button" class="close" :title="t('Close (Esc)')" :aria-label="t('Close find')" @click="close">✕</button>
     </div>
     <div v-if="showReplace" class="row">
       <input
@@ -25,13 +25,13 @@
         v-model="replacement"
         class="field"
         type="text"
-        placeholder="Replace with"
-        aria-label="Replace with"
+        :placeholder="t('Replace with')"
+        :aria-label="t('Replace with')"
         spellcheck="false"
         @keydown.enter.prevent="replaceOne"
       />
-      <button type="button" :disabled="!current?.editable" :title="current && !current.editable ? 'This match is in read-only content' : ''" @click="replaceOne">Replace</button>
-      <button type="button" :disabled="!editableMatches.length" @click="replaceAll">Replace all</button>
+      <button type="button" :disabled="!current?.editable" :title="current && !current.editable ? t('This match is in read-only content') : ''" @click="replaceOne">{{ t('Replace') }}</button>
+      <button type="button" :disabled="!editableMatches.length" @click="replaceAll">{{ t('Replace all') }}</button>
     </div>
   </div>
 </template>
@@ -39,6 +39,7 @@
 <script setup>
 // Find and replace bar. Matches are highlighted with the CSS Custom Highlight API, which marks text
 // without changing the DOM, so highlighting never affects undo or what is saved.
+import { t } from '../i18n.js';
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { findMatches, matchRange, replaceMatch, compareToPoint } from '../editor/find.js';
 
@@ -83,9 +84,9 @@ const status = computed(() => {
   if (note.value) return note.value;
   if (!query.value) return '';
   const n = matches.value.length;
-  if (!n) return 'No results';
-  const ro = readOnlyCount.value ? ` · ${readOnlyCount.value} read-only` : '';
-  return `${currentIndex.value + 1} of ${n}${ro}`;
+  if (!n) return t('No results');
+  const at = t('{{n}} of {{total}}', { n: currentIndex.value + 1, total: n });
+  return readOnlyCount.value ? t('{{at}} · {{n}} read-only', { at, n: readOnlyCount.value }) : at;
 });
 
 const highlights = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined';
@@ -168,8 +169,9 @@ function replaceAll() {
   });
   anchor = null;
   refresh();
-  const left = readOnlyCount.value ? ` · ${readOnlyCount.value} read-only left as ${readOnlyCount.value === 1 ? 'it is' : 'they are'}` : '';
-  note.value = `Replaced ${list.length} ${list.length === 1 ? 'match' : 'matches'}${left}`;
+  const done = list.length === 1 ? t('Replaced 1 match') : t('Replaced {{n}} matches', { n: list.length });
+  const ro = readOnlyCount.value;
+  note.value = !ro ? done : ro === 1 ? t('{{done}} · 1 read-only left as it is', { done }) : t('{{done}} · {{n}} read-only left as they are', { done, n: ro });
 }
 
 function toggleReplace() {

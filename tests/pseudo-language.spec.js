@@ -1,8 +1,8 @@
 // The pseudo-language (docs/i18n-family.md §6): with ?lang=en-XA every message Intact shows comes
 // out accented, a third longer and in ⟦brackets⟧ (src/i18n.js), so visible text outside brackets
-// was never made translatable. The screens listed here are checked; the list grows, screen by
-// screen, until it is every screen (the rest are in English for now: see README, Limitations).
-// Next: the ribbon's tools, the status bar, then the dialogs (Help, Comments, Review your changes…).
+// was never made translatable. Every screen is checked: the start page, the editor with its
+// toolbar, ribbon and status bar, the dialogs and panels, and the About page. Text that Word's file
+// itself holds (the document, its styles and fonts) is the user's, and stays as it is.
 import { test, expect } from '@playwright/test';
 import { buildDocx } from './helpers.js';
 
@@ -25,7 +25,7 @@ async function untranslated(page, root = 'body') {
       '.brand span',
     ].join(',');
     const bad = (text) => {
-      const rest = text.replace(/⟦[^⟧]*⟧/g, ' ');
+      const rest = text.replace(/⟦[^⟧]*⟧/g, ' ').replace(/\bU\+[0-9A-F]{4,6}\b/g, ' '); // character codes, as U+20AC
       return (rest.match(/[A-Za-z]{2,}/g) ?? []).some((w) => !allowed.has(w));
     };
     const visible = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
@@ -69,4 +69,53 @@ test.describe('with the ribbon', () => {
       await expect(tab).toHaveAttribute('title', /^⟦/);
     }
   });
+});
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+async function openLetter(page) {
+  await page.goto('./?lang=en-XA');
+  await page.setInputFiles('input[type=file]', { name: 'letter.docx', mimeType: DOCX, buffer: await buildDocx('<w:p><w:r><w:t>Dear Sam, thank you for the report.</w:t></w:r></w:p>') });
+  await expect(page.locator('.docx-page')).toBeVisible();
+}
+
+test('the editor, its toolbar and status bar are all translatable', async ({ page }) => {
+  await openLetter(page);
+  expect(await untranslated(page)).toEqual([]);
+});
+
+test('the dialogs and the comments panel are all translatable', async ({ page }) => {
+  await openLetter(page);
+  const dialog = page.getByRole('dialog');
+
+  await page.locator('.docx-page p').first().click();
+  await page.keyboard.press('ControlOrMeta+/');
+  await expect(dialog).toBeVisible();
+  expect(await untranslated(page, '[role=dialog]')).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await page.locator('button[title*="©, €, ✓"]').first().click();
+  await expect(dialog).toBeVisible();
+  expect(await untranslated(page, '[role=dialog]')).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await page.locator('.docx-page p').first().dblclick();
+  await page.keyboard.press('ControlOrMeta+Alt+m');
+  await expect(page.locator('aside.comments')).toBeVisible();
+  expect(await untranslated(page, 'aside.comments')).toEqual([]);
+  await page.keyboard.type('Please check the date.');
+  await page.locator('aside.comments button[type=submit]').first().click();
+  expect(await untranslated(page, 'aside.comments')).toEqual([]);
+
+  await page.locator('.app-header button.primary:not(.arrow)').click();
+  await expect(dialog).toBeVisible();
+  expect(await untranslated(page, '[role=dialog]')).toEqual([]);
+});
+
+test('the About page is all translatable', async ({ page }) => {
+  await page.goto('./?lang=en-XA#/about');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await untranslated(page)).toEqual([]);
 });

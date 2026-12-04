@@ -51,7 +51,7 @@ test('asked for in Save as PDF: the comments print after the document, numbered 
   await expect(items.nth(0)).toContainText('Prof. Reviewer');
   await expect(items.nth(0).locator('.on')).toHaveText('On “clearly”');
   await expect(items.nth(0).locator('.text').first()).toHaveText('Avoid intensifiers.');
-  await expect(items.nth(0).locator('.reply')).toContainText('Reply from A. Student');
+  await expect(items.nth(0).locator('.reply')).toContainText('Reply – A. Student');
   await expect(items.nth(0).locator('.reply')).toContainText('Fixed in the next draft.');
   await expect(items.nth(1).locator('.on')).toHaveText('On “very important” · resolved');
   // The numbers in the text print too, as the list refers to them.

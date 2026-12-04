@@ -4,6 +4,7 @@
 // as Word's Save does, instead of downloading a copy. Save as… picks a file to save to the same way.
 // Nothing leaves the device: the browser writes the file where it is. Elsewhere (Firefox, Safari,
 // phones) the page has no such handle, and Download keeps a copy in Downloads, as before.
+import { t } from '../i18n.js';
 
 const MIMES = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -26,7 +27,7 @@ export async function pickFileToOpen() {
   try {
     const [handle] = await window.showOpenFilePicker({
       id: 'intact-open',
-      types: [{ description: 'Word documents and templates', accept: Object.fromEntries(Object.entries(MIMES).map(([ext, mime]) => [mime, [`.${ext}`]])) }],
+      types: [{ description: t('Word documents and templates'), accept: Object.fromEntries(Object.entries(MIMES).map(([ext, mime]) => [mime, [`.${ext}`]])) }],
       excludeAcceptAllOption: false,
       multiple: false,
     });
@@ -61,7 +62,7 @@ export async function pickFileToSave(name, ext) {
     return await window.showSaveFilePicker({
       id: 'intact-save',
       suggestedName: name,
-      types: [{ description: 'Word document', accept: { [MIMES[ext] || MIMES.docx]: [`.${ext}`] } }],
+      types: [{ description: t('Word document'), accept: { [MIMES[ext] || MIMES.docx]: [`.${ext}`] } }],
     });
   } catch (e) {
     if (e?.name === 'AbortError') return null;

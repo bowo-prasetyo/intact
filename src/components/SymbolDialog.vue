@@ -2,8 +2,8 @@
   <div class="sym-backdrop" @mousedown.self="$emit('close')">
     <section class="sym-dialog" role="dialog" aria-modal="true" aria-labelledby="sym-title" @keydown.esc.stop="$emit('close')">
       <header>
-        <h2 id="sym-title">Symbol</h2>
-        <button type="button" class="close" aria-label="Close" @click="$emit('close')">×</button>
+        <h2 id="sym-title">{{ t('Symbol') }}</h2>
+        <button type="button" class="close" :aria-label="t('Close')" @click="$emit('close')">×</button>
       </header>
       <input
         ref="searchInput"
@@ -12,32 +12,32 @@
         type="search"
         autocomplete="off"
         spellcheck="false"
-        placeholder="Search: euro, tick, arrow… or a code such as 20AC"
-        aria-label="Search symbols by name, or type a character code"
+        :placeholder="t('Search: euro, tick, arrow… or a code such as 20AC')"
+        :aria-label="t('Search symbols by name, or type a character code')"
         @keydown.enter.prevent="insertFirst"
         @keydown.down.prevent="focusFirst"
       />
       <template v-if="!query.trim()">
         <template v-if="recent.length">
-          <p class="label">Recently used</p>
-          <div class="grid" role="group" aria-label="Recently used symbols" @keydown="onGridKeydown">
+          <p class="label">{{ t('Recently used') }}</p>
+          <div class="grid" role="group" :aria-label="t('Recently used symbols')" @keydown="onGridKeydown">
             <button v-for="c in recent" :key="`r${c}`" type="button" class="sym" :title="describe(c)" :aria-label="describe(c)" @focus="shown = c" @mouseenter="shown = c" @click="pick(c)">{{ visible(c) }}</button>
           </div>
         </template>
-        <div class="tabs" role="tablist" aria-label="Groups of symbols">
-          <button v-for="(g, i) in SYMBOL_GROUPS" :key="g.label" type="button" role="tab" :aria-selected="tab === i" :class="{ on: tab === i }" @click="tab = i">{{ g.label }}</button>
+        <div class="tabs" role="tablist" :aria-label="t('Groups of symbols')">
+          <button v-for="(g, i) in SYMBOL_GROUPS" :key="g.label" type="button" role="tab" :aria-selected="tab === i" :class="{ on: tab === i }" @click="tab = i">{{ t(g.label) }}</button>
         </div>
       </template>
-      <p v-else class="label" role="status">{{ results.length ? `${results.length} found` : 'No symbol by that name: try another word, or a character code such as 00A9' }}</p>
-      <div ref="grid" class="grid main" role="group" :aria-label="query.trim() ? 'Symbols found' : SYMBOL_GROUPS[tab].label" @keydown="onGridKeydown">
+      <p v-else class="label" role="status">{{ results.length ? t('{\{n}\} found', { n: results.length }) : t('No symbol by that name: try another word, or a character code such as 00A9') }}</p>
+      <div ref="grid" class="grid main" role="group" :aria-label="query.trim() ? t('Symbols found') : t(SYMBOL_GROUPS[tab].label)" @keydown="onGridKeydown">
         <button v-for="s in list" :key="s.char" type="button" class="sym" :title="describe(s.char)" :aria-label="describe(s.char)" @focus="shown = s.char" @mouseenter="shown = s.char" @click="pick(s.char)">{{ visible(s.char) }}</button>
       </div>
       <p class="preview" aria-hidden="true">
         <template v-if="shown"><span class="big">{{ visible(shown) }}</span>{{ nameOf(shown) }} · {{ codeOf(shown) }}</template>
-        <template v-else>Click a symbol to put it at the caret.</template>
+        <template v-else>{{ t('Click a symbol to put it at the caret.') }}</template>
       </p>
       <div class="actions">
-        <button type="button" @click="$emit('close')">Close</button>
+        <button type="button" @click="$emit('close')">{{ t('Close') }}</button>
       </div>
     </section>
   </div>
@@ -47,6 +47,7 @@
 // Insert Symbol, as Word's Ω Symbol: groups of the symbols people look for, a search by name (or a
 // character's code, as Word's "Character code" box takes it) and the symbols used last. A click puts
 // the symbol at the caret, as a key press would (tracked while tracking), and closes the dialog.
+import { t } from '../i18n.js';
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { SYMBOL_GROUPS, searchSymbols, charFromCode, codeOf, nameOf, recentSymbols, rememberSymbol } from '../editor/symbols.js';
 
@@ -69,7 +70,7 @@ const list = computed(() => (query.value.trim() ? results.value : SYMBOL_GROUPS[
 
 /** Spaces and invisible characters shown as a sign of what they are, in the grid. */
 const visible = (c) => ({ ' ': '°', ' ': '⁝', ' ': '°', ' ': '⎵', ' ': '⎵', '­': '¬', '​': '⁞' }[c] || c);
-const describe = (c) => `${nameOf(c)} (${codeOf(c)})`;
+const describe = (c) => t('{{name}} ({{code}})', { name: nameOf(c), code: codeOf(c) });
 
 function pick(char) {
   recent.value = rememberSymbol(char);

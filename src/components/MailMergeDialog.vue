@@ -2,66 +2,66 @@
   <div class="mm-backdrop" @mousedown.self="$emit('close')">
     <form class="mm" role="dialog" aria-modal="true" aria-labelledby="mm-title" @submit.prevent="run" @keydown.esc.stop="$emit('close')">
       <header>
-        <h2 id="mm-title">Mail merge</h2>
-        <button type="button" class="close" aria-label="Close" @click="$emit('close')">×</button>
+        <h2 id="mm-title">{{ t('Mail merge') }}</h2>
+        <button type="button" class="close" :aria-label="t('Close')" @click="$emit('close')">×</button>
       </header>
 
       <template v-if="!placeholders.length">
-        <p class="hint">This document has no placeholders for a list to fill in. Type one in brackets where each row’s value goes, such as <strong>[Name]</strong> or <strong>[Address]</strong>, then merge again.</p>
-        <div class="actions"><button type="button" @click="$emit('close')">Close</button></div>
+        <p class="hint"><T k="This document has no placeholders for a list to fill in. Type one in brackets where each row’s value goes, such as <strong>[Name]</strong> or <strong>[Address]</strong>, then merge again." /></p>
+        <div class="actions"><button type="button" @click="$emit('close')">{{ t('Close') }}</button></div>
       </template>
 
       <template v-else>
-        <p class="hint">Each row of a list fills in the placeholders, for a letter (or a document) per row. Save the list from Excel or Google Sheets as <strong>CSV</strong>, with the column names in its first row. It stays on this device.</p>
+        <p class="hint"><T k="Each row of a list fills in the placeholders, for a letter (or a document) per row. Save the list from Excel or Google Sheets as <strong>CSV</strong>, with the column names in its first row. It stays on this device." /></p>
         <div class="pick">
-          <button type="button" @click="fileInput.click()">{{ list ? 'Choose another list…' : 'Choose a list (.csv)…' }}</button>
-          <input ref="fileInput" type="file" accept=".csv,.txt,text/csv,text/plain" hidden aria-label="List to merge (CSV)" @change="onPick" />
-          <span v-if="list" class="file" role="status">{{ list.file }}: {{ list.rows.length }} {{ list.rows.length === 1 ? 'row' : 'rows' }}, {{ list.columns.length }} {{ list.columns.length === 1 ? 'column' : 'columns' }}</span>
+          <button type="button" @click="fileInput.click()">{{ list ? t('Choose another list…') : t('Choose a list (.csv)…') }}</button>
+          <input ref="fileInput" type="file" accept=".csv,.txt,text/csv,text/plain" hidden :aria-label="t('List to merge (CSV)')" @change="onPick" />
+          <span v-if="list" class="file" role="status">{{ t('{\{file}\}: {\{rows}\}, {\{columns}\}', { file: list.file, rows: list.rows.length === 1 ? t('1 row') : t('{\{n}\} rows', { n: list.rows.length }), columns: list.columns.length === 1 ? t('1 column') : t('{\{n}\} columns', { n: list.columns.length }) }) }}</span>
         </div>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
 
         <template v-if="list">
           <div class="preview-nav">
-            <span>Preview:</span>
-            <button type="button" aria-label="Previous row" :disabled="row === 0" @click="row--">‹</button>
-            <span>Row {{ row + 1 }} of {{ list.rows.length }}</span>
-            <button type="button" aria-label="Next row" :disabled="row >= list.rows.length - 1" @click="row++">›</button>
+            <span>{{ t('Preview:') }}</span>
+            <button type="button" :aria-label="t('Previous row')" :disabled="row === 0" @click="row--">‹</button>
+            <span>{{ t('Row {\{n}\} of {\{total}\}', { n: row + 1, total: list.rows.length }) }}</span>
+            <button type="button" :aria-label="t('Next row')" :disabled="row >= list.rows.length - 1" @click="row++">›</button>
           </div>
           <table class="map">
-            <thead><tr><th scope="col">Placeholder</th><th scope="col">Filled from</th><th scope="col">In this row</th></tr></thead>
+            <thead><tr><th scope="col">{{ t('Placeholder') }}</th><th scope="col">{{ t('Filled from') }}</th><th scope="col">{{ t('In this row') }}</th></tr></thead>
             <tbody>
               <tr v-for="(p, i) in placeholders" :key="p.text">
                 <th scope="row">{{ p.text }}</th>
                 <td>
-                  <select v-model.number="mapping[i]" :aria-label="`Column for ${p.text}`">
-                    <option :value="-1">(leave as it is)</option>
+                  <select v-model.number="mapping[i]" :aria-label="t('Column for {{text}}', { text: p.text })">
+                    <option :value="-1">{{ t('(leave as it is)') }}</option>
                     <option v-for="(c, k) in list.columns" :key="k" :value="k">{{ c }}</option>
                   </select>
                 </td>
-                <td class="value">{{ mapping[i] >= 0 ? (list.rows[row][mapping[i]] || '(empty)') : p.text }}</td>
+                <td class="value">{{ mapping[i] >= 0 ? (list.rows[row][mapping[i]] || t('(empty)')) : p.text }}</td>
               </tr>
             </tbody>
           </table>
 
           <fieldset class="output">
-            <legend>Make</legend>
-            <label><input v-model="mode" type="radio" value="single" :disabled="!!singleBlocked" /> One document, each row’s copy on a new page</label>
-            <p v-if="singleBlocked" class="note">Not for this document: {{ singleBlocked }}.</p>
-            <label><input v-model="mode" type="radio" value="separate" /> A separate document for each row, in a .zip</label>
-            <label v-if="mode === 'separate'" class="name-by">Name each file by
-              <select v-model.number="nameColumn" aria-label="Name each file by">
-                <option :value="-1">Number (1, 2, 3…)</option>
+            <legend>{{ t('Make') }}</legend>
+            <label><input v-model="mode" type="radio" value="single" :disabled="!!singleBlocked" /> {{ t('One document, each row’s copy on a new page') }}</label>
+            <p v-if="singleBlocked" class="note">{{ t('Not for this document: {\{reason}\}.', { reason: singleBlocked }) }}</p>
+            <label><input v-model="mode" type="radio" value="separate" /> {{ t('A separate document for each row, in a .zip') }}</label>
+            <label v-if="mode === 'separate'" class="name-by">{{ t('Name each file by') }}
+              <select v-model.number="nameColumn" :aria-label="t('Name each file by')">
+                <option :value="-1">{{ t('Number (1, 2, 3…)') }}</option>
                 <option v-for="(c, k) in list.columns" :key="k" :value="k">{{ c }}</option>
               </select>
             </label>
           </fieldset>
-          <p v-if="unmatched" class="note">{{ unmatched }} {{ unmatched === 1 ? 'placeholder is' : 'placeholders are' }} left as {{ unmatched === 1 ? 'it is' : 'they are' }}: choose a column to fill {{ unmatched === 1 ? 'it' : 'them' }}.</p>
-          <p v-if="list.rows.length > MAX_ROWS" class="note">The list has {{ list.rows.length }} rows: the first {{ MAX_ROWS }} are merged.</p>
+          <p v-if="unmatched" class="note">{{ unmatched === 1 ? t('1 placeholder is left as it is: choose a column to fill it.') : t('{\{n}\} placeholders are left as they are: choose a column to fill them.', { n: unmatched }) }}</p>
+          <p v-if="list.rows.length > MAX_ROWS" class="note">{{ t('The list has {\{n}\} rows: the first {\{max}\} are merged.', { n: list.rows.length, max: MAX_ROWS }) }}</p>
         </template>
 
         <div class="actions">
-          <button type="submit" class="confirm" :disabled="!ready || busy">{{ busy ? 'Merging…' : list ? `Merge ${Math.min(list.rows.length, MAX_ROWS)} ${Math.min(list.rows.length, MAX_ROWS) === 1 ? 'row' : 'rows'}` : 'Merge' }}</button>
-          <button type="button" @click="$emit('close')">Cancel</button>
+          <button type="submit" class="confirm" :disabled="!ready || busy">{{ busy ? t('Merging…') : list ? (Math.min(list.rows.length, MAX_ROWS) === 1 ? t('Merge 1 row') : t('Merge {\{n}\} rows', { n: Math.min(list.rows.length, MAX_ROWS) })) : t('Merge') }}</button>
+          <button type="button" @click="$emit('close')">{{ t('Cancel') }}</button>
         </div>
       </template>
     </form>
@@ -72,6 +72,8 @@
 // Mail merge from a CSV (see docx/merge.js): choose the list, check which column fills each
 // placeholder (matched by name, as far as the names agree) with a row to preview, and make one
 // document of every row's copy or a .zip of a document for each.
+import { quoted, t } from '../i18n.js';
+import T from './T.vue';
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { parseCsv, decodeCsv, matchColumns, MAX_ROWS } from '../docx/merge.js';
 
@@ -105,7 +107,7 @@ async function onPick(e) {
   try {
     const parsed = parseCsv(decodeCsv(await file.arrayBuffer()));
     if (!parsed.rows.length) {
-      error.value = `“${file.name}” has no rows below its column names. The first row names the columns; each row after it is one letter.`;
+      error.value = t('{{name}} has no rows below its column names. The first row names the columns; each row after it is one letter.', { name: quoted(file.name) });
       return;
     }
     list.value = { ...parsed, file: file.name };
@@ -115,7 +117,7 @@ async function onPick(e) {
     const named = parsed.columns.findIndex((c) => /name|nama|company|perusahaan|client|klien/i.test(c));
     nameColumn.value = named;
   } catch (err) {
-    error.value = `“${file.name}” couldn’t be read as a list: ${err.message}`;
+    error.value = t('{{name}} couldn’t be read as a list: {{reason}}', { name: quoted(file.name), reason: err.message });
   }
 }
 

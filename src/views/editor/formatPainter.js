@@ -2,6 +2,7 @@
 // Split out of EditorView.vue: see src/views/editor/README.md. The editor's shared state comes in as
 // `ctx`, read when it is used, never copied at setup.
 import { reactive } from 'vue';
+import { t } from '../../i18n.js';
 import { elementChildren } from '../../docx/xml.js';
 import { isAtBlockStart } from '../../editor/structure.js';
 import { portions } from '../../editor/inline.js';
@@ -35,18 +36,18 @@ export function useFormatPainter(ctx) {
     const range = ctx.selectionInPage() || ctx.savedRange;
     const node = range && formatSourceNode(range);
     if (!node || !ctx.page.value.contains(node)) {
-      ctx.message.value = 'Put the caret in the text whose formatting you want to copy';
+      ctx.message.value = t('Put the caret in the text whose formatting you want to copy');
       return;
     }
     Object.assign(painter, { copied: true, rPr: ctx.doc.rPrOf(node), block: blockKind(ctx.closestBlock(node)) });
     if (keyboard) {
-      ctx.message.value = 'Formatting copied – select text and press Ctrl+Shift+V to paint it on';
+      ctx.message.value = t('Formatting copied – select text and press Ctrl+Shift+V to paint it on');
       return;
     }
     Object.assign(painter, { active: true, sticky });
     ctx.message.value = sticky
-      ? 'Format Painter: select (or click) each place to paint the formatting on – Esc when you’re done'
-      : 'Format Painter: select (or click) the text to paint the formatting on';
+      ? t('Format Painter: select (or click) each place to paint the formatting on – Esc when you’re done')
+      : t('Format Painter: select (or click) the text to paint the formatting on');
     ctx.page.value.focus();
   }
 
@@ -58,7 +59,7 @@ export function useFormatPainter(ctx) {
   function stopPainter() {
     painter.active = false;
     painter.sticky = false;
-    ctx.message.value = 'Format Painter off';
+    ctx.message.value = t('Format Painter off');
   }
 
   function togglePainter() {
@@ -97,7 +98,7 @@ export function useFormatPainter(ctx) {
     ctx.restoreSelection();
     const range = ctx.selectionInPage();
     if (!range || range.collapsed) {
-      ctx.message.value = 'Select the text to paint the formatting on';
+      ctx.message.value = t('Select the text to paint the formatting on');
       return;
     }
     const blocks = ctx.selectedBlocks(range);
@@ -109,7 +110,7 @@ export function useFormatPainter(ctx) {
       for (const c of elementChildren(rPr)) if (c !== change) rPr.removeChild(c);
       for (const c of src ? elementChildren(src) : []) if (c.localName !== 'rPrChange') rPr.insertBefore(c.cloneNode(true), change || null);
     }));
-    if (painted) ctx.message.value = painter.sticky ? 'Formatting painted – select the next place, or Esc when you’re done' : 'Formatting painted';
+    if (painted) ctx.message.value = painter.sticky ? t('Formatting painted – select the next place, or Esc when you’re done') : t('Formatting painted');
   }
 
   /** True if `range` ends at the end of `block`'s text. */

@@ -2,16 +2,16 @@
   <div class="sig-backdrop" @mousedown.self="$emit('close')">
     <section ref="dialog" class="sig" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sig-title" @keydown.esc.stop="$emit('close')">
       <header>
-        <h2 id="sig-title">Draw your signature</h2>
-        <button type="button" class="close" aria-label="Close" @click="$emit('close')">×</button>
+        <h2 id="sig-title">{{ t('Draw your signature') }}</h2>
+        <button type="button" class="close" :aria-label="t('Close')" @click="$emit('close')">×</button>
       </header>
-      <p class="hint">Sign with your finger, a pen or the mouse. It goes in at the caret, as a picture, or in place of the line you selected. It stays on this device: nothing is uploaded or kept.</p>
+      <p class="hint">{{ t('Sign with your finger, a pen or the mouse. It goes in at the caret, as a picture, or in place of the line you selected. It stays on this device: nothing is uploaded or kept.') }}</p>
       <div class="pad-wrap">
         <canvas
           ref="canvas"
           class="pad"
           role="img"
-          :aria-label="drawn ? 'Your signature' : 'Signature pad: draw here'"
+          :aria-label="drawn ? t('Your signature') : t('Signature pad: draw here')"
           @pointerdown="start"
           @pointermove="move"
           @pointerup="end"
@@ -19,26 +19,26 @@
           @lostpointercapture="end"
         />
         <span class="line" aria-hidden="true" />
-        <span v-if="!drawn" class="placeholder" aria-hidden="true">Sign here</span>
+        <span v-if="!drawn" class="placeholder" aria-hidden="true">{{ t('Sign here') }}</span>
       </div>
       <div class="row">
         <fieldset class="ink">
-          <legend>Ink</legend>
+          <legend>{{ t('Ink') }}</legend>
           <label v-for="c in INKS" :key="c.value" :title="c.name">
             <input v-model="ink" type="radio" name="sig-ink" :value="c.value" />
             <span class="swatch" :style="{ background: c.value }" />{{ c.name }}
           </label>
         </fieldset>
-        <button type="button" :disabled="!drawn" @click="clear">Clear</button>
+        <button type="button" :disabled="!drawn" @click="clear">{{ t('Clear') }}</button>
       </div>
       <details class="typed">
-        <summary>Or type your name</summary>
-        <label for="sig-typed">Name, written in a handwriting font</label>
+        <summary>{{ t('Or type your name') }}</summary>
+        <label for="sig-typed">{{ t('Name, written in a handwriting font') }}</label>
         <input id="sig-typed" v-model="typed" type="text" autocomplete="name" spellcheck="false" @input="drawTyped" />
       </details>
       <div class="actions">
-        <button type="button" class="confirm" :disabled="!drawn" @click="insert">Insert signature</button>
-        <button type="button" @click="$emit('close')">Cancel</button>
+        <button type="button" class="confirm" :disabled="!drawn" @click="insert">{{ t('Insert signature') }}</button>
+        <button type="button" @click="$emit('close')">{{ t('Cancel') }}</button>
       </div>
     </section>
   </div>
@@ -48,6 +48,7 @@
 // A signature drawn (or typed) here, for a form's "Signature: ____": the strokes are cropped and
 // handed over as a PNG with a transparent background, to be inserted as an ordinary picture (alt
 // text "Signature"). Everything happens in this page: the drawing isn't stored or sent anywhere.
+import { t } from '../i18n.js';
 import { ref, watch, onMounted } from 'vue';
 
 const emit = defineEmits(['close', 'insert']);
