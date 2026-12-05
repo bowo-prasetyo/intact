@@ -383,7 +383,7 @@
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="3" width="6" height="5" stroke="currentColor" stroke-width="1.3" fill="none" /><path d="M10 4h4M10 7h4M2 11h12M2 14h12" stroke="currentColor" stroke-width="1.3" /></svg>
           </button>
           <div v-if="variantTabs.header.length > 1" class="hf-tabs header" role="tablist" :aria-label="t('Headers')">
-            <button v-for="{ v, i } in variantTabs.header" :key="v.rid" type="button" role="tab" :aria-selected="hf.header === i" @mousedown.prevent @click="showVariant('header', i)">{{ v.label }}</button>
+            <button v-for="{ v, i } in variantTabs.header" :key="v.rid" type="button" role="tab" :aria-selected="hf.header === i" @mousedown.prevent @click="showVariant('header', i)">{{ variantName(v.label) }}</button>
           </div>
           <div
             ref="page"
@@ -406,7 +406,7 @@
             @click="onClick"
           />
           <div v-if="variantTabs.footer.length > 1" class="hf-tabs footer" role="tablist" :aria-label="t('Footers')">
-            <button v-for="{ v, i } in variantTabs.footer" :key="v.rid" type="button" role="tab" :aria-selected="hf.footer === i" @mousedown.prevent @click="showVariant('footer', i)">{{ v.label }}</button>
+            <button v-for="{ v, i } in variantTabs.footer" :key="v.rid" type="button" role="tab" :aria-selected="hf.footer === i" @mousedown.prevent @click="showVariant('footer', i)">{{ variantName(v.label) }}</button>
           </div>
         </div>
       </div>
@@ -1276,6 +1276,7 @@ import { canPickSaveFile, pickFileToSave, mayWrite, writeFile } from '../editor/
 import { useRouter, onBeforeRouteLeave } from 'vue-router';
 import AppHeader from '../components/AppHeader.vue';
 import T from '../components/T.vue';
+import { variantName } from '../editor/hfNames.js';
 import FindBar from '../components/FindBar.vue';
 import FillInDialog from '../components/FillInDialog.vue';
 import MoreColors from '../components/MoreColors.vue';

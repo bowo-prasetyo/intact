@@ -2543,5 +2543,20 @@
   "\\begin and \\end need a name in braces, such as {{example}}": "\\begin dan \\end memerlukan nama dalam kurung kurawal, seperti {{example}}",
   "{{color}}, lighter {{n}}%": "{{color}}, lebih terang {{n}}%",
   "{{name}} (Body)": "{{name}} (Isi)",
-  "{{name}} (Headings)": "{{name}} (Judul)"
+  "{{name}} (Headings)": "{{name}} (Judul)",
+  "All pages": "Semua halaman",
+  "Even pages": "Halaman genap",
+  "First page": "Halaman pertama",
+  "Odd pages": "Halaman ganjil",
+  "Other pages": "Halaman lain",
+  "Section {{n}}: {{name}}": "Bagian {{n}}: {{name}}",
+  "all pages": "semua halaman",
+  "even pages": "halaman genap",
+  "first page": "halaman pertama",
+  "odd pages": "halaman ganjil",
+  "other pages": "halaman lain",
+  "{{variant}} footer": "footer {{variant}}",
+  "{{variant}} header": "header {{variant}}",
+  "{{where}}, paragraph {{number}}": "{{where}}, paragraf {{number}}",
+  "{{where}}, paragraph {{number}} (in a table)": "{{where}}, paragraf {{number}} (di dalam tabel)"
 }

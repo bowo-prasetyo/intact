@@ -131,6 +131,7 @@
 // recipient is clear: every paragraph that changed, with its words, and anything else that changes.
 import { formatList, listSeparator, msg, quoted, t, tn } from '../i18n.js';
 import T from './T.vue';
+import { hostName } from '../editor/hfNames.js';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { PERSONAL } from '../docx/properties.js';
 
@@ -199,6 +200,10 @@ function whereText(c) {
     return t(note[1] === 'Footnote'
       ? (c.inTable ? 'Footnote {{n}}, paragraph {{number}} (in a table)' : 'Footnote {{n}}, paragraph {{number}}')
       : (c.inTable ? 'Endnote {{n}}, paragraph {{number}} (in a table)' : 'Endnote {{n}}, paragraph {{number}}'), vars);
+  }
+  if (c.where) {
+    const where = hostName(c.where);
+    return c.inTable ? t('{{where}}, paragraph {{number}} (in a table)', { ...vars, where }) : t('{{where}}, paragraph {{number}}', { ...vars, where });
   }
   return t(c.inTable ? 'Paragraph {{number}} (in a table)' : 'Paragraph {{number}}', vars);
 }

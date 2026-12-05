@@ -2543,5 +2543,20 @@
   "\\begin and \\end need a name in braces, such as {{example}}": "\\begin と \\end には {{example}} のように波かっこで囲んだ名前が必要です",
   "{{color}}, lighter {{n}}%": "{{color}}、白 + 基本色 {{n}}%",
   "{{name}} (Body)": "{{name}}（本文）",
-  "{{name}} (Headings)": "{{name}}（見出し）"
+  "{{name}} (Headings)": "{{name}}（見出し）",
+  "All pages": "すべてのページ",
+  "Even pages": "偶数ページ",
+  "First page": "先頭ページ",
+  "Odd pages": "奇数ページ",
+  "Other pages": "その他のページ",
+  "Section {{n}}: {{name}}": "セクション {{n}}: {{name}}",
+  "all pages": "すべてのページ",
+  "even pages": "偶数ページ",
+  "first page": "先頭ページ",
+  "odd pages": "奇数ページ",
+  "other pages": "その他のページ",
+  "{{variant}} footer": "{{variant}}のフッター",
+  "{{variant}} header": "{{variant}}のヘッダー",
+  "{{where}}, paragraph {{number}}": "{{where}}、段落 {{number}}",
+  "{{where}}, paragraph {{number}} (in a table)": "{{where}}、段落 {{number}}（表内）"
 }
