@@ -2,36 +2,36 @@
   <div class="help-backdrop" @mousedown.self="$emit('close')">
     <section class="help" role="dialog" aria-modal="true" aria-labelledby="help-title" @keydown.esc.stop="$emit('close')">
       <header>
-        <h2 id="help-title">Help</h2>
-        <button type="button" class="close" aria-label="Close help" @click="$emit('close')">×</button>
+        <h2 id="help-title">{{ t('Help') }}</h2>
+        <button type="button" class="close" :aria-label="t('Close help')" @click="$emit('close')">×</button>
       </header>
       <div class="body">
         <section aria-labelledby="help-checks">
-          <h3 id="help-checks">Check the document</h3>
-          <p>Any time, not only when you download.</p>
+          <h3 id="help-checks">{{ t('Check the document') }}</h3>
+          <p>{{ t('Any time, not only when you download.') }}</p>
           <div class="checks">
             <button ref="first" type="button" @click="$emit('check', '')">
-              <strong>Review your changes</strong><span>What changed, and what goes back with the file</span>
+              <strong>{{ t('Review your changes') }}</strong><span>{{ t('What changed, and what goes back with the file') }}</span>
             </button>
             <button type="button" @click="$emit('check', 'release')">
-              <strong>Before you release</strong><span>Comments, tracked changes, hidden text and personal information in the file</span>
+              <strong>{{ t('Before you release') }}</strong><span>{{ t('Comments, tracked changes, hidden text and personal information in the file') }}</span>
             </button>
             <button type="button" @click="$emit('check', 'accessibility')">
-              <strong>Check accessibility</strong><span>Alt text, headings, tables and more, for people using screen readers</span>
+              <strong>{{ t('Check accessibility') }}</strong><span>{{ t('Alt text, headings, tables and more, for people using screen readers') }}</span>
             </button>
             <button type="button" @click="$emit('check', 'screening')">
-              <strong>Check a CV for screening software</strong><span>Contact details, text boxes, columns and pictures that employers’ software may miss</span>
+              <strong>{{ t('Check a CV for screening software') }}</strong><span>{{ t('Contact details, text boxes, columns and pictures that employers’ software may miss') }}</span>
             </button>
           </div>
         </section>
         <section aria-labelledby="help-keys">
-          <h3 id="help-keys">Keyboard shortcuts</h3>
-          <p v-if="mac">On a Mac, use Cmd where it says Ctrl.</p>
+          <h3 id="help-keys">{{ t('Keyboard shortcuts') }}</h3>
+          <p v-if="mac">{{ t('On a Mac, use Cmd where it says Ctrl.') }}</p>
           <table>
             <tbody>
               <tr v-for="[keys, what] in SHORTCUTS" :key="keys">
-                <th scope="row"><kbd>{{ keys }}</kbd></th>
-                <td>{{ what }}</td>
+                <th scope="row"><kbd>{{ t(keys) }}</kbd></th>
+                <td>{{ t(what) }}</td>
               </tr>
             </tbody>
           </table>
@@ -44,6 +44,7 @@
 <script setup>
 // Help: the checks the review offers, reachable without downloading, and Word's keyboard shortcuts
 // as Intact supports them (the list in editor/shortcuts.js, also on the About page).
+import { t } from '../i18n.js';
 import { onMounted, ref } from 'vue';
 import { SHORTCUTS } from '../editor/shortcuts.js';
 

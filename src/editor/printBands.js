@@ -15,6 +15,7 @@
 // page numbers (see "a document of several sections" below). Otherwise (a header with pictures and
 // a page number, or page-margin boxes not to be had), the header and footer print once, at the
 // start and the end, as they show: a wrong page number on every page would be worse.
+import { msg } from '../i18n.js';
 
 const PAGE_FIELD = /^(PAGE|NUMPAGES|SECTIONPAGES)\b/i;
 const NOT_TEXT = 'table, img, svg, canvas, .picture, .textbox, .raw-block, .docx-columns, math';
@@ -304,12 +305,12 @@ const RUN = 'intact-run';
 
 /** Why a header or footer prints once rather than on every page, in words for the PDF dialog. */
 export const ONCE_REASONS = {
-  browser: 'printing it on every page needs a browser that prints page-margin text, such as Chrome or Edge.',
-  pictures: 'it has pictures or a table beside a page number (or differs from section to section), which only Word puts on every page.',
-  continuing: 'a section after the first has a different first page and numbers its pages on from the section before it, so which page is its first is Word’s to work out. Start its page numbers at a number (Page number › Format page numbers) to print it on every page.',
-  sectionPages: 'it shows the number of pages in its section, which Word counts.',
-  continuous: 'a section that begins on the same page as the one before has a header or footer of its own, which only Word puts on the right pages.',
-  firstPages: 'a section after the first has a different first page and shows the number of pages, which together only Word puts on the right pages.',
+  browser: msg('printing it on every page needs a browser that prints page-margin text, such as Chrome or Edge.'),
+  pictures: msg('it has pictures or a table beside a page number (or differs from section to section), which only Word puts on every page.'),
+  continuing: msg('a section after the first has a different first page and numbers its pages on from the section before it, so which page is its first is Word’s to work out. Start its page numbers at a number (Page number › Format page numbers) to print it on every page.'),
+  sectionPages: msg('it shows the number of pages in its section, which Word counts.'),
+  continuous: msg('a section that begins on the same page as the one before has a header or footer of its own, which only Word puts on the right pages.'),
+  firstPages: msg('a section after the first has a different first page and shows the number of pages, which together only Word puts on the right pages.'),
 };
 
 /** A page number as text in Word's format `fmt` (for the dashes of - 1 -) and its CSS counter style. */

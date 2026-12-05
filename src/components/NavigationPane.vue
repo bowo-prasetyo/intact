@@ -1,10 +1,10 @@
 <template>
-  <nav class="nav-pane" aria-label="Headings">
+  <nav class="nav-pane" :aria-label="t('Headings')">
     <header>
-      <h2>Headings</h2>
-      <button type="button" class="close" aria-label="Close the headings" title="Close" @click="$emit('close')">×</button>
+      <h2>{{ t('Headings') }}</h2>
+      <button type="button" class="close" :aria-label="t('Close the headings')" :title="t('Close')" @click="$emit('close')">×</button>
     </header>
-    <p v-if="!headings.length" class="empty">No headings yet. Give a paragraph a heading style (Heading 1, Heading 2…) to see it here and move around the document by it.</p>
+    <p v-if="!headings.length" class="empty">{{ t('No headings yet. Give a paragraph a heading style (Heading 1, Heading 2…) to see it here and move around the document by it.') }}</p>
     <ol v-else>
       <li
         v-for="h in headings"
@@ -17,10 +17,10 @@
         @dragleave="dropAt === h.index && (dropAt = null)"
         @drop="onDrop($event, h.index)"
       >
-        <button type="button" class="go" :title="movable ? `${h.text} – drag to move it with its text, or Alt+Shift+↑ / ↓` : h.text" :aria-current="h.index === current ? 'location' : null" @click="$emit('go', h.index)" @keydown="onKeydown($event, h.index)">{{ h.text }}</button>
+        <button type="button" class="go" :title="movable ? t('{{text}} – drag to move it with its text, or Alt+Shift+↑ / ↓', { text: h.text }) : h.text" :aria-current="h.index === current ? 'location' : null" @click="$emit('go', h.index)" @keydown="onKeydown($event, h.index)">{{ h.text }}</button>
         <span v-if="movable" class="moves">
-          <button type="button" aria-label="Move up" title="Move up, with its text (Alt+Shift+↑)" @click="$emit('move', h.index, -1)"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 6.5 5 3.5l3 3" stroke="currentColor" stroke-width="1.5" fill="none" /></svg></button>
-          <button type="button" aria-label="Move down" title="Move down, with its text (Alt+Shift+↓)" @click="$emit('move', h.index, 1)"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 5 6.5l3-3" stroke="currentColor" stroke-width="1.5" fill="none" /></svg></button>
+          <button type="button" :aria-label="t('Move up')" :title="t('Move up, with its text (Alt+Shift+↑)')" @click="$emit('move', h.index, -1)"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 6.5 5 3.5l3 3" stroke="currentColor" stroke-width="1.5" fill="none" /></svg></button>
+          <button type="button" :aria-label="t('Move down')" :title="t('Move down, with its text (Alt+Shift+↓)')" @click="$emit('move', h.index, 1)"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 5 6.5l3-3" stroke="currentColor" stroke-width="1.5" fill="none" /></svg></button>
         </span>
       </li>
     </ol>
@@ -33,6 +33,7 @@
 // moved with everything under it (a chapter with its text): dragged onto another heading, it goes
 // before that one; ▲ and ▼ (or Alt+Shift+↑ and ↓) move it past the heading of its level before or
 // after it. The editor does the moving (see moveHeading), or says why it can't.
+import { t } from '../i18n.js';
 import { ref } from 'vue';
 
 defineProps({

@@ -1,34 +1,34 @@
 <template>
-  <ModalDialog title="Document properties" @close="$emit('close')" @submit="save">
+  <ModalDialog :title="t('Document properties')" @close="$emit('close')" @submit="save">
     <div class="two">
       <label v-for="f in CORE.filter((c) => c.key !== 'description')" :key="f.key">{{ f.label }}
         <input v-model="core[f.key]" :aria-label="f.label" autocomplete="off" />
       </label>
     </div>
-    <label>Comments
-      <textarea v-model="core.description" aria-label="Comments" rows="2" />
+    <label>{{ t('Comments') }}
+      <textarea v-model="core.description" :aria-label="t('Comments')" rows="2" />
     </label>
-    <p class="hint">Title {{ length(core.title) }} characters · Comments {{ length(core.description) }}. For a web page, Copy as Markdown puts the title, the comments (as its description) and the keywords at the top, as front matter; search results show about 60 characters of a title and 160 of a description.</p>
+    <p class="hint">{{ t('Title {\{title}\} characters · Comments {\{comments}\}. For a web page, Copy as Markdown puts the title, the comments (as its description) and the keywords at the top, as front matter; search results show about 60 characters of a title and 160 of a description.', { title: length(core.title), comments: length(core.description) }) }}</p>
     <fieldset>
-      <legend>Custom</legend>
-      <p class="hint">Your own properties, such as a product name or a version number, as Word’s Advanced Properties › Custom: change one here and every field showing it follows.</p>
+      <legend>{{ t('Custom') }}</legend>
+      <p class="hint">{{ t('Your own properties, such as a product name or a version number, as Word’s Advanced Properties › Custom: change one here and every field showing it follows.') }}</p>
       <div v-for="(p, i) in custom" :key="i" class="row">
-        <input v-model="p.name" :aria-label="`Name of custom property ${i + 1}`" autocomplete="off" @input="error = ''" />
-        <input v-model="p.value" :aria-label="`Value of ${p.name || `custom property ${i + 1}`}`" autocomplete="off" />
-        <button type="button" class="remove" :aria-label="`Remove ${p.name || `custom property ${i + 1}`}`" title="Remove this property" @click="custom.splice(i, 1)">×</button>
+        <input v-model="p.name" :aria-label="t('Name of custom property {{i}}', { i: i + 1 })" autocomplete="off" @input="error = ''" />
+        <input v-model="p.value" :aria-label="p.name ? t('Value of {{name}}', { name: p.name }) : t('Value of custom property {{n}}', { n: i + 1 })" autocomplete="off" />
+        <button type="button" class="remove" :aria-label="p.name ? t('Remove {{name}}', { name: p.name }) : t('Remove custom property {{n}}', { n: i + 1 })" :title="t('Remove this property')" @click="custom.splice(i, 1)">×</button>
       </div>
-      <button type="button" class="add" @click="addRow">Add a property</button>
+      <button type="button" class="add" @click="addRow">{{ t('Add a property') }}</button>
     </fieldset>
-    <label v-if="insertable.length">Insert as a field
-      <select v-model="field" aria-label="Insert as a field">
+    <label v-if="insertable.length">{{ t('Insert as a field') }}
+      <select v-model="field" :aria-label="t('Insert as a field')">
         <option v-for="n in insertable" :key="n" :value="n">{{ n }}</option>
       </select>
     </label>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-else-if="insertable.length" class="hint">A DOCPROPERTY field at the caret, which Word updates: Update (F9) brings every one up to date, also in headers and footers.</p>
+    <p v-else-if="insertable.length" class="hint">{{ t('A DOCPROPERTY field at the caret, which Word updates: Update (F9) brings every one up to date, also in headers and footers.') }}</p>
     <template #actions>
-      <button v-if="insertable.length" type="button" @click="save(true)">Insert field</button>
-      <button type="submit" class="confirm">OK</button>
+      <button v-if="insertable.length" type="button" @click="save(true)">{{ t('Insert field') }}</button>
+      <button type="submit" class="confirm">{{ t('OK') }}</button>
     </template>
   </ModalDialog>
 </template>
@@ -37,6 +37,7 @@
 // Word's document properties (File › Info › Properties, and Advanced Properties › Custom), and
 // Insert › Quick Parts › Field › DocProperty: the title, subject and the like, the document's own
 // custom properties (text), and a field showing one at the caret.
+import { t } from '../i18n.js';
 import { reactive, ref, computed } from 'vue';
 import ModalDialog from './ModalDialog.vue';
 
@@ -69,10 +70,10 @@ function save(insert = false) {
   const names = new Set();
   for (const p of list) {
     const key = p.name.toLowerCase();
-    if (!p.name) return void (error.value = 'Give each custom property a name');
+    if (!p.name) return void (error.value = t('Give each custom property a name'));
     if (p.name.length > 255) return void (error.value = `“${p.name.slice(0, 20)}…” is too long a name: up to 255 characters`);
-    if (/^MSIP_Label_/i.test(p.name)) return void (error.value = 'Names starting MSIP_Label_ are a sensitivity label’s, which Office manages');
-    if (names.has(key)) return void (error.value = `There are two properties called “${p.name}”: a name is used once`);
+    if (/^MSIP_Label_/i.test(p.name)) return void (error.value = t('Names starting MSIP_Label_ are a sensitivity label’s, which Office manages'));
+    if (names.has(key)) return void (error.value = t('There are two properties called “{{name}}”: a name is used once', { name: p.name }));
     names.add(key);
   }
   emit('save', { core: { ...core }, custom: list, field: insert === true ? field.value : null });

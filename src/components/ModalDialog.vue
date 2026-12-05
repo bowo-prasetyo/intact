@@ -3,12 +3,12 @@
     <form class="md-dialog" role="dialog" aria-modal="true" :aria-labelledby="titleId" novalidate @submit.prevent="$emit('submit')" @keydown.esc.stop="$emit('close')">
       <header>
         <h2 :id="titleId">{{ title }}</h2>
-        <button type="button" class="close" aria-label="Close" @click="$emit('close')">×</button>
+        <button type="button" class="close" :aria-label="t('Close')" @click="$emit('close')">×</button>
       </header>
       <slot />
       <div class="actions">
         <slot name="actions" />
-        <button type="button" @click="$emit('close')">Cancel</button>
+        <button type="button" @click="$emit('close')">{{ t('Cancel') }}</button>
       </div>
     </form>
   </div>
@@ -17,6 +17,7 @@
 <script setup>
 // A dialog over the page, as the References dialogs use (Caption, Cross-reference, Equation,
 // Citation): a title, its fields, and its buttons with Cancel; Esc or a click outside closes it.
+import { t } from '../i18n.js';
 let next = 0;
 defineProps({ title: { type: String, required: true } });
 defineEmits(['close', 'submit']);

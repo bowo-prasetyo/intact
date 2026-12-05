@@ -3,6 +3,7 @@
 // in a paragraph that changed, word by word. The other version is read as Word's text of its body:
 // the paragraphs in order (table cells' too), with tracked deletions left out and insertions in, as
 // the text reads once its changes are accepted. Formatting isn't compared.
+import { t } from '../i18n.js';
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
@@ -15,7 +16,7 @@ const norm = (s) => s.replace(/[\s ]+/g, ' ').trim();
  */
 export function paragraphsOfXml(xml) {
   const dom = new DOMParser().parseFromString(xml, 'application/xml');
-  if (dom.getElementsByTagName('parsererror').length) throw new Error('This file’s text couldn’t be read');
+  if (dom.getElementsByTagName('parsererror').length) throw new Error(t('This file’s text couldn’t be read'));
   return bodyParagraphs(dom).map((p) => p.text);
 }
 
@@ -85,7 +86,7 @@ function lcs(a, b, eq = (x, y) => x === y) {
   const rows = a2.length;
   const cols = b2.length;
   if (rows && cols) {
-    if (rows * cols > 40_000_000) throw new Error('These versions are too long to compare here');
+    if (rows * cols > 40_000_000) throw new Error(t('These versions are too long to compare here'));
     const table = new Uint32Array((rows + 1) * (cols + 1));
     for (let i = rows - 1; i >= 0; i--) {
       for (let j = cols - 1; j >= 0; j--) {

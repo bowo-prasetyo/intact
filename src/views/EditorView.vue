@@ -11,7 +11,7 @@
         </span>
       </div>
       <span class="save-split">
-        <button class="primary" type="button" :disabled="saving" :title="fileHandle ? `Save: write the changes into ${fileHandle.name}, the file opened, on this device (Ctrl+S)` : t('Download (Ctrl+S)')" @click="requestDownload()">
+        <button class="primary" type="button" :disabled="saving" :title="fileHandle ? t('Save: write the changes into {{name}}, the file opened, on this device (Ctrl+S)', { name: fileHandle.name }) : t('Download (Ctrl+S)')" @click="requestDownload()">
           {{ saving ? t('Saving…') : fileHandle ? t('Save') : t('Download') }}
         </button>
         <button ref="saveMenuButton" class="primary arrow" type="button" :title="canShareFiles ? t('More ways to save: a PDF, or share the file') : t('More ways to save: a PDF')" :aria-label="t('More ways to save')" aria-haspopup="menu" :aria-expanded="saveMenu.open" :disabled="saving" @click="toggleSaveMenu">▾</button>
@@ -46,10 +46,10 @@
          to write with. Either way the template file opened is never changed. -->
     <div v-if="doc.openedFormat.template" class="restriction-bar unlocked template-bar" role="region" :aria-label="t('Template')">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 1.8h6.2l3 3v9.4h-9.2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none" /><path d="M5.8 7.5h4.4M5.8 9.7h4.4M5.8 11.9h2.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="1.4 1.1" /></svg>
-      <p v-if="fromTemplate"><strong>{{ t('New document from this template.') }}</strong> It downloads as a .{{ fileExt }}; the template ({{ baseName }}.{{ doc.openedFormat.ext }}) stays as it is, ready for the next one.</p>
-      <p v-else><strong>{{ t('Word template.') }}</strong> Downloading saves the template itself. To write a quote, letter or invoice with it, start a new document: your template stays as it is.</p>
-      <button v-if="placeholderCount && !textLocked" type="button" @click="openFillIn()">Fill in {{ placeholderCount }} {{ placeholderCount === 1 ? 'placeholder' : 'placeholders' }}…</button>
-      <button type="button" @click="setFromTemplate(!fromTemplate)">{{ fromTemplate ? 'Edit the template instead' : 'Start a new document' }}</button>
+      <p v-if="fromTemplate"><strong>{{ t('New document from this template.') }}</strong> {{ t('It downloads as a .{\{ext}\}; the template ({\{name}\}) stays as it is, ready for the next one.', { ext: fileExt, name: `${baseName}.${doc.openedFormat.ext}` }) }}</p>
+      <p v-else><strong>{{ t('Word template.') }}</strong> {{ t('Downloading saves the template itself. To write a quote, letter or invoice with it, start a new document: your template stays as it is.') }}</p>
+      <button v-if="placeholderCount && !textLocked" type="button" @click="openFillIn()">{{ tn(placeholderCount, 'Fill in 1 placeholder…', 'Fill in {\{n}\} placeholders…') }}</button>
+      <button type="button" @click="setFromTemplate(!fromTemplate)">{{ fromTemplate ? t('Edit the template instead') : t('Start a new document') }}</button>
     </div>
 
     <!-- One toolbar, one Tab stop: arrow keys move along it, Esc goes back to the text, Alt+F10 comes
@@ -97,7 +97,7 @@
       <select data-tab="home" class="font-choice" :value="fontValue" :aria-label="t('Font')" :title="t('Font: the document’s own fonts first, then Word’s usual ones')" @change="applyFont($event.target.value)">
         <option v-if="!fontValue" value="" disabled hidden>{{ state.font }}</option>
         <optgroup :label="t('Theme fonts')">
-          <option v-for="f in fontChoices.filter((x) => x.group === 'theme')" :key="f.value" :value="f.value">{{ f.label }}</option>
+          <option v-for="f in fontChoices.filter((x) => x.group === 'theme')" :key="f.value" :value="f.value">{{ f.value === 'theme:major' ? t('{\{name}\} (Headings)', { name: f.name }) : t('{\{name}\} (Body)', { name: f.name }) }}</option>
         </optgroup>
         <optgroup v-if="fontChoices.some((x) => x.group === 'document')" :label="t('In this document')">
           <option v-for="f in fontChoices.filter((x) => x.group === 'document')" :key="f.value" :value="f.value">{{ f.label }}</option>
@@ -134,13 +134,13 @@
       <button data-tab="home" type="button" :title="t('Superscript (Ctrl+Shift+=)')" :aria-label="t('Superscript')" :class="{ on: state.sup }" :aria-pressed="state.sup" @click="toggleVertAlign('superscript')"><span class="script" aria-hidden="true"><span class="glyph" data-glyph="x"></span><sup class="glyph" data-glyph="2"></sup></span></button>
       <button data-tab="home" type="button" :title="t('Subscript (Ctrl+=)')" :aria-label="t('Subscript')" :class="{ on: state.sub }" :aria-pressed="state.sub" @click="toggleVertAlign('subscript')"><span class="script" aria-hidden="true"><span class="glyph" data-glyph="x"></span><sub class="glyph" data-glyph="2"></sub></span></button>
       <span data-tab="home" class="split ph">
-        <button type="button" :title="`Highlight: ${colorLabel(highlightColor)} (Ctrl+Alt+H)`" :class="{ on: !!state.highlight }" @click="applyHighlight(highlightColor, true)">
+        <button type="button" :title="t('Highlight: {{colorLabel}} (Ctrl+Alt+H)', { colorLabel: colorLabel(highlightColor) })" :class="{ on: !!state.highlight }" @click="applyHighlight(highlightColor, true)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 9.5l5.5-6 3 3-6 5.5h-2.5zM4 9.5l-1.5 2.5h3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none" /><rect x="1.5" y="13" width="13" height="2.2" :fill="HIGHLIGHT[highlightColor]" stroke="currentColor" stroke-width=".4" /></svg>
         </button>
         <button ref="paletteButton" type="button" class="arrow" :title="t('Highlight colour')" :aria-label="t('Highlight colour options')" aria-haspopup="dialog" :aria-expanded="palette.open" @click="togglePalette">▾</button>
       </span>
       <span data-tab="home" class="split">
-        <button type="button" :title="`Font colour: ${fontColor ? fontColor.label : 'Automatic'}`" @click="applyFontColor(fontColor)">
+        <button type="button" :title="t('Font colour: {\{name}\}', { name: fontColor ? colourName(fontColor) : t('Automatic') })" @click="applyFontColor(fontColor)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 11.5l3.5-9 3.5 9M5.7 8.5h4.6" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none" /><rect x="1.5" y="13" width="13" height="2.2" :fill="fontColor ? `#${fontColor.hex}` : '#000'" stroke="currentColor" stroke-width=".4" /></svg>
         </button>
         <button ref="colorButton" type="button" class="arrow" :title="t('Font colour: the document’s theme and its own colours')" :aria-label="t('Font colour options')" aria-haspopup="dialog" :aria-expanded="colorPalette.open" @click="toggleColorPalette">▾</button>
@@ -148,14 +148,14 @@
       <button data-tab="home" type="button" :title="t('Clear formatting (Ctrl+Space): takes the text’s direct formatting and character style off; highlight stays')" @click="clearCharacterFormatting">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3h8M7 3l-2.5 9M9.5 9.5l4 4M13.5 9.5l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none" /></svg>
       </button>
-      <button data-tab="home" type="button" class="painter-toggle" :title="painter.active ? 'Format Painter is on: select (or click) the text to paint the formatting on – Esc or a click here stops it' : 'Format Painter (Ctrl+Shift+C, Ctrl+Shift+V): copies the formatting at the caret to the text you select next; double-click to paint it on several places'" :aria-label="t('Format Painter')" :class="{ on: painter.active }" :aria-pressed="painter.active" @click="togglePainter" @dblclick="startPainter(true)">
+      <button data-tab="home" type="button" class="painter-toggle" :title="painter.active ? t('Format Painter is on: select (or click) the text to paint the formatting on – Esc or a click here stops it') : t('Format Painter (Ctrl+Shift+C, Ctrl+Shift+V): copies the formatting at the caret to the text you select next; double-click to paint it on several places')" :aria-label="t('Format Painter')" :class="{ on: painter.active }" :aria-pressed="painter.active" @click="togglePainter" @dblclick="startPainter(true)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="1.8" width="10" height="4.4" rx=".8" stroke="currentColor" stroke-width="1.3" fill="none" /><path d="M12 4h1.8v3.6H7.6v2.2" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none" /><rect x="6.4" y="9.8" width="2.4" height="4.6" rx=".6" fill="currentColor" /></svg>
       </button>
       <button data-tab="home" ref="caseButton" type="button" :title="t('Change case (Shift+F3): Sentence case, lowercase, UPPERCASE, Capitalize Each Word')" :aria-label="t('Change case')" aria-haspopup="menu" :aria-expanded="caseMenu.open" @click="toggleCaseMenu">
         <span class="case-icon" aria-hidden="true">{{ t('Aa') }}</span>
       </button>
       <span class="sep" data-tab="home" />
-      <button data-tab="home" v-for="a in aligns" :key="a.value" type="button" :title="a.title" :aria-label="a.label" :class="{ on: state.align === a.value }" :aria-pressed="state.align === a.value" @click="alignBlocks(a.value)">
+      <button data-tab="home" v-for="a in aligns" :key="a.value" type="button" :title="t(a.title)" :aria-label="t(a.label)" :class="{ on: state.align === a.value }" :aria-pressed="state.align === a.value" @click="alignBlocks(a.value)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path :d="a.icon" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
       </button>
       <button data-tab="home" ref="spacingButton" type="button" :title="t('Line and paragraph spacing (Ctrl+1, Ctrl+5, Ctrl+2)')" :aria-label="t('Line and paragraph spacing')" aria-haspopup="menu" :aria-expanded="spacingMenu.open" @click="toggleSpacingMenu">
@@ -171,10 +171,10 @@
       </button>
         <button ref="listLibraryButton" type="button" class="arrow" :title="t('Multilevel lists: Pasal, ayat and huruf; BAB and Pasal; 1.1.1')" :aria-label="t('Numbering library')" aria-haspopup="menu" :aria-expanded="listLibrary.open" @click="toggleListLibrary">▾</button>
       </span>
-      <button data-tab="home" type="button" :title="state.list ? 'Decrease list level (Shift+Tab, Ctrl+Shift+M)' : 'Decrease indent (Ctrl+Shift+M)'" :aria-label="t('Decrease indent')" @click="indentBlocks(-1)">
+      <button data-tab="home" type="button" :title="state.list ? t('Decrease list level (Shift+Tab, Ctrl+Shift+M)') : t('Decrease indent (Ctrl+Shift+M)')" :aria-label="t('Decrease indent')" @click="indentBlocks(-1)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 4h7M7 8h7M7 12h7M4.5 5.5L2 8l2.5 2.5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
       </button>
-      <button data-tab="home" type="button" :title="state.list ? 'Increase list level (Tab, Ctrl+M)' : 'Increase indent (Ctrl+M)'" :aria-label="t('Increase indent')" @click="indentBlocks(1)">
+      <button data-tab="home" type="button" :title="state.list ? t('Increase list level (Tab, Ctrl+M)') : t('Increase indent (Ctrl+M)')" :aria-label="t('Increase indent')" @click="indentBlocks(1)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 4h7M7 8h7M7 12h7M2 5.5L4.5 8 2 10.5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
       </button>
       <span class="sep" data-tab="home" />
@@ -224,7 +224,7 @@
       <!-- The File tab, as Word's File menu (its Backstage): saving, printing, sharing and protecting the
            file, and checking it before it goes. The same as Download's menu (▾), so they show in the
            ribbon's File tab only, not in "All tools" or on a phone, where that menu has them. -->
-      <button data-tab="file" type="button" :title="fileHandle ? `Save to ${fileHandle.name} (Ctrl+S)` : t('Download the Word document (Ctrl+S)')" :aria-label="fileHandle ? t('Save') : t('Download')" @click="saveMenuAction('docx')">
+      <button data-tab="file" type="button" :title="fileHandle ? t('Save to {{name}} (Ctrl+S)', { name: fileHandle.name }) : t('Download the Word document (Ctrl+S)')" :aria-label="fileHandle ? t('Save') : t('Download')" @click="saveMenuAction('docx')">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8M4.8 7 8 10.2 11.2 7M2.5 12.5v1.2h11v-1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg><span class="short-label">{{ fileHandle ? t('Save') : t('Download') }}</span>
       </button>
       <button v-if="fileHandle" data-tab="file" type="button" :title="t('Download a copy, to Downloads')" :aria-label="t('Download a copy')" @click="saveMenuAction('copy')">
@@ -263,13 +263,13 @@
       <button data-tab="home" type="button" :title="t('Find and replace (Ctrl+F, Ctrl+H)')" :aria-label="t('Find and replace')" :class="{ on: findOpen }" :aria-pressed="findOpen" @click="findOpen ? closeFind() : openFind(false)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.2" stroke="currentColor" stroke-width="1.6" fill="none" /><path d="M9.6 9.6L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg><span class="short-label">{{ t('Find') }}</span>
       </button>
-      <button data-tab="insert" ref="fillInButton" type="button" class="fill-in-toggle" :title="textLocked ? `Fill in placeholders – ${lockMessage}` : placeholderCount ? `Fill in placeholders (${placeholderCount}): [Client name], {{date}} and the like, each once for everywhere it appears` : 'Fill in placeholders: [Client name], {{date}} and the like, each once for everywhere it appears'" :aria-label="placeholderCount ? `${t('Fill in placeholders')} (${placeholderCount})` : t('Fill in placeholders')" aria-haspopup="dialog" :aria-expanded="fillIn.open" :class="{ on: fillIn.open }" :disabled="textLocked" @click="fillIn.open ? closeFillIn() : openFillIn()">
+      <button data-tab="insert" ref="fillInButton" type="button" class="fill-in-toggle" :title="textLocked ? t('Fill in placeholders – {{lockMessage}}', { lockMessage }) : placeholderCount ? t('Fill in placeholders ({{placeholderCount}}): [Client name], {{date}} and the like, each once for everywhere it appears', { placeholderCount }) : t('Fill in placeholders: [Client name], {{date}} and the like, each once for everywhere it appears')" :aria-label="placeholderCount ? `${t('Fill in placeholders')} (${placeholderCount})` : t('Fill in placeholders')" aria-haspopup="dialog" :aria-expanded="fillIn.open" :class="{ on: fillIn.open }" :disabled="textLocked" @click="fillIn.open ? closeFillIn() : openFillIn()">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 3H2.5v10H4M12 3h1.5v10H12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M5.5 10.5l4.8-4.8 1.2 1.2-4.8 4.8H5.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none" /></svg><span class="short-label">{{ t('Fill in') }}</span>
         <span v-if="placeholderCount" class="badge count-glyph" :data-count="placeholderCount" aria-hidden="true"></span>
       </button>
       <button data-tab="home view" type="button" class="marks-toggle" :title="t('Show formatting marks (Ctrl+Shift+8)')" :aria-label="t('Show formatting marks')" :class="{ on: showMarks }" :aria-pressed="showMarks" @click="toggleMarks">¶</button>
       <span class="sep" data-tab="review" />
-      <button data-tab="review" ref="trackButton" type="button" class="track-toggle" :title="lockMode ? `Track Changes: ${lockMode === 'trackedChanges' ? 'always on' : tracking ? 'on' : 'off'} – ${lockMessage}` : 'Track Changes (Ctrl+Shift+E)'" :class="{ on: tracking }" :aria-pressed="tracking" :disabled="!!lockMode" @click="toggleTracking">
+      <button data-tab="review" ref="trackButton" type="button" class="track-toggle" :title="lockMode ? (lockMode === 'trackedChanges' ? t('Track Changes: always on – {\{why}\}', { why: lockMessage }) : tracking ? t('Track Changes: on – {\{why}\}', { why: lockMessage }) : t('Track Changes: off – {\{why}\}', { why: lockMessage })) : t('Track Changes (Ctrl+Shift+E)')" :class="{ on: tracking }" :aria-pressed="tracking" :disabled="!!lockMode" @click="toggleTracking">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 13.5h5M2 10.5h3M10.5 2.5l3 3-6 6H4.5v-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" /></svg>
         <span class="label">{{ t('Track changes') }}</span>
       </button>
@@ -280,7 +280,7 @@
         <button type="button" :title="t('Next change')" :disabled="!changes.total" @click="gotoChange(1)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
         </button>
-        <fieldset class="group" :disabled="!!lockMode" :title="lockMode ? 'Tracked changes can’t be accepted or rejected: ' + lockMessage : null">
+        <fieldset class="group" :disabled="!!lockMode" :title="lockMode ? t('Tracked changes can’t be accepted or rejected: {\{why}\}', { why: lockMessage }) : null">
         <span class="split">
           <button type="button" class="labelled" :title="t('Accept the change (or the changes selected) and go to the next')" :disabled="!changes.total" @click="resolveCurrent(true)">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="#2e7d32" stroke-width="1.8" fill="none" /></svg><span class="label">{{ t('Accept') }}</span>
@@ -319,7 +319,7 @@
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4l1.2 1.2L5.5 3M2 9l1.2 1.2L5.5 8M7.5 4.2h6.5M7.5 9.2h6.5M7.5 13h6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
         <span class="label">{{ t('Review') }}</span>
       </button>
-      <button data-tab="review" type="button" class="new-comment ph rv" :title="canComment ? 'New comment (Ctrl+Alt+M)' : `New comment – ${lockMessage}`" :disabled="!canComment" @click="startComment">
+      <button data-tab="review" type="button" class="new-comment ph rv" :title="canComment ? t('New comment (Ctrl+Alt+M)') : t('New comment – {{lockMessage}}', { lockMessage })" :disabled="!canComment" @click="startComment">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none" /><path d="M8 4.8v4M6 6.8h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
       </button>
       <button data-tab="review" type="button" :title="t('Compare documents: this document against another version of it, on this device – what changed in the text')" :aria-label="t('Compare documents')" @click="startCompare">
@@ -340,7 +340,7 @@
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2.5h9v6.5H9L6.5 11.5V9H2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none" /><path d="M12 9.5l2.5 2.5-2.5 2.5" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
         </button>
       </span>
-      <button data-tab="review" v-if="threads.length" type="button" class="comments-toggle rv" :title="`Comments (${threads.length})`" :aria-label="`Comments (${threads.length})`" :class="{ on: commentsOpen }" :aria-pressed="commentsOpen" @click="commentsOpen = !commentsOpen">
+      <button data-tab="review" v-if="threads.length" type="button" class="comments-toggle rv" :title="t('Comments ({{n}})', { n: threads.length })" :aria-label="t('Comments ({{n}})', { n: threads.length })" :class="{ on: commentsOpen }" :aria-pressed="commentsOpen" @click="commentsOpen = !commentsOpen">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" /></svg>
         <span class="badge">{{ threads.length }}</span>
       </button>
@@ -376,14 +376,14 @@
           <div v-if="hasLineNumbers" ref="lineNumbersEl" class="line-numbers-layer" aria-hidden="true" />
           <div ref="pageBreaksEl" class="page-breaks-layer" aria-hidden="true" />
           <div v-if="picture.el" class="picture-frame" :class="{ floating: picture.wrap !== 'inline', cropping: picture.cropping }" :style="{ left: `${picture.x}px`, top: `${picture.y}px`, width: `${picture.w}px`, height: `${picture.h}px` }">
-            <span v-for="h in HANDLES" :key="h" class="handle" :class="h" :title="picture.cropping ? 'Drag to crop' : h.length === 2 ? 'Drag to resize' : 'Drag to stretch'" @pointerdown.prevent.stop="picture.cropping ? startCrop($event, h) : startResize($event, h)" />
+            <span v-for="h in HANDLES" :key="h" class="handle" :class="h" :title="picture.cropping ? t('Drag to crop') : h.length === 2 ? t('Drag to resize') : t('Drag to stretch')" @pointerdown.prevent.stop="picture.cropping ? startCrop($event, h) : startResize($event, h)" />
             <span v-if="!picture.cropping" class="handle rotate" :title="t('Drag to rotate (Shift: in steps of 15°)')" @pointerdown.prevent.stop="startRotate" />
           </div>
           <button v-if="picture.el" ref="layoutOptionsButton" type="button" class="layout-options" :title="t('Layout Options: wrapping, position, size and alt text')" aria-haspopup="dialog" :aria-expanded="picturePanel.open" :style="{ left: `${picture.x + picture.w + 6}px`, top: `${picture.y}px` }" @mousedown.prevent @click="togglePicturePanel">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="3" width="6" height="5" stroke="currentColor" stroke-width="1.3" fill="none" /><path d="M10 4h4M10 7h4M2 11h12M2 14h12" stroke="currentColor" stroke-width="1.3" /></svg>
           </button>
           <div v-if="variantTabs.header.length > 1" class="hf-tabs header" role="tablist" :aria-label="t('Headers')">
-            <button v-for="{ v, i } in variantTabs.header" :key="v.rid" type="button" role="tab" :aria-selected="hf.header === i" @mousedown.prevent @click="showVariant('header', i)">{{ v.label }}</button>
+            <button v-for="{ v, i } in variantTabs.header" :key="v.rid" type="button" role="tab" :aria-selected="hf.header === i" @mousedown.prevent @click="showVariant('header', i)">{{ variantName(v.label) }}</button>
           </div>
           <div
             ref="page"
@@ -406,7 +406,7 @@
             @click="onClick"
           />
           <div v-if="variantTabs.footer.length > 1" class="hf-tabs footer" role="tablist" :aria-label="t('Footers')">
-            <button v-for="{ v, i } in variantTabs.footer" :key="v.rid" type="button" role="tab" :aria-selected="hf.footer === i" @mousedown.prevent @click="showVariant('footer', i)">{{ v.label }}</button>
+            <button v-for="{ v, i } in variantTabs.footer" :key="v.rid" type="button" role="tab" :aria-selected="hf.footer === i" @mousedown.prevent @click="showVariant('footer', i)">{{ variantName(v.label) }}</button>
           </div>
         </div>
       </div>
@@ -437,7 +437,7 @@
       </template>
     </div>
 
-    <div v-if="changeMenu.open" ref="changeMenuEl" class="change-menu" role="menu" :aria-label="changeMenu.open === 'accept' ? 'Accept' : 'Reject'" :style="{ left: `${changeMenu.x}px`, top: `${changeMenu.y}px` }" @mousedown.prevent @keydown.esc="closeChangeMenu">
+    <div v-if="changeMenu.open" ref="changeMenuEl" class="change-menu" role="menu" :aria-label="changeMenu.open === 'accept' ? t('Accept') : t('Reject')" :style="{ left: `${changeMenu.x}px`, top: `${changeMenu.y}px` }" @mousedown.prevent @keydown.esc="closeChangeMenu">
       <template v-if="changeMenu.open === 'accept'">
         <button type="button" role="menuitem" @click="menuResolve(true, 'one')">{{ t('Accept this change') }}</button>
         <button type="button" role="menuitem" @click="menuResolve(true, 'stay')">{{ t('Accept, and stay here') }}</button>
@@ -453,7 +453,7 @@
     <form v-if="picturePanel.open" ref="picturePanelEl" class="picture-panel" role="dialog" :aria-label="t('Layout Options')" :style="{ left: `${picturePanel.x}px`, top: `${picturePanel.y}px` }" @submit.prevent @keydown.esc="closePicturePanel">
       <fieldset class="wraps">
         <legend>{{ t('Text wrapping') }}</legend>
-        <label v-for="[value, label] in WRAPS" :key="value"><input type="radio" name="wrap" :value="value" :checked="picturePanel.wrap === value" @change="applyWrap(value)" /> {{ label }}</label>
+        <label v-for="[value, label] in WRAPS" :key="value"><input type="radio" name="wrap" :value="value" :checked="picturePanel.wrap === value" @change="applyWrap(value)" /> {{ t(label) }}</label>
       </fieldset>
       <fieldset :disabled="picturePanel.wrap === 'inline'">
         <legend>{{ t('Position') }}</legend>
@@ -491,12 +491,12 @@
       <details v-if="!picture.shape">
         <summary>{{ t('Crop') }}</summary>
         <div class="size-row">
-          <label>Left (%) <input v-model.number="picturePanel.cropL" type="number" step="1" @change="applyCrop" /></label>
-          <label>Right (%) <input v-model.number="picturePanel.cropR" type="number" step="1" @change="applyCrop" /></label>
-          <label>Top (%) <input v-model.number="picturePanel.cropT" type="number" step="1" @change="applyCrop" /></label>
-          <label>Bottom (%) <input v-model.number="picturePanel.cropB" type="number" step="1" @change="applyCrop" /></label>
+          <label>{{ t('Left (%)') }} <input v-model.number="picturePanel.cropL" type="number" step="1" @change="applyCrop" /></label>
+          <label>{{ t('Right (%)') }} <input v-model.number="picturePanel.cropR" type="number" step="1" @change="applyCrop" /></label>
+          <label>{{ t('Top (%)') }} <input v-model.number="picturePanel.cropT" type="number" step="1" @change="applyCrop" /></label>
+          <label>{{ t('Bottom (%)') }} <input v-model.number="picturePanel.cropB" type="number" step="1" @change="applyCrop" /></label>
         </div>
-        <button type="button" :aria-pressed="picture.cropping" @click="toggleCropping">{{ picture.cropping ? 'Done cropping' : 'Crop with the handles' }}</button>
+        <button type="button" :aria-pressed="picture.cropping" @click="toggleCropping">{{ picture.cropping ? t('Done cropping') : t('Crop with the handles') }}</button>
       </details>
       <details>
         <summary>{{ t('Rotate and flip') }}</summary>
@@ -506,7 +506,7 @@
           <button type="button" :aria-pressed="picturePanel.flipH" @click="flip('flipH')">{{ t('Flip horizontal') }}</button>
           <button type="button" :aria-pressed="picturePanel.flipV" @click="flip('flipV')">{{ t('Flip vertical') }}</button>
         </div>
-        <label>Rotation (°) <input v-model.number="picturePanel.rot" type="number" step="1" @change="applyRotation" /></label>
+        <label>{{ t('Rotation (°)') }} <input v-model.number="picturePanel.rot" type="number" step="1" @change="applyRotation" /></label>
       </details>
       <details v-if="!picture.shape">
         <summary>{{ t('Effects') }}</summary>
@@ -532,8 +532,8 @@
           </select>
         </label>
         <div class="size-row">
-          <label>Brightness (%) <input v-model.number="picturePanel.brightness" type="number" min="-100" max="100" step="5" @change="applyEffects" /></label>
-          <label>Contrast (%) <input v-model.number="picturePanel.contrast" type="number" min="-100" max="100" step="5" @change="applyEffects" /></label>
+          <label>{{ t('Brightness (%)') }} <input v-model.number="picturePanel.brightness" type="number" min="-100" max="100" step="5" @change="applyEffects" /></label>
+          <label>{{ t('Contrast (%)') }} <input v-model.number="picturePanel.contrast" type="number" min="-100" max="100" step="5" @change="applyEffects" /></label>
         </div>
       </details>
       <details v-if="!picture.shape">
@@ -542,13 +542,13 @@
           <select v-model="picturePanel.style" @change="applyStyle">
             <option value="">{{ t('Choose a style…') }}</option>
             <option value="none">{{ t('No style (plain picture)') }}</option>
-            <option v-for="st in PICTURE_STYLES" :key="st.name" :value="st.name">{{ st.name }}</option>
+            <option v-for="st in PICTURE_STYLES" :key="st.name" :value="st.name">{{ t(st.name) }}</option>
           </select>
         </label>
         <label>{{ t('Shape') }}
           <select v-model="picturePanel.shape" @change="applyShape">
-            <option v-for="[value, label] in SHAPES" :key="value" :value="value">{{ label }}</option>
-            <option v-if="!SHAPES.some(([v]) => v === picturePanel.shape)" :value="picturePanel.shape" disabled>As set in Word</option>
+            <option v-for="[value, label] in SHAPES" :key="value" :value="value">{{ t(label) }}</option>
+            <option v-if="!SHAPES.some(([v]) => v === picturePanel.shape)" :value="picturePanel.shape" disabled>{{ t('As set in Word') }}</option>
           </select>
         </label>
         <fieldset class="sub">
@@ -556,28 +556,28 @@
           <label>{{ t('Bevel') }}
             <select v-model="picturePanel.bevel" @change="apply3D">
               <option value="">{{ t('None') }}</option>
-              <option v-for="[value, label] in BEVELS" :key="value" :value="value">{{ label }}</option>
-              <option v-if="picturePanel.bevel && !BEVELS.some(([v]) => v === picturePanel.bevel)" :value="picturePanel.bevel" disabled>As set in Word</option>
+              <option v-for="[value, label] in BEVELS" :key="value" :value="value">{{ t(label) }}</option>
+              <option v-if="picturePanel.bevel && !BEVELS.some(([v]) => v === picturePanel.bevel)" :value="picturePanel.bevel" disabled>{{ t('As set in Word') }}</option>
             </select>
           </label>
           <div class="size-row">
-            <label>Bevel width (pt) <input v-model.number="picturePanel.bevelW" type="number" min="0" step="0.5" :disabled="!picturePanel.bevel" @change="apply3D" /></label>
-            <label>Bevel height (pt) <input v-model.number="picturePanel.bevelH" type="number" min="0" step="0.5" :disabled="!picturePanel.bevel" @change="apply3D" /></label>
+            <label>{{ t('Bevel width (pt)') }} <input v-model.number="picturePanel.bevelW" type="number" min="0" step="0.5" :disabled="!picturePanel.bevel" @change="apply3D" /></label>
+            <label>{{ t('Bevel height (pt)') }} <input v-model.number="picturePanel.bevelH" type="number" min="0" step="0.5" :disabled="!picturePanel.bevel" @change="apply3D" /></label>
           </div>
           <label>{{ t('Material') }}
             <select v-model="picturePanel.material" @change="apply3D">
               <option value="">{{ t('As Word chooses (Warm Matte)') }}</option>
-              <option v-for="[value, label] in MATERIALS" :key="value" :value="value">{{ label }}</option>
+              <option v-for="[value, label] in MATERIALS" :key="value" :value="value">{{ t(label) }}</option>
             </select>
           </label>
           <div class="size-row">
             <label>{{ t('Lighting') }}
               <select v-model="picturePanel.lightRig" @change="apply3D">
-                <option v-for="[value, label] in LIGHTS" :key="value" :value="value">{{ label }}</option>
-                <option v-if="!LIGHTS.some(([v]) => v === picturePanel.lightRig)" :value="picturePanel.lightRig" disabled>As set in Word</option>
+                <option v-for="[value, label] in LIGHTS" :key="value" :value="value">{{ t(label) }}</option>
+                <option v-if="!LIGHTS.some(([v]) => v === picturePanel.lightRig)" :value="picturePanel.lightRig" disabled>{{ t('As set in Word') }}</option>
               </select>
             </label>
-            <label>Light angle (°) <input v-model.number="picturePanel.lightAngle" type="number" step="5" @change="apply3D" /></label>
+            <label>{{ t('Light angle (°)') }} <input v-model.number="picturePanel.lightAngle" type="number" step="5" @change="apply3D" /></label>
           </div>
         </fieldset>
         <fieldset class="sub">
@@ -585,15 +585,15 @@
           <label>{{ t('Preset') }}
             <select v-model="picturePanel.camera" @change="applyCameraPreset">
               <option value="">{{ t('None') }}</option>
-              <option v-for="[value, label] in CAMERAS" :key="value" :value="value">{{ label }}</option>
-              <option v-if="picturePanel.camera && !CAMERAS.some(([v]) => v === picturePanel.camera)" :value="picturePanel.camera" disabled>As set in Word</option>
+              <option v-for="[value, label] in CAMERAS" :key="value" :value="value">{{ t(label) }}</option>
+              <option v-if="picturePanel.camera && !CAMERAS.some(([v]) => v === picturePanel.camera)" :value="picturePanel.camera" disabled>{{ t('As set in Word') }}</option>
             </select>
           </label>
           <div class="size-row">
-            <label>X rotation (°) <input v-model.number="picturePanel.rotX" type="number" step="5" @change="apply3D('angles')" /></label>
-            <label>Y rotation (°) <input v-model.number="picturePanel.rotY" type="number" step="5" @change="apply3D('angles')" /></label>
-            <label>Z rotation (°) <input v-model.number="picturePanel.rotZ" type="number" step="5" @change="apply3D('angles')" /></label>
-            <label>Perspective (°) <input v-model.number="picturePanel.perspective" type="number" min="0" max="120" step="5" @change="apply3D('angles')" /></label>
+            <label>{{ t('X rotation (°)') }} <input v-model.number="picturePanel.rotX" type="number" step="5" @change="apply3D('angles')" /></label>
+            <label>{{ t('Y rotation (°)') }} <input v-model.number="picturePanel.rotY" type="number" step="5" @change="apply3D('angles')" /></label>
+            <label>{{ t('Z rotation (°)') }} <input v-model.number="picturePanel.rotZ" type="number" step="5" @change="apply3D('angles')" /></label>
+            <label>{{ t('Perspective (°)') }} <input v-model.number="picturePanel.perspective" type="number" min="0" max="120" step="5" @change="apply3D('angles')" /></label>
           </div>
         </fieldset>
       </details>
@@ -602,39 +602,39 @@
         <label>{{ t('Artistic effect') }}
           <select v-model="picturePanel.artistic" :disabled="picturePanel.drawing" @change="applyArtistic">
             <option value="">{{ t('None') }}</option>
-            <option v-for="[value, label] in ARTISTIC" :key="value" :value="value">{{ label }}</option>
+            <option v-for="[value, label] in ARTISTIC" :key="value" :value="value">{{ t(label) }}</option>
           </select>
         </label>
         <label>{{ t('Amount') }} <input v-model.number="picturePanel.amount" type="range" min="0" max="100" step="5" :disabled="!picturePanel.artistic || picturePanel.drawing" @change="applyArtistic" /></label>
         <p class="note">{{ t('Drawn into the picture, which Word shows as it is here; the original is kept, so the effect can be changed or taken off here.') }}</p>
       </details>
-      <label class="alt">Alt text (describe the picture for people who can't see it)
+      <label class="alt">{{ t('Alt text (describe the picture for people who can\'t see it)') }}
         <textarea v-model="picturePanel.alt" rows="2" @change="applyAlt" />
       </label>
       <div class="actions"><button type="button" @click="closePicturePanel">{{ t('Close') }}</button></div>
     </form>
 
     <div v-if="saveMenu.open" ref="saveMenuEl" class="change-menu save-menu" role="menu" :aria-label="t('Save')" :style="{ left: `${saveMenu.x}px`, top: `${saveMenu.y}px` }" @mousedown.prevent @keydown.esc="closeSaveMenu(true)" @keydown="onMenuArrows">
-      <button type="button" role="menuitem" @click="saveMenuAction('docx')">{{ fileHandle ? `Save to ${fileHandle.name}` : `Word document (.${fileExt})` }}<span class="shortcut">{{ t('Ctrl+S') }}</span></button>
-      <button v-if="fileHandle" type="button" role="menuitem" @click="saveMenuAction('copy')">Download a copy<span class="shortcut">{{ t('To Downloads') }}</span></button>
-      <button v-if="canSaveAs" type="button" role="menuitem" @click="saveMenuAction('saveAs')">Save as…<span class="shortcut">{{ t('A file on this device, saved to after') }}</span></button>
+      <button type="button" role="menuitem" @click="saveMenuAction('docx')">{{ fileHandle ? t('Save to {\{name}\}', { name: fileHandle.name }) : t('Word document (.{\{fileExt}\})', { fileExt }) }}<span class="shortcut">{{ t('Ctrl+S') }}</span></button>
+      <button v-if="fileHandle" type="button" role="menuitem" @click="saveMenuAction('copy')">{{ t('Download a copy') }}<span class="shortcut">{{ t('To Downloads') }}</span></button>
+      <button v-if="canSaveAs" type="button" role="menuitem" @click="saveMenuAction('saveAs')">{{ t('Save as…') }}<span class="shortcut">{{ t('A file on this device, saved to after') }}</span></button>
       <button type="button" role="menuitem" @click="saveMenuAction('pdf')">PDF…<span class="shortcut">{{ t('Ctrl+P') }}</span></button>
-      <button v-if="canShareFiles" type="button" role="menuitem" @click="saveMenuAction('share')">Share…<span class="shortcut">{{ t('Mail, messages…') }}</span></button>
+      <button v-if="canShareFiles" type="button" role="menuitem" @click="saveMenuAction('share')">{{ t('Share…') }}<span class="shortcut">{{ t('Mail, messages…') }}</span></button>
       <button type="button" role="menuitem" @click="saveMenuAction('web')">{{ t('Copy for the web') }}<span class="shortcut">{{ t('A website’s editor (CMS), an e-mail') }}</span></button>
       <button type="button" role="menuitem" @click="saveMenuAction('markdown')">{{ t('Copy as Markdown') }}<span class="shortcut">{{ t('Markdown editors, GitHub, Ghost') }}</span></button>
-      <button type="button" role="menuitem" @click="saveMenuAction('merge')">Mail merge…<span class="shortcut">{{ t('A letter for each row of a list') }}</span></button>
+      <button type="button" role="menuitem" @click="saveMenuAction('merge')">{{ t('Mail merge…') }}<span class="shortcut">{{ t('A letter for each row of a list') }}</span></button>
       <button type="button" role="menuitem" aria-haspopup="dialog" @click="saveMenuAction('password')">{{ passwordProtected ? t('Change or remove password…') : t('Protect with password…') }}<span class="shortcut">{{ t('Encrypt the file, as Word does') }}</span></button>
     </div>
 
     <form v-if="pdfDialog.open" ref="pdfDialogEl" class="chooser author-dialog pdf-dialog" role="dialog" :aria-label="t('Save as PDF')" aria-describedby="pdf-how" :style="{ left: `${pdfDialog.x}px`, top: `${pdfDialog.y}px` }" @submit.prevent="printToPdf" @keydown.esc="closePdfDialog">
       <h2>{{ t('Save as PDF') }}</h2>
-      <p id="pdf-how">Your browser makes the PDF, on this device: in the print window, choose <strong>{{ t('Save as PDF') }}</strong> (or <strong>{{ t('Microsoft Print to PDF') }}</strong>) as the printer or destination, then save. It suggests the name <strong>{{ baseName || 'document' }}.pdf</strong>.</p>
+      <p id="pdf-how"><T k="Your browser makes the PDF, on this device: in the print window, choose {{pdf}} (or {{microsoft}}) as the printer or destination, then save. It suggests the name {{name}}."><template #pdf><strong>{{ t('Save as PDF') }}</strong></template><template #microsoft><strong>{{ t('Microsoft Print to PDF') }}</strong></template><template #name><strong>{{ baseName || t('document') }}.pdf</strong></template></T></p>
       <ul class="pdf-notes">
-        <li v-if="pageCount">About {{ pageCount }} {{ pageCount === 1 ? 'page' : 'pages' }} on {{ paperName() }}{{ pdfBands.every ? `, with the ${pdfBands.every} on each` : '' }}.</li>
-        <li v-if="pdfBands.once">The {{ pdfBands.once }} {{ pdfBands.once.includes(' and ') ? 'print' : 'prints' }} once, {{ pdfBands.onceWhere }}, as {{ pdfBands.once.includes(' and ') ? 'they show' : 'it shows' }} here: {{ pdfBands.why }}</li>
+        <li v-if="pageCount">{{ pdfPagesNote }}</li>
+        <li v-if="pdfBands.once">{{ pdfOnceNote }}</li>
         <li v-if="pdfPageRefs" class="warn pdf-pagerefs">{{ pdfPageRefs }}</li>
-        <li v-if="changes.total" class="warn">{{ changes.total === 1 ? 'A tracked change prints' : `${changes.total} tracked changes print` }} marked, as {{ changes.total === 1 ? 'it shows' : 'they show' }} here. For a clean copy, accept or reject {{ changes.total === 1 ? 'it' : 'them' }} first.</li>
-        <li v-if="hasHighlight" class="warn">Highlighted text prints highlighted.</li>
+        <li v-if="changes.total" class="warn">{{ tn(changes.total, 'A tracked change prints marked, as it shows here. For a clean copy, accept or reject it first.', '{\{n}\} tracked changes print marked, as they show here. For a clean copy, accept or reject them first.') }}</li>
+        <li v-if="hasHighlight" class="warn">{{ t('Highlighted text prints highlighted.') }}</li>
         <li v-if="hasHidden"><label class="check"><input v-model="printHidden" type="checkbox" /> {{ t('Print hidden text (a test’s answers, for its answer key)') }}</label></li>
         <li v-if="threads.length"><label class="check"><input v-model="printComments" type="checkbox" /> {{ t('Print comments, listed after the document with their numbers in the text') }}</label></li>
         <li>{{ threads.length && printComments ? t('The marks drawn over the page here aren’t in the PDF.') : t('Comments and the marks drawn over the page here aren’t in the PDF.') }}</li>
@@ -647,12 +647,12 @@
     </form>
 
     <div v-if="tableMenu.open" ref="tableMenuEl" class="change-menu" role="menu" :aria-label="t('Table layout')" :style="{ left: `${tableMenu.x}px`, top: `${tableMenu.y}px` }" @mousedown.prevent @keydown.esc="closeTableMenu" @keydown="onMenuArrows">
-      <button type="button" role="menuitem" @click="tableAction('rowsAbove')">{{ tableMenu.rows > 1 ? `Insert ${tableMenu.rows} rows above` : 'Insert row above' }}</button>
-      <button type="button" role="menuitem" @click="tableAction('rowsBelow')">{{ tableMenu.rows > 1 ? `Insert ${tableMenu.rows} rows below` : 'Insert row below' }}</button>
-      <button type="button" role="menuitem" @click="tableAction('columnsLeft')">{{ tableMenu.newCols > 1 ? `Insert ${tableMenu.newCols} columns to the left` : 'Insert column to the left' }}</button>
-      <button type="button" role="menuitem" @click="tableAction('columnsRight')">{{ tableMenu.newCols > 1 ? `Insert ${tableMenu.newCols} columns to the right` : 'Insert column to the right' }}</button>
+      <button type="button" role="menuitem" @click="tableAction('rowsAbove')">{{ tableMenu.rows > 1 ? t('Insert {\{rows}\} rows above', { rows: tableMenu.rows }) : t('Insert row above') }}</button>
+      <button type="button" role="menuitem" @click="tableAction('rowsBelow')">{{ tableMenu.rows > 1 ? t('Insert {\{rows}\} rows below', { rows: tableMenu.rows }) : t('Insert row below') }}</button>
+      <button type="button" role="menuitem" @click="tableAction('columnsLeft')">{{ tableMenu.newCols > 1 ? t('Insert {\{newCols}\} columns to the left', { newCols: tableMenu.newCols }) : t('Insert column to the left') }}</button>
+      <button type="button" role="menuitem" @click="tableAction('columnsRight')">{{ tableMenu.newCols > 1 ? t('Insert {\{newCols}\} columns to the right', { newCols: tableMenu.newCols }) : t('Insert column to the right') }}</button>
       <hr />
-      <button type="button" role="menuitem" :disabled="!tableMenu.multi" :title="tableMenu.multi ? '' : 'Select the cells to merge first'" @click="tableAction('merge')">{{ t('Merge cells') }}</button>
+      <button type="button" role="menuitem" :disabled="!tableMenu.multi" :title="tableMenu.multi ? '' : t('Select the cells to merge first')" @click="tableAction('merge')">{{ t('Merge cells') }}</button>
       <button type="button" role="menuitem" @click="openSplitDialog">{{ t('Split cells…') }}</button>
       <hr />
       <button type="button" role="menuitem" aria-haspopup="dialog" @click="openCellFormat">{{ t('Shading and borders…') }}</button>
@@ -660,8 +660,8 @@
       <button type="button" role="menuitem" aria-haspopup="dialog" @click="openSortDialog">{{ t('Sort…') }}</button>
       <button type="button" role="menuitem" aria-haspopup="dialog" @click="openFormulaDialog">{{ t('Formula…') }}</button>
       <hr />
-      <button type="button" role="menuitem" @click="tableAction('deleteRows')">{{ tableMenu.rows > 1 ? `Delete ${tableMenu.rows} rows` : 'Delete row' }}</button>
-      <button type="button" role="menuitem" @click="tableAction('deleteColumns')">{{ tableMenu.cols > 1 ? `Delete ${tableMenu.cols} columns` : 'Delete column' }}</button>
+      <button type="button" role="menuitem" @click="tableAction('deleteRows')">{{ tableMenu.rows > 1 ? t('Delete {\{rows}\} rows', { rows: tableMenu.rows }) : t('Delete row') }}</button>
+      <button type="button" role="menuitem" @click="tableAction('deleteColumns')">{{ tableMenu.cols > 1 ? t('Delete {\{cols}\} columns', { cols: tableMenu.cols }) : t('Delete column') }}</button>
       <button type="button" role="menuitem" @click="tableAction('deleteTable')">{{ t('Delete table') }}</button>
     </div>
 
@@ -669,20 +669,20 @@
     <div v-if="cellFormat.open" ref="cellFormatEl" class="palette cell-format" role="dialog" :aria-label="t('Shading and borders')" :style="{ left: `${cellFormat.x}px`, top: `${cellFormat.y}px` }" @mousedown="keepSelection" @keydown.esc="closeCellFormat">
       <p class="palette-label">{{ t('Borders') }}</p>
       <div class="border-choices">
-        <button v-for="b in BORDER_CHOICES" :key="b.value" type="button" :title="b.title" @click="formatCells('borders', b.value)">
+        <button v-for="b in BORDER_CHOICES" :key="b.value" type="button" :title="t(b.title)" @click="formatCells('borders', b.value)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 1.2" fill="none" opacity=".55" /><path :d="b.icon" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" fill="none" /></svg>
-          <span>{{ b.label }}</span>
+          <span>{{ t(b.label) }}</span>
         </button>
       </div>
       <p class="palette-label">{{ t('Shading') }}</p>
       <button type="button" class="no-color" @click="formatCells('shading', null)">{{ t('No colour') }}</button>
       <div class="swatches">
-        <button v-for="c in shadingChoices.theme" :key="c.hex + c.label" type="button" class="swatch" :style="{ background: `#${c.hex}` }" :title="c.label" :aria-label="c.label" @click="formatCells('shading', c.hex)" />
+        <button v-for="c in shadingChoices.theme" :key="c.hex + c.label + (c.lighter || '')" type="button" class="swatch" :style="{ background: `#${c.hex}` }" :title="colourName(c)" :aria-label="colourName(c)" @click="formatCells('shading', c.hex)" />
       </div>
       <template v-if="shadingChoices.used.length">
         <p class="palette-label">{{ t('In this document') }}</p>
         <div class="swatches">
-          <button v-for="c in shadingChoices.used" :key="c.hex" type="button" class="swatch" :style="{ background: `#${c.hex}` }" :title="c.label" :aria-label="c.label" @click="formatCells('shading', c.hex)" />
+          <button v-for="c in shadingChoices.used" :key="c.hex" type="button" class="swatch" :style="{ background: `#${c.hex}` }" :title="colourName(c)" :aria-label="colourName(c)" @click="formatCells('shading', c.hex)" />
         </div>
       </template>
       <MoreColors @pick="(hex) => formatCells('shading', hex)" />
@@ -701,8 +701,8 @@
     <div v-if="spacingMenu.open" ref="spacingMenuEl" class="change-menu spacing-menu" role="menu" :aria-label="t('Line and paragraph spacing')" :style="{ left: `${spacingMenu.x}px`, top: `${spacingMenu.y}px` }" @mousedown.prevent @keydown.esc="closeSpacingMenu" @keydown="onMenuArrows">
       <button v-for="[v, label] in LINE_SPACINGS" :key="label" type="button" role="menuitemradio" :aria-checked="spacingMenu.line === Math.round(v * 240)" @click="setLineSpacing(v)">{{ label }}</button>
       <hr />
-      <button type="button" role="menuitem" @click="toggleSpace('before')">{{ spacingMenu.before ? 'Remove space before paragraph' : 'Add space before paragraph' }}</button>
-      <button type="button" role="menuitem" @click="toggleSpace('after')">{{ spacingMenu.after ? 'Remove space after paragraph' : 'Add space after paragraph' }}</button>
+      <button type="button" role="menuitem" @click="toggleSpace('before')">{{ spacingMenu.before ? t('Remove space before paragraph') : t('Add space before paragraph') }}</button>
+      <button type="button" role="menuitem" @click="toggleSpace('after')">{{ spacingMenu.after ? t('Remove space after paragraph') : t('Add space after paragraph') }}</button>
       <hr />
       <button type="button" role="menuitem" @click="openParagraphDialog">{{ t('Paragraph…') }}</button>
     </div>
@@ -740,7 +740,7 @@
         <legend>{{ t('Margins') }}</legend>
         <label>{{ t('Preset') }}
           <select :value="marginPreset" @change="pickMargins($event.target.value)">
-            <option v-for="m in MARGIN_PRESETS" :key="m.name" :value="m.name">{{ m.name === 'Normal' ? t('Normal margins') : t(m.name) }}</option>
+            <option v-for="m in MARGIN_PRESETS" :key="m.name" :value="m.name">{{ m.name === t('Normal') ? t('Normal margins') : t(m.name) }}</option>
             <option v-if="marginPreset === 'custom'" value="custom">{{ t('Custom') }}</option>
           </select>
         </label>
@@ -819,8 +819,8 @@
       </fieldset>
       <fieldset>
         <legend>{{ t('Spacing') }}</legend>
-        <label>Before (pt) <input v-model.number="paraDialog.before" type="number" min="0" step="6" /></label>
-        <label>After (pt) <input v-model.number="paraDialog.after" type="number" min="0" step="6" /></label>
+        <label>{{ t('Before (pt)') }} <input v-model.number="paraDialog.before" type="number" min="0" step="6" /></label>
+        <label>{{ t('After (pt)') }} <input v-model.number="paraDialog.after" type="number" min="0" step="6" /></label>
         <label>{{ t('Line spacing') }}
           <select v-model="paraDialog.rule" @change="onLineRuleChange">
             <option value="single">{{ t('Single') }}</option>
@@ -844,22 +844,22 @@
         <ul v-if="paraDialog.tabs.length" :aria-label="t('Tab stops')">
           <li v-for="stop in paraDialog.tabs" :key="stop.pos">
             <span class="pos">{{ formatLength(stop.pos) }} {{ paraDialog.unit }}</span>
-            <span>{{ TAB_ALIGNS[stop.align] || stop.align }}</span>
-            <span class="leader">{{ TAB_LEADERS[stop.leader]?.label || '' }}</span>
-            <button type="button" :aria-label="`Remove the tab stop at ${formatLength(stop.pos)} ${paraDialog.unit}`" :title="t('Remove this tab stop')" @click="removeTabStop(stop.pos)">×</button>
+            <span>{{ TAB_ALIGNS[stop.align] ? t(TAB_ALIGNS[stop.align]) : stop.align }}</span>
+            <span class="leader">{{ TAB_LEADERS[stop.leader] ? t(TAB_LEADERS[stop.leader].label) : '' }}</span>
+            <button type="button" :aria-label="t('Remove the tab stop at {{formatLength}} {{unit}}', { formatLength: formatLength(stop.pos), unit: paraDialog.unit })" :title="t('Remove this tab stop')" @click="removeTabStop(stop.pos)">×</button>
           </li>
         </ul>
-        <p v-else class="hint">None: tabs go to Word’s default stops, every {{ formatLength(doc.defaultTabStop) }} {{ paraDialog.unit }}.</p>
+        <p v-else class="hint">{{ t('None: tabs go to Word’s default stops, every {\{length}\} {\{unit}\}.', { length: formatLength(doc.defaultTabStop), unit: paraDialog.unit }) }}</p>
         <div class="tab-add">
-          <label>{{ t('At') }} ({{ paraDialog.unit }}) <input v-model.number="paraDialog.tabPos" type="number" min="0" step="0.25" :aria-label="`Tab stop position (${paraDialog.unit})`" @keydown.enter.prevent="addTabStop" /></label>
+          <label>{{ t('At') }} ({{ paraDialog.unit }}) <input v-model.number="paraDialog.tabPos" type="number" min="0" step="0.25" :aria-label="t('Tab stop position ({{unit}})', { unit: paraDialog.unit })" @keydown.enter.prevent="addTabStop" /></label>
           <label>{{ t('Alignment') }}
             <select v-model="paraDialog.tabAlign">
-              <option v-for="(label, value) in TAB_ALIGNS" :key="value" :value="value">{{ label }}</option>
+              <option v-for="(label, value) in TAB_ALIGNS" :key="value" :value="value">{{ t(label) }}</option>
             </select>
           </label>
           <label>{{ t('Leader') }}
             <select v-model="paraDialog.tabLeader">
-              <option v-for="(l, value) in TAB_LEADERS" :key="value" :value="value">{{ l.label }}</option>
+              <option v-for="(l, value) in TAB_LEADERS" :key="value" :value="value">{{ t(l.label) }}</option>
             </select>
           </label>
           <div class="tab-buttons">
@@ -875,8 +875,8 @@
       </div>
     </form>
 
-    <form v-if="modifyDialog.open" ref="modifyDialogEl" class="chooser author-dialog para-dialog modify-dialog" role="dialog" :aria-label="`Modify style ${modifyDialog.name}`" :style="{ left: `${modifyDialog.x}px`, top: `${modifyDialog.y}px` }" novalidate @submit.prevent="applyModifyStyle" @keydown.esc="closeModifyStyle">
-      <h2>Modify style: {{ modifyDialog.name }}</h2>
+    <form v-if="modifyDialog.open" ref="modifyDialogEl" class="chooser author-dialog para-dialog modify-dialog" role="dialog" :aria-label="t('Modify style {{name}}', { name: modifyDialog.name })" :style="{ left: `${modifyDialog.x}px`, top: `${modifyDialog.y}px` }" novalidate @submit.prevent="applyModifyStyle" @keydown.esc="closeModifyStyle">
+      <h2>{{ t('Modify style: {\{name}\}', { name: modifyDialog.name }) }}</h2>
       <fieldset>
         <legend>{{ t('Text') }}</legend>
         <label>{{ t('Font') }}
@@ -884,10 +884,10 @@
             <option v-for="f in modifyFonts" :key="f" :value="f">{{ f }}</option>
           </select>
         </label>
-        <label>Size (pt) <input v-model.number="modifyDialog.size" type="number" min="1" max="1638" step="0.5" :aria-label="t('Style font size (pt)')" /></label>
+        <label>{{ t('Size (pt)') }} <input v-model.number="modifyDialog.size" type="number" min="1" max="1638" step="0.5" :aria-label="t('Style font size (pt)')" /></label>
         <div class="checks">
-          <label class="check"><input v-model="modifyDialog.bold" type="checkbox" /> <b>Bold</b></label>
-          <label class="check"><input v-model="modifyDialog.italic" type="checkbox" /> <i>Italic</i></label>
+          <label class="check"><input v-model="modifyDialog.bold" type="checkbox" /> <b>{{ t('Bold') }}</b></label>
+          <label class="check"><input v-model="modifyDialog.italic" type="checkbox" /> <i>{{ t('Italic') }}</i></label>
         </div>
         <label>{{ t('Colour') }}
           <span class="color-pick">
@@ -906,11 +906,11 @@
             <option value="both">{{ t('Justified') }}</option>
           </select>
         </label>
-        <label>Before (pt) <input v-model.number="modifyDialog.before" type="number" min="0" step="6" :aria-label="t('Style space before (pt)')" /></label>
-        <label>After (pt) <input v-model.number="modifyDialog.after" type="number" min="0" step="6" :aria-label="t('Style space after (pt)')" /></label>
+        <label>{{ t('Before (pt)') }} <input v-model.number="modifyDialog.before" type="number" min="0" step="6" :aria-label="t('Style space before (pt)')" /></label>
+        <label>{{ t('After (pt)') }} <input v-model.number="modifyDialog.after" type="number" min="0" step="6" :aria-label="t('Style space after (pt)')" /></label>
         <label>{{ t('Line spacing') }}
           <select v-model="modifyDialog.line" :aria-label="t('Style line spacing')">
-            <option v-if="!LINE_CHOICES.some(([v]) => String(v) === modifyDialog.line)" :value="modifyDialog.line">{{ modifyDialog.line ? `${Math.round(Number(modifyDialog.line) / 2.4) / 100} lines` : 'As set (exactly or at least)' }}</option>
+            <option v-if="!LINE_CHOICES.some(([v]) => String(v) === modifyDialog.line)" :value="modifyDialog.line">{{ modifyDialog.line ? `${Math.round(Number(modifyDialog.line) / 2.4) / 100} lines` : t('As set (exactly or at least)') }}</option>
             <option v-for="[v, label] in LINE_CHOICES" :key="v" :value="String(v)">{{ label }}</option>
           </select>
         </label>
@@ -934,7 +934,7 @@
           </select>
         </label>
       </fieldset>
-      <p class="preview" :style="{ fontFamily: `'${modifyDialog.font}'`, fontSize: `${Math.min(28, Number(modifyDialog.size) || 11)}pt`, fontWeight: modifyDialog.bold ? 700 : 400, fontStyle: modifyDialog.italic ? 'italic' : 'normal', color: modifyDialog.auto ? '#000' : modifyDialog.color, textAlign: modifyDialog.align === 'both' ? 'justify' : modifyDialog.align, ...modifyPreviewIndent }"><span>{{ modifyDialog.name }}: the quick brown fox jumps over the lazy dog, and the first line shows its indent</span></p>
+      <p class="preview" :style="{ fontFamily: `'${modifyDialog.font}'`, fontSize: `${Math.min(28, Number(modifyDialog.size) || 11)}pt`, fontWeight: modifyDialog.bold ? 700 : 400, fontStyle: modifyDialog.italic ? 'italic' : 'normal', color: modifyDialog.auto ? '#000' : modifyDialog.color, textAlign: modifyDialog.align === 'both' ? 'justify' : modifyDialog.align, ...modifyPreviewIndent }"><span>{{ t('{\{name}\}: the quick brown fox jumps over the lazy dog, and the first line shows its indent', { name: modifyDialog.name }) }}</span></p>
       <p class="note">{{ t('Every paragraph in this style follows, here and in Word.') }}</p>
       <div class="actions">
         <button type="submit" class="confirm">{{ t('OK') }}</button>
@@ -943,7 +943,7 @@
     </form>
 
     <div v-if="tablePicker.open" ref="tablePickerEl" class="table-picker" role="dialog" :aria-label="t('Insert table')" :style="{ left: `${tablePicker.x}px`, top: `${tablePicker.y}px` }" @keydown.esc="closeTablePicker">
-      <p class="size" aria-hidden="true">{{ tablePicker.cols }} × {{ tablePicker.rows }} table</p>
+      <p class="size" aria-hidden="true">{{ t('{\{cols}\} × {\{rows}\} table', { cols: tablePicker.cols, rows: tablePicker.rows }) }}</p>
       <div class="grid" @mouseleave="tablePicker.cols = tablePicker.rows = 1">
         <template v-for="r in PICKER_ROWS" :key="r">
           <button
@@ -953,7 +953,7 @@
             class="cell"
             :class="{ on: r <= tablePicker.rows && c <= tablePicker.cols }"
             :tabindex="r === tablePicker.rows && c === tablePicker.cols ? 0 : -1"
-            :aria-label="`${c} by ${r} table`"
+            :aria-label="t('{{c}} by {{r}} table', { c, r })"
             @mousedown.prevent
             @mouseenter="Object.assign(tablePicker, { rows: r, cols: c })"
             @keydown="onPickerKeydown"
@@ -970,7 +970,7 @@
 
     <div v-if="palette.open" ref="paletteEl" class="palette" role="dialog" :aria-label="t('Highlight colour')" :style="{ left: `${palette.x}px`, top: `${palette.y}px` }" @mousedown.prevent @keydown.esc="closePalette">
       <div class="swatches">
-        <button v-for="[name, label] in HIGHLIGHT_COLORS" :key="name" type="button" class="swatch" :class="{ current: name === highlightColor }" :style="{ background: HIGHLIGHT[name] }" :title="label" :aria-label="label" @click="pickHighlight(name)" />
+        <button v-for="[name, label] in HIGHLIGHT_COLORS" :key="name" type="button" class="swatch" :class="{ current: name === highlightColor }" :style="{ background: HIGHLIGHT[name] }" :title="t(label)" :aria-label="t(label)" @click="pickHighlight(name)" />
       </div>
       <button type="button" class="no-color" @click="pickHighlight(null)">{{ t('No colour') }}</button>
     </div>
@@ -979,12 +979,12 @@
       <button type="button" class="no-color" @click="pickFontColor(null)">{{ t('Automatic') }}</button>
       <p class="palette-label">{{ t('Theme colours') }}</p>
       <div class="swatches">
-        <button v-for="c in colorChoices.theme" :key="c.theme" type="button" class="swatch" :class="{ current: fontColor?.hex === c.hex && fontColor?.theme === c.theme }" :style="{ background: `#${c.hex}` }" :title="c.label" :aria-label="c.label" @click="pickFontColor(c)" />
+        <button v-for="c in colorChoices.theme" :key="c.theme" type="button" class="swatch" :class="{ current: fontColor?.hex === c.hex && fontColor?.theme === c.theme }" :style="{ background: `#${c.hex}` }" :title="colourName(c)" :aria-label="colourName(c)" @click="pickFontColor(c)" />
       </div>
       <template v-if="colorChoices.used.length">
         <p class="palette-label">{{ t('In this document') }}</p>
         <div class="swatches">
-          <button v-for="c in colorChoices.used" :key="c.hex" type="button" class="swatch" :class="{ current: fontColor?.hex === c.hex && !fontColor?.theme }" :style="{ background: `#${c.hex}` }" :title="c.label" :aria-label="c.label" @click="pickFontColor(c)" />
+          <button v-for="c in colorChoices.used" :key="c.hex" type="button" class="swatch" :class="{ current: fontColor?.hex === c.hex && !fontColor?.theme }" :style="{ background: `#${c.hex}` }" :title="colourName(c)" :aria-label="colourName(c)" @click="pickFontColor(c)" />
         </div>
       </template>
       <MoreColors :current="fontColor && !fontColor.theme ? fontColor.hex : null" @pick="(hex) => pickFontColor({ hex, label: `#${hex}` })" />
@@ -1011,7 +1011,7 @@
     </form>
 
     <form v-if="dropOffer.file" ref="dropOfferEl" class="chooser author-dialog drop-offer" role="dialog" :aria-label="t('Open in a new tab')" @submit.prevent="openDroppedInNewTab" @keydown.esc="dropOffer.file = null">
-      <p>“{{ dropOffer.file.name }}” opens in a new tab, beside this document, which stays open here.</p>
+      <p>{{ t('{\{name}\} opens in a new tab, beside this document, which stays open here.', { name: quoted(dropOffer.file.name) }) }}</p>
       <div class="actions">
         <button type="submit" class="confirm">{{ t('Open in a new tab') }}</button>
         <button type="button" @click="dropOffer.file = null">{{ t('Cancel') }}</button>
@@ -1031,7 +1031,7 @@
            takes the click meant for them. The name is remembered by Intact itself. -->
       <input id="author-name" ref="authorInput" v-model="authorDialog.name" type="text" maxlength="100" autocomplete="off" required />
       <div class="actions">
-        <button type="submit" class="confirm">{{ tracking ? 'Save' : 'Start tracking' }}</button>
+        <button type="submit" class="confirm">{{ tracking ? t('Save') : t('Start tracking') }}</button>
         <button type="button" @click="closeAuthorDialog">{{ t('Cancel') }}</button>
       </div>
     </form>
@@ -1045,35 +1045,35 @@
       </template>
       <p v-if="linkDialog.error" class="error" role="alert">{{ linkDialog.error }}</p>
       <div class="actions">
-        <button type="submit" class="confirm">{{ linkDialog.editing ? 'Update' : 'Insert' }}</button>
+        <button type="submit" class="confirm">{{ linkDialog.editing ? t('Update') : t('Insert') }}</button>
         <button v-if="linkDialog.editing" type="button" @click="removeLink">{{ t('Remove link') }}</button>
         <button type="button" @click="closeLinkDialog">{{ t('Cancel') }}</button>
       </div>
     </form>
 
     <div v-if="insertMenu.open" ref="insertMenuEl" class="change-menu insert-menu" role="menu" :aria-label="t('Insert')" :style="{ left: `${insertMenu.x}px`, top: `${insertMenu.y}px` }" @mousedown.prevent @keydown.esc="closeInsertMenu(true)" @keydown="onMenuArrows">
-      <button type="button" role="menuitem" @click="insertCheckbox">Check box<span class="hint">{{ t('☐ ticked with a click') }}</span></button>
+      <button type="button" role="menuitem" @click="insertCheckbox">{{ t('Check box') }}<span class="hint">{{ t('☐ ticked with a click') }}</span></button>
       <p class="menu-label" role="presentation">{{ t('Today’s date') }}</p>
       <button v-for="d in insertMenu.dates" :key="d.style" type="button" role="menuitem" @click="insertDate(d)">{{ d.text }}</button>
-      <button type="button" role="menuitemcheckbox" class="auto-date" :aria-checked="String(dateUpdates)" :title="t('As Word’s Date and Time dialog: the date as a field Word changes to that day’s date each time it opens or prints the file, or as text that stays as it is')" @click="toggleDateUpdates"><span class="check" aria-hidden="true">{{ dateUpdates ? '☑' : '☐' }}</span>Update automatically<span class="hint">{{ dateUpdates ? 'Word shows the day it’s opened' : 'Stays as today’s date' }}</span></button>
+      <button type="button" role="menuitemcheckbox" class="auto-date" :aria-checked="String(dateUpdates)" :title="t('As Word’s Date and Time dialog: the date as a field Word changes to that day’s date each time it opens or prints the file, or as text that stays as it is')" @click="toggleDateUpdates"><span class="check" aria-hidden="true">{{ dateUpdates ? '☑' : '☐' }}</span>{{ t('Update automatically') }}<span class="hint">{{ dateUpdates ? t('Word shows the day it’s opened') : t('Stays as today’s date') }}</span></button>
       <p class="menu-label" role="presentation">{{ t('Lines and shapes') }}</p>
       <button type="button" role="menuitem" @click="insertAnswerLine">{{ t('Answer line') }}<span class="hint">{{ t('Name: ______ to the margin') }}</span></button>
       <button type="button" role="menuitem" @click="insertShape('line')">{{ t('Line') }}<span class="hint">{{ t('In front of the text: drag it into place') }}</span></button>
       <button type="button" role="menuitem" @click="insertShape('arrow')">{{ t('Arrow') }}<span class="hint">{{ t('To label a diagram or a picture') }}</span></button>
       <button type="button" role="menuitem" @click="insertShape('textbox')">{{ t('Text box') }}<span class="hint">{{ t('In line with the text, to type in') }}</span></button>
       <p class="menu-label" role="presentation">{{ t('References') }}</p>
-      <button type="button" role="menuitem" @click="insertTableOfContents">Table of contents<span class="hint">{{ t('From the headings') }}</span></button>
-      <button type="button" role="menuitem" @click="insertTableOfFigures('Figure')">List of figures<span class="hint">{{ t('From the Figure captions') }}</span></button>
-      <button type="button" role="menuitem" @click="insertTableOfFigures('Table')">List of tables<span class="hint">{{ t('From the Table captions') }}</span></button>
-      <button type="button" role="menuitem" @click="openCaption">Caption…<span class="hint">{{ t('Figure 1, Table 1') }}</span></button>
-      <button type="button" role="menuitem" @click="openBookmarks">Bookmark…<span class="hint">{{ t('Name a place to refer to') }}</span></button>
-      <button type="button" role="menuitem" @click="openCrossRef">Cross-reference…<span class="hint">{{ t('To a heading, numbered item, bookmark or caption') }}</span></button>
-      <button type="button" role="menuitem" @click="openMarkEntry">Mark index entry…<span class="hint">{{ t('Alt+Shift+X: a word for the index') }}</span></button>
-      <button type="button" role="menuitem" @click="insertIndex">Index<span class="hint">{{ t('From the entries marked') }}</span></button>
-      <button type="button" role="menuitem" @click="openRefDialog('equation')">Equation…<span class="hint">{{ t('Typed as in LaTeX') }}</span></button>
-      <button type="button" role="menuitem" @click="openRefDialog('citation')">Citation…<span class="hint">{{ t('APA, MLA, Chicago, Harvard, IEEE') }}</span></button>
-      <button type="button" role="menuitem" @click="insertBibliography">Bibliography<span class="hint">{{ CITATION_STYLES[citationStyle(doc.sources?.style)].heading }}</span></button>
-      <button type="button" role="menuitem" @click="openProperties">Document property…<span class="hint">{{ t('Title, version… as fields Word updates') }}</span></button>
+      <button type="button" role="menuitem" @click="insertTableOfContents">{{ t('Table of contents') }}<span class="hint">{{ t('From the headings') }}</span></button>
+      <button type="button" role="menuitem" @click="insertTableOfFigures('Figure')">{{ t('List of figures') }}<span class="hint">{{ t('From the Figure captions') }}</span></button>
+      <button type="button" role="menuitem" @click="insertTableOfFigures('Table')">{{ t('List of tables') }}<span class="hint">{{ t('From the Table captions') }}</span></button>
+      <button type="button" role="menuitem" @click="openCaption">{{ t('Caption…') }}<span class="hint">{{ t('Figure 1, Table 1') }}</span></button>
+      <button type="button" role="menuitem" @click="openBookmarks">{{ t('Bookmark…') }}<span class="hint">{{ t('Name a place to refer to') }}</span></button>
+      <button type="button" role="menuitem" @click="openCrossRef">{{ t('Cross-reference…') }}<span class="hint">{{ t('To a heading, numbered item, bookmark or caption') }}</span></button>
+      <button type="button" role="menuitem" @click="openMarkEntry">{{ t('Mark index entry…') }}<span class="hint">{{ t('Alt+Shift+X: a word for the index') }}</span></button>
+      <button type="button" role="menuitem" @click="insertIndex">{{ t('Index') }}<span class="hint">{{ t('From the entries marked') }}</span></button>
+      <button type="button" role="menuitem" @click="openRefDialog('equation')">{{ t('Equation…') }}<span class="hint">{{ t('Typed as in LaTeX') }}</span></button>
+      <button type="button" role="menuitem" @click="openRefDialog('citation')">{{ t('Citation…') }}<span class="hint">{{ t('APA, MLA, Chicago, Harvard, IEEE') }}</span></button>
+      <button type="button" role="menuitem" @click="insertBibliography">{{ t('Bibliography') }}<span class="hint">{{ CITATION_STYLES[citationStyle(doc.sources?.style)].heading }}</span></button>
+      <button type="button" role="menuitem" @click="openProperties">{{ t('Document property…') }}<span class="hint">{{ t('Title, version… as fields Word updates') }}</span></button>
     </div>
 
     <!-- As Word's Insert Page Number (Top of Page, Bottom of Page) and Edit Header / Edit Footer. -->
@@ -1172,19 +1172,19 @@
     <input ref="compareInput" type="file" hidden accept=".docx,.dotx,.docm,.dotm,application/vnd.openxmlformats-officedocument.wordprocessingml.document" @change="onCompareFile" />
 
     <div v-if="caseMenu.open" ref="caseMenuEl" class="change-menu case-menu" role="menu" :aria-label="t('Change case')" :style="{ left: `${caseMenu.x}px`, top: `${caseMenu.y}px` }" @mousedown.prevent @keydown.esc="closeCaseMenu(true)" @keydown="onMenuArrows">
-      <button v-for="c in CASES" :key="c.id" type="button" role="menuitem" @click="changeCaseTo(c.id)">{{ c.label }}</button>
+      <button v-for="c in CASES" :key="c.id" type="button" role="menuitem" @click="changeCaseTo(c.id)">{{ t(c.label) }}</button>
     </div>
 
     <!-- The right-click menu, as Word's: what can be done where it was opened. Shift+right-click
          gives the browser's own menu (with its spelling suggestions). -->
     <div v-if="ctxMenu.open" ref="ctxMenuEl" class="change-menu context-menu" role="menu" :aria-label="t('Context menu')" :style="{ left: `${ctxMenu.x}px`, top: `${ctxMenu.y}px` }" @mousedown.prevent @contextmenu.prevent @keydown.esc="closeContextMenu(true)" @keydown="onMenuArrows">
       <template v-if="!ctxMenu.locked">
-        <button type="button" role="menuitem" :disabled="!ctxMenu.selected" @click="contextCut">Cut<span class="key">{{ t('Ctrl+X') }}</span></button>
+        <button type="button" role="menuitem" :disabled="!ctxMenu.selected" @click="contextCut">{{ t('Cut') }}<span class="key">{{ t('Ctrl+X') }}</span></button>
       </template>
-      <button type="button" role="menuitem" :disabled="!ctxMenu.selected" @click="contextCopy">Copy<span class="key">{{ t('Ctrl+C') }}</span></button>
+      <button type="button" role="menuitem" :disabled="!ctxMenu.selected" @click="contextCopy">{{ t('Copy') }}<span class="key">{{ t('Ctrl+C') }}</span></button>
       <button v-if="ctxMenu.selected" type="button" role="menuitem" @click="contextRun(() => copyForWeb('html', true))">{{ t('Copy for the web') }}</button>
       <template v-if="!ctxMenu.locked">
-        <button type="button" role="menuitem" @click="contextPaste(false)">Paste<span class="key">{{ t('Ctrl+V') }}</span></button>
+        <button type="button" role="menuitem" @click="contextPaste(false)">{{ t('Paste') }}<span class="key">{{ t('Ctrl+V') }}</span></button>
         <button type="button" role="menuitem" @click="contextPaste(true)">{{ t('Paste as text') }}</button>
       </template>
       <template v-if="ctxMenu.equation && !ctxMenu.locked">
@@ -1193,8 +1193,8 @@
       </template>
       <template v-if="ctxMenu.change && !lockMode">
         <hr />
-        <button type="button" role="menuitem" @click="contextRun(() => resolveCurrent(true, 'stay'))">Accept change</button>
-        <button type="button" role="menuitem" @click="contextRun(() => resolveCurrent(false, 'stay'))">Reject change</button>
+        <button type="button" role="menuitem" @click="contextRun(() => resolveCurrent(true, 'stay'))">{{ t('Accept change') }}</button>
+        <button type="button" role="menuitem" @click="contextRun(() => resolveCurrent(false, 'stay'))">{{ t('Reject change') }}</button>
       </template>
       <hr v-if="!ctxMenu.locked || canComment" />
       <template v-if="!ctxMenu.locked">
@@ -1203,9 +1203,9 @@
           <button type="button" role="menuitem" @click="contextRun(openLinkDialog, true)">{{ t('Edit link…') }}</button>
           <button type="button" role="menuitem" @click="contextRun(removeLinkAtCaret)">{{ t('Remove link') }}</button>
         </template>
-        <button v-else type="button" role="menuitem" @click="contextRun(openLinkDialog, true)">Link…<span class="key">{{ t('Ctrl+K') }}</span></button>
+        <button v-else type="button" role="menuitem" @click="contextRun(openLinkDialog, true)">{{ t('Link…') }}<span class="key">{{ t('Ctrl+K') }}</span></button>
       </template>
-      <button v-if="canComment" type="button" role="menuitem" @click="contextRun(startComment)">New comment<span class="key">{{ t('Ctrl+Alt+M') }}</span></button>
+      <button v-if="canComment" type="button" role="menuitem" @click="contextRun(startComment)">{{ t('New comment') }}<span class="key">{{ t('Ctrl+Alt+M') }}</span></button>
       <template v-if="!ctxMenu.locked">
         <button v-if="ctxMenu.selected" type="button" role="menuitem" @click="contextRun(toggleHidden)">{{ t('Hidden text') }}<span class="key">{{ t('Ctrl+Shift+H') }}</span></button>
         <button v-if="ctxMenu.selected" type="button" role="menuitem" @click="contextRun(redactSelection)">{{ t('Redact') }}</button>
@@ -1214,23 +1214,23 @@
         <button type="button" role="menuitem" @click="contextRun(openModifyStyle)">{{ t('Modify style…') }}</button>
         <template v-if="ctxMenu.table">
           <hr />
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('rowsAbove'))">Insert row above</button>
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('rowsBelow'))">Insert row below</button>
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('columnsLeft'))">Insert column to the left</button>
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('columnsRight'))">Insert column to the right</button>
-          <button v-if="ctxMenu.multi" type="button" role="menuitem" @click="contextRun(() => tableAction('merge'))">Merge cells</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('rowsAbove'))">{{ t('Insert row above') }}</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('rowsBelow'))">{{ t('Insert row below') }}</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('columnsLeft'))">{{ t('Insert column to the left') }}</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('columnsRight'))">{{ t('Insert column to the right') }}</button>
+          <button v-if="ctxMenu.multi" type="button" role="menuitem" @click="contextRun(() => tableAction('merge'))">{{ t('Merge cells') }}</button>
           <button type="button" role="menuitem" @click="contextRun(openSplitDialog, true)">{{ t('Split cells…') }}</button>
           <button type="button" role="menuitem" @click="contextRun(openCellFormat, true)">{{ t('Shading and borders…') }}</button>
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('deleteRows'))">Delete row</button>
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('deleteColumns'))">Delete column</button>
-          <button type="button" role="menuitem" @click="contextRun(() => tableAction('deleteTable'))">Delete table</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('deleteRows'))">{{ t('Delete row') }}</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('deleteColumns'))">{{ t('Delete column') }}</button>
+          <button type="button" role="menuitem" @click="contextRun(() => tableAction('deleteTable'))">{{ t('Delete table') }}</button>
         </template>
       </template>
       <p class="menu-note" role="presentation">{{ t('Shift+right-click: the browser’s menu, with spelling suggestions') }}</p>
     </div>
 
     <div v-if="shareReady.file" ref="shareReadyEl" class="chooser share-ready" role="dialog" :aria-label="t('Share')" @keydown.esc="shareReady.file = null">
-      <p>{{ shareReady.file.name }} is ready.</p>
+      <p>{{ t('{\{name}\} is ready.', { name: shareReady.file.name }) }}</p>
       <div class="actions">
         <button type="button" class="confirm" @click="shareFile(shareReady.file)">{{ t('Share…') }}</button>
         <button type="button" @click="shareReady.file = null">{{ t('Cancel') }}</button>
@@ -1250,20 +1250,20 @@
     <BookmarkDialog v-if="refDialog === 'bookmark'" :bookmarks="bookmarkList" :selection="bookmarkSelection" @close="closeRefDialog" @add="addBookmark" @goto="gotoBookmark" @remove="removeBookmark" />
 
     <footer class="statusbar">
-      <span :title="`${chars.withSpaces} characters with spaces, ${chars.withoutSpaces} without`"><button type="button" class="word-count" :class="{ over: overTarget }" :aria-label="`${wordCountText} – ${t('Word count, length and readability')}`" @click="openWordCount">{{ wordCountText }}</button></span>
+      <span :title="t('{{withSpaces}} characters with spaces, {{withoutSpaces}} without', { withSpaces: chars.withSpaces, withoutSpaces: chars.withoutSpaces })"><button type="button" class="word-count" :class="{ over: overTarget }" :aria-label="`${wordCountText} – ${t('Word count, length and readability')}`" @click="openWordCount">{{ wordCountText }}</button></span>
       <button v-if="lengthTarget.headline && headline" type="button" class="headline-count" :class="{ over: headline.chars > lengthTarget.headline }" :title="headlineTitle" @click="openWordCount">{{ t('Headline {\{chars}\} / {\{limit}\}', { chars: headline.chars, limit: lengthTarget.headline }) }}</button>
       <button type="button" class="nav-toggle" :aria-pressed="navOpen" :title="t('Headings: move around the document by its headings, as Word’s Navigation pane')" @click="toggleNav">{{ t('Headings') }}</button>
-      <button v-if="pageCount" type="button" class="page-count" :aria-pressed="showPageBreaks" :title="pageCountTitle" :aria-label="`About ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}: show where the pages break`" @click="togglePageBreaks">≈ {{ pageCount }} {{ pageCount === 1 ? t('page') : t('pages') }}</button>
-      <button type="button" class="smart-typing" :aria-pressed="autoFormat" :title="autoFormat ? 'As you type, as in Word: &quot; and \' give curly quotes, -- a dash, ... an ellipsis, (c) ©, --&gt; an arrow, 1. or * then a space at the start of a paragraph a list, and a web or e-mail address then a space a link – click to type them as they are' : 'Quotes, dashes, ellipses, list numbers and addresses are typed as they are – click to format them as you type, as in Word'" @click="toggleAutoFormat">AutoFormat: {{ autoFormat ? 'on' : 'off' }}</button>
+      <button v-if="pageCount" type="button" class="page-count" :aria-pressed="showPageBreaks" :title="pageCountTitle" :aria-label="tn(pageCount, 'About 1 page: show where the pages break', 'About {\{n}\} pages: show where the pages break')" @click="togglePageBreaks">≈ {{ pageCount }} {{ pageCount === 1 ? t('page') : t('pages') }}</button>
+      <button type="button" class="smart-typing" :aria-pressed="autoFormat" :title="autoFormat ? t('As you type, as in Word: &quot; and \' give curly quotes, -- a dash, ... an ellipsis, (c) ©, --&gt; an arrow, 1. or * then a space at the start of a paragraph a list, and a web or e-mail address then a space a link – click to type them as they are') : t('Quotes, dashes, ellipses, list numbers and addresses are typed as they are – click to format them as you type, as in Word')" @click="toggleAutoFormat">{{ autoFormat ? t('AutoFormat: on') : t('AutoFormat: off') }}</button>
       <!-- Word's AutoCorrect Options, which hold AutoFormat As You Type too: your entries and common typos. -->
       <button type="button" class="smart-typing" :aria-label="t('AutoCorrect options')" :title="t('AutoCorrect: your own words to replace as you type (cllr → Councillor), and common typos')" @click="openAutoCorrect">{{ t('AutoCorrect') }}</button>
-      <span v-if="fontsMissing.length" class="fonts-missing" :title="`Not on this device, so shown in another font: ${fontsMissing.join(', ')}. The document keeps them: the text looks as it should in Word on a computer that has them.`">{{ fontsMissing.length === 1 ? `Font shown with a substitute: ${fontsMissing[0]}` : `${fontsMissing.length} fonts shown with substitutes` }}</span>
+      <span v-if="fontsMissing.length" class="fonts-missing" :title="t('Not on this device, so shown in another font: {\{fonts}\}. The document keeps them: the text looks as it should in Word on a computer that has them.', { fonts: fontsMissing.join(listSeparator()) })">{{ fontsMissing.length === 1 ? t('Font shown with a substitute: {\{fontsMissing}\}', { fontsMissing: fontsMissing[0] }) : t('{\{n}\} fonts shown with substitutes', { n: fontsMissing.length }) }}</span>
       <button v-if="tracking" type="button" class="tracking-status" :title="t('Change your name on tracked changes')" @click="openAuthorDialog">{{ t('Tracking changes as {\{name}\}', { name: author }) }}</button>
       <span v-if="draftKept" class="draft-status" :title="draftTitle">{{ t('Changes kept on this device') }}</span>
       <span role="status" aria-live="polite" :title="message || null">{{ message }}</span>
       <span class="zoom" role="group" :aria-label="t('Zoom')">
         <button type="button" :title="t('Zoom out (Ctrl+mouse wheel)')" :aria-label="t('Zoom out')" :disabled="zoomLevel <= ZOOMS[0]" @click="zoomBy(-1)">−</button>
-        <button type="button" class="zoom-level" :title="zoomLevel === 100 ? 'Zoom: the page at its size' : 'Back to 100%'" :aria-label="`Zoom ${zoomLevel}%${zoomLevel === 100 ? '' : ', back to 100%'}`" @click="setZoom(100)">{{ zoomLevel }}%</button>
+        <button type="button" class="zoom-level" :title="zoomLevel === 100 ? t('Zoom: the page at its size') : t('Back to 100%')" :aria-label="zoomLevel === 100 ? t('Zoom {\{n}\}%', { n: zoomLevel }) : t('Zoom {\{n}\}%, back to 100%', { n: zoomLevel })" @click="setZoom(100)">{{ zoomLevel }}%</button>
         <button type="button" :title="t('Zoom in (Ctrl+mouse wheel)')" :aria-label="t('Zoom in')" :disabled="zoomLevel >= ZOOMS[ZOOMS.length - 1]" @click="zoomBy(1)">+</button>
       </span>
     </footer>
@@ -1275,6 +1275,8 @@ import { ref, shallowRef, reactive, computed, watch, nextTick, onMounted, onBefo
 import { canPickSaveFile, pickFileToSave, mayWrite, writeFile } from '../editor/fileHandles.js';
 import { useRouter, onBeforeRouteLeave } from 'vue-router';
 import AppHeader from '../components/AppHeader.vue';
+import T from '../components/T.vue';
+import { variantName } from '../editor/hfNames.js';
 import FindBar from '../components/FindBar.vue';
 import FillInDialog from '../components/FillInDialog.vue';
 import MoreColors from '../components/MoreColors.vue';
@@ -1292,7 +1294,7 @@ import NewStyleDialog from '../components/NewStyleDialog.vue';
 import IndexEntryDialog from '../components/IndexEntryDialog.vue';
 import NavigationPane from '../components/NavigationPane.vue';
 import { tocXml, indexXml, xeInstr, tableOfFiguresXml, captionXml, bibliographyXml, citationXml, citationStyle, CITATION_STYLES } from '../docx/references.js';
-import { t, msg, lang } from '../i18n.js';
+import { t, tn, msg, lang, formatList, listSeparator, quoted } from '../i18n.js';
 import { formatDate, languageDisplayName } from '../locale.js';
 import CompareDialog from '../components/CompareDialog.vue';
 import { nextVersionName, initialsOf } from '../editor/versionName.js';
@@ -1336,6 +1338,8 @@ import { useCompare } from './editor/compare.js';
 import { ommlToLatex } from '../editor/mathOutput.js';
 import { printCommentsSection } from '../editor/printComments.js';
 import { PROTECTION_LABELS } from '../docx/package.js';
+// Its labels, shown with t().
+msg('No changes (read only)'); msg('Comments only'); msg('Tracked changes only'); msg('Filling in forms only');
 import { decrypt } from '../docx/encryption.js';
 import { checkAccessibility } from '../editor/accessibility.js';
 import { drawLineNumbers } from '../editor/lineNumbers.js';
@@ -1357,7 +1361,7 @@ import { restyle, noteRuns, trackRuns, setFont, setSize, setColor, setHidden, se
 import { smartQuote, smartReplacement, listTrigger, autoCorrect, linkTrigger } from '../editor/smartTyping.js';
 import { formatNumber } from '../docx/numbering.js';
 import { updateFields, parseInstr, citationNumbersIn, bookmarks as bookmarksIn, bookmarkRange, textOf, indexEntries } from '../docx/fieldUpdates.js';
-import { UNIT_NAMES, unitFor, saveUnit, fromTwips, toTwips, switchUnit } from '../editor/units.js';
+import { unitFor, saveUnit, fromTwips, toTwips, switchUnit } from '../editor/units.js';
 import {
   revisionDate, typeTracked, typeUntracked, insertTracked, deleteTracked, unitRange, markSplit, wrapInsertedBreak, wrapComposedText,
   inField, replaceTracked,
@@ -1449,8 +1453,8 @@ function setFromTemplate(on) {
   fromTemplate.value = doc.fromTemplate;
   markDirty();
   message.value = on
-    ? `New document: it downloads as ${baseName.value.trim() || 'document'}.${fileExt.value}, and the template stays as it is`
-    : `Editing the template: it downloads as ${baseName.value.trim() || 'document'}.${fileExt.value}`;
+    ? t('New document: it downloads as {{file}}, and the template stays as it is', { file: `${baseName.value.trim() || t('document')}.${fileExt.value}` })
+    : t('Editing the template: it downloads as {{file}}', { file: `${baseName.value.trim() || t('document')}.${fileExt.value}` });
 }
 
 // ------------------------------------------------------------------ restrictions
@@ -1460,7 +1464,8 @@ function setFromTemplate(on) {
 // only, or with every edit tracked. "Edit anyway" lifts that for this session, after saying what it
 // means; the restriction itself stays in the file, and a signature goes when the file changes.
 const unlocked = ref(!!doc.restoredFrom?.unlocked); // as it was when the draft was kept
-const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// What Word's Restrict Editing allows, by mode.
+const PROTECTION_ALLOWS = { readOnly: msg('no changes (read only)'), comments: msg('comments only'), forms: msg('filling in forms only'), trackedChanges: msg('tracked changes only') };
 /** How the document may be edited here: readOnly, comments, forms, trackedChanges or null (freely). */
 const lockMode = computed(() => {
   if (unlocked.value) return null;
@@ -1479,42 +1484,45 @@ const restrictions = computed(() => {
   const p = doc.protection;
   if (p) {
     out.push({
-      title: 'Restrict Editing is on.',
-      text: `Word allows ${{ readOnly: 'no changes (read only)', comments: 'comments only', forms: 'filling in forms only', trackedChanges: 'tracked changes only' }[p.mode]}${p.password ? ', and asks for a password to stop the protection' : ''}.`,
+      title: t('Restrict Editing is on.'),
+      text: p.password
+        ? t('Word allows {{what}}, and asks for a password to stop the protection.', { what: t(PROTECTION_ALLOWS[p.mode]) })
+        : t('Word allows {{what}}.', { what: t(PROTECTION_ALLOWS[p.mode]) }),
     });
   }
   if (doc.signatures) {
-    out.push({ title: 'Digitally signed.', text: `The document has ${count(doc.signatures.count, 'digital signature')}; changing it removes ${doc.signatures.count === 1 ? 'it' : 'them'}, as in Word.` });
+    out.push({ title: t('Digitally signed.'), text: tn(doc.signatures.count, 'The document has 1 digital signature; changing it removes it, as in Word.', 'The document has {{n}} digital signatures; changing it removes them, as in Word.') });
   }
   if (doc.format.macros) {
-    out.push({ title: 'Contains macros.', text: 'Intact never runs them: they are kept in the file as they are. Enable them in Word only if you trust where the file came from.' });
+    out.push({ title: t('Contains macros.'), text: t('Intact never runs them: they are kept in the file as they are. Enable them in Word only if you trust where the file came from.') });
   }
   const w = doc.writeProtection;
   if (w) {
     out.push({
-      title: w.recommended ? 'Read-only recommended.' : 'Password to modify.',
-      text: w.recommended ? 'The author recommends opening it read-only unless you need to change it.' : 'Word asks for a password to save changes to this file; edits can be saved as a copy.',
+      title: w.recommended ? t('Read-only recommended.') : t('Password to modify.'),
+      text: w.recommended ? t('The author recommends opening it read-only unless you need to change it.') : t('Word asks for a password to save changes to this file; edits can be saved as a copy.'),
     });
   }
   return out;
 });
-const lockText = computed(() => ({
-  readOnly: 'Opened read-only.',
-  comments: 'You can add and answer comments; the text is read-only.',
-  forms: 'You can fill in its fields; the rest is read-only.',
-  trackedChanges: 'Your edits are tracked, and tracked changes can’t be accepted or rejected.',
-}[lockMode.value] || ''));
+const LOCK_TEXT = {
+  readOnly: msg('Opened read-only.'),
+  comments: msg('You can add and answer comments; the text is read-only.'),
+  forms: msg('You can fill in its fields; the rest is read-only.'),
+  trackedChanges: msg('Your edits are tracked, and tracked changes can’t be accepted or rejected.'),
+};
+const lockText = computed(() => (LOCK_TEXT[lockMode.value] ? t(LOCK_TEXT[lockMode.value]) : ''));
 const unlockedText = computed(() => [
-  'Editing anyway.',
-  doc.protection && 'The restriction stays in the file you download, so Word still applies it.',
-  doc.signatures && 'If you change anything, the downloaded file has no signature.',
+  t('Editing anyway.'),
+  doc.protection && t('The restriction stays in the file you download, so Word still applies it.'),
+  doc.signatures && t('If you change anything, the downloaded file has no signature.'),
 ].filter(Boolean).join(' '));
 /** Why the document can't be changed here, for the status bar and tooltips. */
 const lockMessage = computed(() => {
-  const why = doc.protection && doc.protection.mode === lockMode.value
-    ? `Restrict Editing in Word allows ${{ readOnly: 'no changes', comments: 'comments only', forms: 'filling in forms only', trackedChanges: 'tracked changes only' }[lockMode.value]}`
-    : doc.signatures ? 'the document is digitally signed' : 'the author recommends opening it read-only';
-  return lockMode.value === 'trackedChanges' ? `${why}` : `${why} – choose Edit anyway above to change it`;
+  const restricted = doc.protection && doc.protection.mode === lockMode.value;
+  if (lockMode.value === 'trackedChanges') return t('Restrict Editing in Word allows {{what}}', { what: t('tracked changes only') });
+  if (restricted) return t('Restrict Editing in Word allows {{what}} – choose Edit anyway above to change it', { what: lockMode.value === 'readOnly' ? t('no changes') : t(PROTECTION_ALLOWS[lockMode.value]) });
+  return doc.signatures ? t('the document is digitally signed – choose Edit anyway above to change it') : t('the author recommends opening it read-only – choose Edit anyway above to change it');
 });
 
 // ------------------------------------------------------------------ sensitivity label
@@ -1524,21 +1532,26 @@ const lockMessage = computed(() => {
 const labelChip = computed(() => {
   const { label, marking } = doc.properties || {};
   if (label) {
-    const how = { privileged: 'chosen by a person', standard: 'applied by default or automatically' }[(label.method || '').toLowerCase()];
+    const how = { privileged: msg('chosen by a person'), standard: msg('applied by default or automatically') }[(label.method || '').toLowerCase()];
     const when = label.date && !Number.isNaN(Date.parse(label.date)) ? formatDate(new Date(label.date), { dateStyle: 'medium' }) : '';
-    const marks = label.markings.filter((m) => m !== 'encryption');
+    const MARKS = { header: msg('header'), footer: msg('footer'), watermark: msg('watermark') };
+    const marks = label.markings.filter((m) => m !== 'encryption').map((m) => t(MARKS[m] || m));
+    const name = label.name || t('set (its name isn’t stored in the file)');
+    let first;
+    if (how && when) first = t('Sensitivity label: {{name}} – {{how}}, on {{when}}.', { name, how: t(how), when });
+    else if (how) first = t('Sensitivity label: {{name}} – {{how}}.', { name, how: t(how) });
+    else if (when) first = t('Sensitivity label: {{name}} – on {{when}}.', { name, when });
+    else first = t('Sensitivity label: {{name}}.', { name });
     return {
-      text: label.name || 'Sensitivity label',
+      text: label.name || t('Sensitivity label'),
       title: [
-        `Sensitivity label: ${label.name || 'set (its name isn’t stored in the file)'}`,
-        how || when ? ` – ${[how, when && `on ${when}`].filter(Boolean).join(', ')}` : '',
-        '.',
-        marks.length ? ` In Office it marks the document with a ${marks.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '',
-        ' Intact keeps the label as it is: change it in Word.',
-      ].join(''),
+        first,
+        marks.length ? t('In Office it marks the document with a {{marks}}.', { marks: formatList(marks) }) : '',
+        t('Intact keeps the label as it is: change it in Word.'),
+      ].filter(Boolean).join(' '),
     };
   }
-  if (marking) return { text: marking.value, title: `Classification (${marking.name}): ${marking.value}. Intact keeps it as it is: change it in Word.` };
+  if (marking) return { text: marking.value, title: t('Classification ({{name}}): {{value}}. Intact keeps it as it is: change it in Word.', { name: marking.name, value: marking.value }) };
   return null;
 });
 
@@ -1762,7 +1775,7 @@ function deleteAllComments() {
   undoStack.commit();
   markDirty();
   refreshComments();
-  message.value = `Removed ${count(ids.length, 'comment')} and their replies – Undo (Ctrl+Z) brings them back`;
+  message.value = tn(ids.length, 'Removed 1 comment and its replies – Undo (Ctrl+Z) brings them back', 'Removed {{n}} comments and their replies – Undo (Ctrl+Z) brings them back');
 }
 
 /** Removes the hidden text that can be changed here, as one undoable step; not tracked, as in Word's Document Inspector. */
@@ -1775,7 +1788,7 @@ function removeHiddenText() {
   undoStack.commit();
   markDirty();
   countWords();
-  message.value = `Removed hidden text${tracking.value ? ' (not tracked)' : ''} – Undo (Ctrl+Z) brings it back`;
+  message.value = tracking.value ? t('Removed hidden text (not tracked) – Undo (Ctrl+Z) brings it back') : t('Removed hidden text – Undo (Ctrl+Z) brings it back');
 }
 
 /** An action from "Before you release" in the review; the review then shows the document as it is now. */
@@ -1838,10 +1851,16 @@ async function setPersonalDefault(on) {
 
 function explainLock() {
   if (markup.value === 'original' && !['readOnly', 'comments', 'forms'].includes(lockMode.value)) {
-    message.value = 'Showing the original, before the tracked changes: choose All markup (Review) to edit';
+    message.value = t('Showing the original, before the tracked changes: choose All markup (Review) to edit');
     return;
   }
-  message.value = `${{ readOnly: 'Read-only', comments: 'Only comments can be added', forms: 'Only the fields can be filled in', trackedChanges: 'Only tracked changes' }[lockMode.value]}: ${lockMessage.value}`;
+  const why = lockMessage.value;
+  message.value = {
+    readOnly: () => t('Read-only: {{why}}', { why }),
+    comments: () => t('Only comments can be added: {{why}}', { why }),
+    forms: () => t('Only the fields can be filled in: {{why}}', { why }),
+    trackedChanges: () => t('Only tracked changes: {{why}}', { why }),
+  }[lockMode.value]();
 }
 
 const LOCK_HOSTS = '[contenteditable="true"], [data-locked-host]';
@@ -1894,13 +1913,13 @@ function withHostsUnlocked(read) {
 
 function editAnyway() {
   const what = [
-    doc.protection && `Word restricts editing of this document (${PROTECTION_LABELS[doc.protection.mode]}). Editing it here goes around that restriction: do so only if you are allowed to. The restriction stays in the file, so Word still applies it.`,
-    doc.signatures && `Changing the document removes its ${doc.signatures.count === 1 ? 'digital signature' : `${doc.signatures.count} digital signatures`} from the file you download, as editing a signed document in Word does: ${doc.signatures.count === 1 ? 'it' : 'they'} would no longer match it.`,
+    doc.protection && t('Word restricts editing of this document ({{mode}}). Editing it here goes around that restriction: do so only if you are allowed to. The restriction stays in the file, so Word still applies it.', { mode: t(PROTECTION_LABELS[doc.protection.mode]) }),
+    doc.signatures && tn(doc.signatures.count, 'Changing the document removes its digital signature from the file you download, as editing a signed document in Word does: it would no longer match it.', 'Changing the document removes its {{n}} digital signatures from the file you download, as editing a signed document in Word does: they would no longer match it.'),
   ].filter(Boolean);
-  if (what.length && !window.confirm(`${what.join('\n\n')}\n\nEdit anyway?`)) return;
+  if (what.length && !window.confirm(`${what.join('\n\n')}\n\n${t('Edit anyway?')}`)) return;
   unlocked.value = true;
   applyLock(false);
-  message.value = 'Editing anyway';
+  message.value = t('Editing anyway');
   page.value.focus();
 }
 const findBar = ref(null);
@@ -1912,10 +1931,10 @@ let undoStack = null;
 
 const BLOCK_SELECTOR = 'p,h1,h2,h3,h4,h5,h6,li';
 const aligns = [
-  { value: 'left', label: 'Align left', title: 'Align left (Ctrl+L)', icon: 'M2 3h12M2 6.5h8M2 10h12M2 13.5h8' },
-  { value: 'center', label: 'Center', title: 'Center (Ctrl+E)', icon: 'M2 3h12M4 6.5h8M2 10h12M4 13.5h8' },
-  { value: 'right', label: 'Align right', title: 'Align right (Ctrl+R)', icon: 'M2 3h12M6 6.5h8M2 10h12M6 13.5h8' },
-  { value: 'justify', label: 'Justify', title: 'Justify (Ctrl+J)', icon: 'M2 3h12M2 6.5h12M2 10h12M2 13.5h12' },
+  { value: 'left', label: msg('Align left'), title: msg('Align left (Ctrl+L)'), icon: 'M2 3h12M2 6.5h8M2 10h12M2 13.5h8' },
+  { value: 'center', label: msg('Center'), title: msg('Center (Ctrl+E)'), icon: 'M2 3h12M4 6.5h8M2 10h12M4 13.5h8' },
+  { value: 'right', label: msg('Align right'), title: msg('Align right (Ctrl+R)'), icon: 'M2 3h12M6 6.5h8M2 10h12M6 13.5h8' },
+  { value: 'justify', label: msg('Justify'), title: msg('Justify (Ctrl+J)'), icon: 'M2 3h12M2 6.5h12M2 10h12M2 13.5h12' },
 ];
 
 // The sheet is the page: header (in the top margin), the editable body, footer (bottom margin). As in
@@ -2276,13 +2295,15 @@ function togglePageBreaks() {
   try { localStorage.setItem(PAGES_KEY, showPageBreaks.value ? '1' : '0'); } catch { /* this session only */ }
   nextTick(updatePages);
 }
-const pageCountTitle = computed(() => void pageTick.value || `About ${pageCount.value} ${pageCount.value === 1 ? 'page' : 'pages'} on ${paperName()}, worked out from the paper size and margins. Word lays out the pages itself when it opens the file, with its own fonts, so they may break a little differently. Click to ${showPageBreaks.value ? 'hide' : 'show'} where the pages break.`);
+const pageCountTitle = computed(() => void pageTick.value || (showPageBreaks.value
+  ? tn(pageCount.value, 'About 1 page on {{paper}}, worked out from the paper size and margins. Word lays out the pages itself when it opens the file, with its own fonts, so they may break a little differently. Click to hide where the pages break.', 'About {{n}} pages on {{paper}}, worked out from the paper size and margins. Word lays out the pages itself when it opens the file, with its own fonts, so they may break a little differently. Click to hide where the pages break.', { paper: paperName() })
+  : tn(pageCount.value, 'About 1 page on {{paper}}, worked out from the paper size and margins. Word lays out the pages itself when it opens the file, with its own fonts, so they may break a little differently. Click to show where the pages break.', 'About {{n}} pages on {{paper}}, worked out from the paper size and margins. Word lays out the pages itself when it opens the file, with its own fonts, so they may break a little differently. Click to show where the pages break.', { paper: paperName() })));
 function paperName() {
   const p = doc.page;
   const [w, h] = [p.width, p.minHeight].map((v) => Math.round((v * 25.4) / 96));
   const sizes = { '210x297': 'A4', '216x279': 'Letter', '216x356': 'Legal', '148x210': 'A5', '297x420': 'A3', '184x267': 'Executive', '215x330': 'F4', '216x330': 'Folio' };
   const name = sizes[`${Math.min(w, h)}x${Math.max(w, h)}`];
-  return name ? `${name} paper` : `${w} × ${h} mm paper`;
+  return name ? t('{{name}} paper', { name }) : t('{{w}} × {{h}} mm paper', { w, h });
 }
 onMounted(() => {
   pagesObserver = new MutationObserver(() => schedulePages());
@@ -2367,7 +2388,7 @@ onBeforeUnmount(() => {
 });
 
 onBeforeRouteLeave(() => {
-  if (dirty.value && !window.confirm('You have unsaved changes. Leave without downloading? They will be discarded.')) return false;
+  if (dirty.value && !window.confirm(t('You have unsaved changes. Leave without downloading? They will be discarded.'))) return false;
   discardDraft(); // leaving on purpose: nothing to bring back
   return true;
 });
@@ -2490,7 +2511,7 @@ onBeforeUnmount(() => unfitPictures?.());
 const DRAFT_DELAY = 1500;
 const draftId = (doc.draftId ||= newDraftId());
 const draftKept = ref(false);
-const draftTitle = `Your unsaved changes are kept in this browser, on this device only, so a reload, a crash or a closed tab doesn’t lose them. The copy goes when you download or close the document, and after ${Math.round(MAX_AGE / 86400000)} days.`;
+const draftTitle = computed(() => t('Your unsaved changes are kept in this browser, on this device only, so a reload, a crash or a closed tab doesn’t lose them. The copy goes when you download or close the document, and after {{n}} days.', { n: Math.round(MAX_AGE / 86400000) }));
 let draftTimer = 0;
 let drafting = null; // the draft being written
 let composing = false; // IME input: the page is left alone until it ends
@@ -2552,7 +2573,7 @@ onMounted(() => {
   page.value.addEventListener('compositionend', () => { composing = false; });
   if (doc.restoredFrom) {
     const when = formatDate(new Date(doc.restoredFrom.savedAt), { dateStyle: 'medium', timeStyle: 'short' });
-    message.value = `Restored your unsaved changes from ${when}`;
+    message.value = t('Restored your unsaved changes from {{when}}', { when });
     draftKept.value = true;
   }
 });
@@ -2733,7 +2754,7 @@ function inPlainField() {
   const range = selectionInPage();
   const box = range && (controlAt(range.startContainer, page.value)?.querySelector(':scope > [data-plain]')
     || (!range.collapsed && [...page.value.querySelectorAll('.sdt > [data-plain]')].find((b) => range.intersectsNode(b))));
-  if (box) message.value = 'Plain text fields can’t be formatted';
+  if (box) message.value = t('Plain text fields can’t be formatted');
   return !!box;
 }
 
@@ -2926,7 +2947,7 @@ function changeLevel(delta) {
   changeLists((blocks) => {
     const items = blocks.map((b) => [b, doc.listOf(b)]).filter(([, l]) => l && doc.hasListLevel(l.numId, l.ilvl + delta));
     if (!items.length) {
-      if (delta > 0 && blocks.some((b) => doc.listOf(b))) message.value = 'This list has no further levels';
+      if (delta > 0 && blocks.some((b) => doc.listOf(b))) message.value = t('This list has no further levels');
       return false;
     }
     items.forEach(([b, l]) => doc.setList(b, l.numId, l.ilvl + delta));
@@ -3153,7 +3174,7 @@ function onInput(e) {
   if (e?.inputType?.startsWith('format') && !ownFormatting) noteUntrackedFormatting();
   // Typing in a citation or bibliography from Zotero, EndNote or Mendeley: say it will be rewritten.
   const ref = range && (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest('.field[data-ref-manager]');
-  if (ref) message.value = `${ref.dataset.refManager}: ${ref.dataset.refManager.split(' ')[0]} replaces this text when it refreshes in Word – change it there instead`;
+  if (ref) message.value = t('{{manager}}: {{name}} replaces this text when it refreshes in Word – change it there instead', { manager: ref.dataset.refManager, name: ref.dataset.refManager.split(' ')[0] });
 }
 
 /** Moves text typed directly into the page into the paragraph after it (or a new one), caret after it. */
@@ -3393,7 +3414,31 @@ function cellAtColumn(row, col) {
   }) || cells[cells.length - 1] || null;
 }
 
-const plural = (n, one, many = `${one}s`) => (n === 1 ? one : `${n} ${many}`);
+
+// Why the document (src/docx) refused a change, in English: shown in the interface's language.
+msg('There is no cell to split here'); msg('The cell is too narrow to split into that many columns'); msg('This table has no rows to copy');
+msg('The rows hold tracked changes: accept or reject them first, or turn on Track changes'); msg('A row is already a tracked change: accept or reject it first');
+msg('No cell lies wholly in these columns: nothing to delete'); msg('These columns hold a tracked column change: accept or reject it first');
+msg('Cells in these columns hold tracked changes: accept or reject them first'); msg('This table can’t be changed here: change it in Word');
+msg('These cells can’t be merged: select a rectangle of cells'); msg('Select the cells to merge: more than one');
+msg('These cells are a tracked change: accept or reject it first');
+msg('A cell to merge is a field that can’t be changed here (locked, linked to data, or not a text field): merge it in Word');
+msg('These cells hold tracked changes: accept or reject them first'); msg('This cell is a tracked change: accept or reject it first');
+msg('The table holds tracked changes: accept or reject them first, or turn on Track changes');
+function reasonText(reason) {
+  let m;
+  if ((m = /^This cell is merged across (\d+) rows: split it into 1 or \d+ rows$/.exec(reason))) return t('This cell is merged across {{n}} rows: split it into 1 or {{n}} rows', { n: Number(m[1]) });
+  if ((m = /^(“.*”|This file) isn’t a picture Word shows everywhere: insert a PNG, JPEG, GIF, BMP or SVG picture$/.exec(reason))) {
+    return m[1] === 'This file' ? t('This file isn’t a picture Word shows everywhere: insert a PNG, JPEG, GIF, BMP or SVG picture')
+      : t('{{name}} isn’t a picture Word shows everywhere: insert a PNG, JPEG, GIF, BMP or SVG picture', { name: quoted(m[1].slice(1, -1)) });
+  }
+  if ((m = /^(“.*”|This picture) couldn’t be read( \(an SVG needs a width and height, or a viewBox\))?$/.exec(reason))) {
+    const name = m[1] === 'This picture' ? null : quoted(m[1].slice(1, -1));
+    if (m[2]) return name ? t('{{name}} couldn’t be read (an SVG needs a width and height, or a viewBox)', { name }) : t('This picture couldn’t be read (an SVG needs a width and height, or a viewBox)');
+    return name ? t('{{name}} couldn’t be read', { name }) : t('This picture couldn’t be read');
+  }
+  return t(reason);
+}
 
 /** Insert or delete rows, columns or the table, from the Table layout menu (as Word's Layout tab). */
 function tableAction(kind) {
@@ -3402,7 +3447,7 @@ function tableAction(kind) {
   refocus();
   const sel = before?.cell.isConnected ? before : tableSelection();
   if (!sel) {
-    message.value = 'Click in a table first';
+    message.value = t('Click in a table first');
     return;
   }
   const locked = readOnlyAt(sel.cell, page.value);
@@ -3423,15 +3468,17 @@ function tableAction(kind) {
     const below = kind === 'rowsBelow';
     res = doc.insertTableRows(table, below ? r1 : r0, rowCount, below, tracked);
     focus = res.rows && cellAtColumn(res.rows[0], c0);
-    done = `${rowCount === 1 ? 'Row' : `${rowCount} rows`} inserted ${below ? 'below' : 'above'}`;
+    done = below ? tn(rowCount, 'Row inserted below', '{{n}} rows inserted below') : tn(rowCount, 'Row inserted above', '{{n}} rows inserted above');
   } else if (kind === 'columnsLeft' || kind === 'columnsRight') {
     const right = kind === 'columnsRight';
     res = doc.insertTableColumns(table, c0, colCount, sel.newCols, right, tracked);
     if (!res.reason) focus = cellAtColumn(row, right ? c1 + 1 : c0);
-    done = `${sel.newCols === 1 ? 'Column' : `${sel.newCols} columns`} inserted to the ${right ? 'right' : 'left'}${tracked ? ' (tracked)' : ''}`;
+    done = right
+      ? (tracked ? tn(sel.newCols, 'Column inserted to the right (tracked)', '{{n}} columns inserted to the right (tracked)') : tn(sel.newCols, 'Column inserted to the right', '{{n}} columns inserted to the right'))
+      : (tracked ? tn(sel.newCols, 'Column inserted to the left (tracked)', '{{n}} columns inserted to the left (tracked)') : tn(sel.newCols, 'Column inserted to the left', '{{n}} columns inserted to the left'));
   } else if (kind === 'deleteRows') {
     res = doc.deleteTableRows(table, r0, r1, tracked);
-    done = tracked ? `${plural(rowCount, 'Row', 'rows')} marked as deleted (tracked)` : `${plural(rowCount, 'Row', 'rows')} deleted – Undo (Ctrl+Z) brings ${rowCount === 1 ? 'it' : 'them'} back`;
+    done = tracked ? tn(rowCount, 'Row marked as deleted (tracked)', '{{n}} rows marked as deleted (tracked)') : tn(rowCount, 'Row deleted – Undo (Ctrl+Z) brings it back', '{{n}} rows deleted – Undo (Ctrl+Z) brings them back');
     if (!res.reason && !res.removed) {
       const rows = doc.tableRows(table);
       focus = row.isConnected ? cellAtColumn(row, c0) : rows[Math.min(r0, rows.length - 1)] && cellAtColumn(rows[Math.min(r0, rows.length - 1)], c0);
@@ -3439,24 +3486,24 @@ function tableAction(kind) {
   } else if (kind === 'deleteColumns') {
     res = doc.deleteTableColumns(table, c0, c1, tracked);
     done = tracked && !res.removed && table.querySelector('td[data-rev-cell="del"]')
-      ? `${plural(colCount, 'Column', 'columns')} marked as deleted (tracked)`
-      : `${plural(colCount, 'Column', 'columns')} deleted – Undo (Ctrl+Z) brings ${colCount === 1 ? 'it' : 'them'} back`;
+      ? tn(colCount, 'Column marked as deleted (tracked)', '{{n}} columns marked as deleted (tracked)')
+      : tn(colCount, 'Column deleted – Undo (Ctrl+Z) brings it back', '{{n}} columns deleted – Undo (Ctrl+Z) brings them back');
     if (!res.reason && !res.removed && row.isConnected) focus = cellAtColumn(row, Math.max(0, c0 - 1));
   } else if (kind === 'merge') {
     res = doc.mergeTableCells(table, sel.rows, sel.cols, tracked);
     if (res.cell) focus = res.cell;
-    done = tracked ? 'Cells merged (tracked)' : 'Cells merged';
+    done = tracked ? t('Cells merged (tracked)') : t('Cells merged');
   } else if (kind === 'split') {
     const { cols, rows } = splitDialog;
     res = doc.splitTableCell(table, cell, cols, rows, tracked);
     focus = cell.isConnected ? cell : null;
-    done = `Cell split into ${cols} × ${rows}${tracked ? ' (tracked)' : ''}`;
+    done = tracked ? t('Cell split into {{cols}} × {{rows}} (tracked)', { cols, rows }) : t('Cell split into {{cols}} × {{rows}}', { cols, rows });
   } else if (kind === 'deleteTable') {
     res = doc.deleteTable(table, tracked);
-    done = tracked ? 'Table marked as deleted (tracked)' : 'Table deleted – Undo (Ctrl+Z) brings it back';
+    done = tracked ? t('Table marked as deleted (tracked)') : t('Table deleted – Undo (Ctrl+Z) brings it back');
   }
   if (res.reason) {
-    message.value = res.reason;
+    message.value = reasonText(res.reason);
     return;
   }
   if (res.removed) {
@@ -3483,10 +3530,10 @@ function tableAction(kind) {
 
 // Word's Borders button's most used choices, for the selected cells as a block.
 const BORDER_CHOICES = [
-  { value: 'all', label: 'All borders', title: 'All borders: a line around every selected cell', icon: 'M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11' },
-  { value: 'outside', label: 'Outside borders', title: 'Outside borders: a line around the selected cells as a block', icon: 'M2.5 2.5h11v11h-11z' },
-  { value: 'bottom', label: 'Bottom border', title: 'Bottom border: a line under the selected cells (a heading row, a total)', icon: 'M2.5 13.5h11' },
-  { value: 'none', label: 'No border', title: 'No border: no lines around the selected cells, not even the table style’s', icon: '' },
+  { value: 'all', label: msg('All borders'), title: msg('All borders: a line around every selected cell'), icon: 'M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11' },
+  { value: 'outside', label: msg('Outside borders'), title: msg('Outside borders: a line around the selected cells as a block'), icon: 'M2.5 2.5h11v11h-11z' },
+  { value: 'bottom', label: msg('Bottom border'), title: msg('Bottom border: a line under the selected cells (a heading row, a total)'), icon: 'M2.5 13.5h11' },
+  { value: 'none', label: msg('No border'), title: msg('No border: no lines around the selected cells, not even the table style’s'), icon: '' },
 ];
 const cellFormat = reactive({ open: false, x: 0, y: 0, sel: null });
 const cellFormatEl = ref(null);
@@ -3502,8 +3549,8 @@ const shadingChoices = computed(() => {
   const theme = colorChoices.value.theme;
   return {
     theme: [
-      ...theme.map((c) => ({ hex: tint(c.hex, 0.8), label: `${c.label}, lighter 80%` })),
-      ...theme.map((c) => ({ hex: tint(c.hex, 0.4), label: `${c.label}, lighter 40%` })),
+      ...theme.map((c) => ({ hex: tint(c.hex, 0.8), label: c.label, lighter: 80 })),
+      ...theme.map((c) => ({ hex: tint(c.hex, 0.4), label: c.label, lighter: 40 })),
       ...theme,
     ],
     used: colorChoices.value.used,
@@ -3514,7 +3561,7 @@ function openCellFormat() {
   const sel = tableSelection();
   tableMenu.open = false;
   if (!sel) {
-    message.value = 'Click in a table first';
+    message.value = t('Click in a table first');
     return;
   }
   loadChoices();
@@ -3538,7 +3585,7 @@ function formatCells(kind, value) {
   cellFormat.open = false;
   refocus();
   if (!sel) {
-    message.value = 'Click in a table first';
+    message.value = t('Click in a table first');
     return;
   }
   const locked = readOnlyAt(sel.cell, page.value);
@@ -3550,7 +3597,7 @@ function formatCells(kind, value) {
   undoStack.flush();
   const res = doc.formatTableCells(sel.table, sel.rows, sel.cols, kind, value, tracked);
   if (res.reason) {
-    message.value = res.reason;
+    message.value = reasonText(res.reason);
     return;
   }
   // The selection stays as it was (its cells are kept), as Word keeps it, for the next choice.
@@ -3566,11 +3613,11 @@ function formatCells(kind, value) {
   markDirty();
   refreshChanges();
   onSelectionChange();
-  const cells = sel.multi ? 'the selected cells' : 'the cell';
-  message.value = (kind === 'shading'
-    ? (value ? `Shading #${value} on ${cells}` : `Shading taken off ${cells}`)
-    : { all: `All borders on ${cells}`, outside: `Outside borders on ${cells}`, bottom: `Bottom border on ${cells}`, none: `No borders on ${cells}` }[value])
-    + (tracked ? ' (tracked)' : '');
+  const cells = sel.multi ? t('the selected cells') : t('the cell');
+  const done = kind === 'shading'
+    ? (value ? t('Shading #{{value}} on {{cells}}', { value, cells }) : t('Shading taken off {{cells}}', { cells }))
+    : t({ all: msg('All borders on {{cells}}'), outside: msg('Outside borders on {{cells}}'), bottom: msg('Bottom border on {{cells}}'), none: msg('No borders on {{cells}}') }[value], { cells });
+  message.value = tracked ? t('{{done}} (tracked)', { done }) : done;
 }
 
 const splitDialog = reactive({ open: false, x: 0, y: 0, cols: 2, rows: 1 });
@@ -3620,7 +3667,7 @@ function toggleSpacingMenu() {
   if (spacingMenu.open) return closeSpacingMenu();
   const [block] = selectedParagraphs();
   if (!block) {
-    message.value = 'Click in a paragraph first';
+    message.value = t('Click in a paragraph first');
     return;
   }
   const f = doc.paragraphFormat(block);
@@ -3717,8 +3764,8 @@ const paraDialog = reactive({
 });
 let paraInitialTabs = '[]';
 // Word's Tabs dialog: alignments and leaders, as w:tab writes them.
-const TAB_ALIGNS = { left: 'Left', center: 'Centre', right: 'Right', decimal: 'Decimal', bar: 'Bar' };
-const TAB_LEADERS = { none: { label: 'None' }, dot: { label: '……… dots' }, hyphen: { label: '-------- dashes' }, underscore: { label: '_____ line' } };
+const TAB_ALIGNS = { left: msg('Left'), center: msg('Centre'), right: msg('Right'), decimal: msg('Decimal'), bar: msg('Bar') };
+const TAB_LEADERS = { none: { label: msg('None') }, dot: { label: msg('……… dots') }, hyphen: { label: msg('-------- dashes') }, underscore: { label: msg('_____ line') } };
 const MAX_TAB = 31680; // Word's furthest tab stop: 22 inches
 const formatLength = (twips) => String(fromTwips(twips, paraDialog.unit));
 
@@ -3733,12 +3780,12 @@ function addTabStop() {
   paraDialog.tabError = '';
   const at = Number(paraDialog.tabPos);
   if (paraDialog.tabPos === '' || !Number.isFinite(at) || at < 0) {
-    paraDialog.tabError = `Type where the tab stop goes, in ${UNIT_NAMES[paraDialog.unit]} from the left margin`;
+    paraDialog.tabError = paraDialog.unit === 'in' ? t('Type where the tab stop goes, in inches from the left margin') : t('Type where the tab stop goes, in centimetres from the left margin');
     return;
   }
   const pos = toTwips(at, paraDialog.unit);
   if (pos > MAX_TAB) {
-    paraDialog.tabError = `A tab stop can be at most ${formatLength(MAX_TAB)} ${paraDialog.unit} from the margin`;
+    paraDialog.tabError = t('A tab stop can be at most {{length}} {{unit}} from the margin', { length: formatLength(MAX_TAB), unit: paraDialog.unit });
     return;
   }
   const stop = { pos, align: paraDialog.tabAlign, leader: paraDialog.tabLeader };
@@ -3914,16 +3961,16 @@ function insertTable(rows, cols) {
   cols = Math.min(MAX_COLS, Math.max(1, Math.floor(Number(cols) || 1)));
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text where the table should go';
+    message.value = t('Click in the text where the table should go');
     return;
   }
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
   if (controlAt(range.startContainer, page.value)) {
-    message.value = 'A table can’t go in a field';
+    message.value = t('A table can’t go in a field');
     return;
   }
-  if (refuseInNote(range, 'A table')) return;
+  if (refuseInNote(range, msg('a table'))) return;
   const tracked = trackedBy(range.startContainer);
   undoStack.flush();
   range.collapse(true);
@@ -3945,7 +3992,7 @@ function insertTable(rows, cols) {
   markDirty();
   refreshChanges();
   onSelectionChange();
-  message.value = `Table inserted: ${cols} × ${rows}${tracked ? ' (tracked)' : ''}`;
+  message.value = tracked ? t('Table inserted: {{cols}} × {{rows}} (tracked)', { cols, rows }) : t('Table inserted: {{cols}} × {{rows}}', { cols, rows });
 }
 
 // ------------------------------------------------------------------ inserting pictures
@@ -3963,14 +4010,14 @@ function openSignature() {
   restoreSelection();
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text where your signature should go, or select the line to sign on';
+    message.value = t('Click in the text where your signature should go, or select the line to sign on');
     return;
   }
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
-  if (refuseInNote(range, 'A signature')) return;
+  if (refuseInNote(range, msg('a signature'))) return;
   if (controlAt(range.startContainer, page.value) || formTextAt(range.startContainer)) {
-    message.value = 'A signature can’t go in a field: put the caret after it';
+    message.value = t('A signature can’t go in a field: put the caret after it');
     return;
   }
   signatureRange = range.cloneRange();
@@ -4026,7 +4073,7 @@ function toggleInsertMenu() {
   restoreSelection();
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text where the check box or date should go';
+    message.value = t('Click in the text where the check box or date should go');
     return;
   }
   insertRange = range.cloneRange();
@@ -4074,7 +4121,7 @@ function insertDate({ text, picture }) {
   if (locked) return explainReadOnly(locked, true);
   const field = dateUpdates.value;
   if (field && inField(range.startContainer)) {
-    message.value = 'A date that updates can’t go inside a field: put the caret after it';
+    message.value = t('A date that updates can’t go inside a field: put the caret after it');
     return;
   }
   if (field && !range.collapsed && refuseRemoving([range])) return;
@@ -4093,7 +4140,7 @@ function insertDate({ text, picture }) {
   }
   undoStack.commit();
   markDirty();
-  message.value = field ? `Date inserted: ${text} – Word updates it to the day it opens the file` : `Date inserted: ${text}`;
+  message.value = field ? t('Date inserted: {{text}} – Word updates it to the day it opens the file', { text }) : t('Date inserted: {{text}}', { text });
 }
 
 /**
@@ -4107,9 +4154,9 @@ function insertCheckbox() {
   if (!range) return;
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
-  if (refuseInNote(range, 'A check box')) return;
+  if (refuseInNote(range, msg('a check box'))) return;
   if (controlAt(range.startContainer, page.value) || formTextAt(range.startContainer)) {
-    message.value = 'A check box can’t go in a field: put the caret after it';
+    message.value = t('A check box can’t go in a field: put the caret after it');
     return;
   }
   if (!range.collapsed && refuseRemoving([range])) return;
@@ -4125,7 +4172,7 @@ function insertCheckbox() {
   undoStack.commit();
   markDirty();
   refreshChanges();
-  message.value = `Check box inserted${tracked ? ' (tracked)' : ''} – click it to tick it`;
+  message.value = tracked ? t('Check box inserted (tracked) – click it to tick it') : t('Check box inserted – click it to tick it');
 }
 
 // ------------------------------------------------------------------ references: contents, captions, citations
@@ -4135,7 +4182,7 @@ const refDialog = ref(null); // 'equation' | 'citation' | 'caption' | 'xref' | '
 const captionInfo = reactive({ counts: {}, target: 'the paragraph', table: false });
 const xrefTargets = ref({});
 let xrefEls = {}; // what each cross-reference target is in the page: { Heading: [{ block }], Figure: [{ block, field }] }
-const capitalized = (t) => t[0].toUpperCase() + t.slice(1);
+const capitalized = (text) => text[0].toUpperCase() + text.slice(1);
 
 function openRefDialog(kind) {
   closeInsertMenu();
@@ -4162,7 +4209,7 @@ function insertSpot(what, { block: asBlock = false } = {}) {
   refocusAt(insertRange);
   const range = selectionInPage();
   if (!range) {
-    message.value = `Click in the text where ${what} should go`;
+    message.value = t('Click in the text where {{what}} should go', { what: t(what) });
     return null;
   }
   const locked = readOnlySelection();
@@ -4170,19 +4217,19 @@ function insertSpot(what, { block: asBlock = false } = {}) {
     explainReadOnly(locked, true);
     return null;
   }
-  if (refuseInNote(range, capitalized(what))) return null;
+  if (refuseInNote(range, what)) return null;
   if (inField(range.startContainer) || controlAt(range.startContainer, page.value) || formTextAt(range.startContainer)) {
-    message.value = `${capitalized(what)} can’t go in a field: put the caret after it`;
+    message.value = capitalized(t('{{what}} can’t go in a field: put the caret after it', { what: t(what) }));
     return null;
   }
   if (!asBlock) return range;
   const block = closestBlock(range.startContainer);
   if (!block || block.parentElement !== page.value) {
-    message.value = `${capitalized(what)} goes in the text itself: not in a table, header, footer or text box`;
+    message.value = capitalized(t('{{what}} goes in the text itself: not in a table, header, footer or text box', { what: t(what) }));
     return null;
   }
   if (trackedBy(range.startContainer)) {
-    message.value = `${capitalized(what)} can’t be tracked here: turn off Track changes to insert it`;
+    message.value = capitalized(t('{{what}} can’t be tracked here: turn off Track changes to insert it', { what: t(what) }));
     return null;
   }
   return { range, block };
@@ -4233,16 +4280,16 @@ function finishInsert(said) {
  */
 function insertTableOfContents() {
   closeInsertMenu();
-  const spot = insertSpot('a table of contents', { block: true });
+  const spot = insertSpot(msg('a table of contents'), { block: true });
   if (!spot) return;
   undoStack.flush();
   placeBlocks(spot, doc.renderXmlParagraphs(tocXml(doc.styles.ensureBuiltin('tocHeading'))));
   refreshCss();
-  const t = updateFields(doc, page.value, { only: ['TOC'] });
+  const f = updateFields(doc, page.value, { only: ['TOC'] });
   doc.updateFields = true; // page numbers are Word's: it fills them in when it opens the file
-  finishInsert(t.entries
-    ? `Table of contents inserted: ${t.entries} ${t.entries === 1 ? 'heading' : 'headings'} – Word fills in the page numbers when it opens the file; Update (F9) adds headings written later`
-    : 'Table of contents inserted: no headings yet – give paragraphs a heading style, then Update (F9)');
+  finishInsert(f.entries
+    ? tn(f.entries, 'Table of contents inserted: 1 heading – Word fills in the page numbers when it opens the file; Update (F9) adds headings written later', 'Table of contents inserted: {{n}} headings – Word fills in the page numbers when it opens the file; Update (F9) adds headings written later')
+    : t('Table of contents inserted: no headings yet – give paragraphs a heading style, then Update (F9)'));
 }
 
 /**
@@ -4252,18 +4299,20 @@ function insertTableOfContents() {
  */
 function insertTableOfFigures(label) {
   closeInsertMenu();
-  const what = label === 'Table' ? 'a list of tables' : 'a list of figures';
+  const what = label === 'Table' ? msg('a list of tables') : msg('a list of figures');
   const spot = insertSpot(what, { block: true });
   if (!spot) return;
   undoStack.flush();
   placeBlocks(spot, doc.renderXmlParagraphs(tableOfFiguresXml(doc.styles.ensureBuiltin('tocHeading'), label)));
   refreshCss();
-  const t = updateFields(doc, page.value, { only: ['SEQ', 'TOC'] });
+  const f = updateFields(doc, page.value, { only: ['SEQ', 'TOC'] });
   doc.updateFields = true;
-  const kind = label.toLowerCase();
-  finishInsert(t.entries
-    ? `List of ${kind}s inserted: ${t.entries} ${t.entries === 1 ? 'caption' : 'captions'} – Word fills in the page numbers when it opens the file; Update (F9) adds captions written later`
-    : `List of ${kind}s inserted: no ${kind} captions yet – add them with Caption…, then Update (F9)`);
+  const tables = label === 'Table';
+  finishInsert(f.entries
+    ? (tables
+      ? tn(f.entries, 'List of tables inserted: 1 caption – Word fills in the page numbers when it opens the file; Update (F9) adds captions written later', 'List of tables inserted: {{n}} captions – Word fills in the page numbers when it opens the file; Update (F9) adds captions written later')
+      : tn(f.entries, 'List of figures inserted: 1 caption – Word fills in the page numbers when it opens the file; Update (F9) adds captions written later', 'List of figures inserted: {{n}} captions – Word fills in the page numbers when it opens the file; Update (F9) adds captions written later'))
+    : (tables ? t('List of tables inserted: no table captions yet – add them with Caption…, then Update (F9)') : t('List of figures inserted: no figure captions yet – add them with Caption…, then Update (F9)')));
 }
 
 /** The captions in the text, by label: { figure: [{ block, field, label }] } (label as written). */
@@ -4297,7 +4346,7 @@ function openCaption() {
   const range = selectionInPage();
   const anchor = range && captionAnchor(range);
   if (!anchor) {
-    message.value = 'Click in the text, a table or a picture the caption is for';
+    message.value = t('Click in the text, a table or a picture the caption is for');
     return;
   }
   const counts = Object.fromEntries(Object.entries(captionsInText()).map(([k, v]) => [k, v.length]));
@@ -4313,7 +4362,7 @@ function insertCaption({ label, text, position }) {
   const anchor = range && captionAnchor(range);
   if (!anchor) return;
   if (trackedBy(range.startContainer)) {
-    message.value = 'A caption can’t be tracked here: turn off Track changes to insert it';
+    message.value = t('A caption can’t be tracked here: turn off Track changes to insert it');
     return;
   }
   undoStack.flush();
@@ -4323,7 +4372,7 @@ function insertCaption({ label, text, position }) {
   updateFields(doc, page.value, { only: ['SEQ'] }); // its number among the others
   placeCaret(p);
   const n = p.querySelector('span.field')?.textContent || '';
-  finishInsert(`Caption inserted: ${label} ${n} – Update (F9) renumbers captions after one is moved`);
+  finishInsert(t('Caption inserted: {{label}} {{n}} – Update (F9) renumbers captions after one is moved', { label, n }));
 }
 
 /** The headings and captions a cross-reference can point to, for the dialog (and the page's elements, kept). */
@@ -4373,7 +4422,7 @@ function refBookmark(block, upTo = null) {
 function insertCrossRef({ kind, index, as }) {
   refDialog.value = null;
   const target = xrefEls[kind]?.[index];
-  const range = insertSpot('a cross-reference');
+  const range = insertSpot(msg('a cross-reference'));
   if (!range || !(kind === 'Bookmark' ? target?.mark.start.isConnected : target?.block.isConnected)) return;
   undoStack.flush();
   const { block, field } = target;
@@ -4396,7 +4445,7 @@ function insertCrossRef({ kind, index, as }) {
   }
   if (!text) text = name; // an empty bookmark's text: Word shows nothing; something to see and update
   if (!putInline(selectionInPage(), doc.newField(instr, text))) return;
-  finishInsert(`Cross-reference inserted: “${text}” – Update (F9) brings it up to date`);
+  finishInsert(t('Cross-reference inserted: {{text}} – Update (F9) brings it up to date', { text: quoted(text) }));
 }
 
 // ------------------------------------------------------------------ indexes
@@ -4443,7 +4492,7 @@ function putEntry(range, instr) {
  */
 function markIndexEntry({ main, sub, all }) {
   refDialog.value = null;
-  const range = insertSpot('an index entry');
+  const range = insertSpot(msg('an index entry'));
   if (!range) return;
   const instr = xeInstr(main, sub);
   undoStack.flush();
@@ -4468,10 +4517,12 @@ function markIndexEntry({ main, sub, all }) {
     }
   }
   if (!marked) return;
-  const t = updateFields(doc, page.value, { only: ['INDEX'], pageOf: indexPageOf() });
-  if (t.index) doc.updateFields = true;
+  const f = updateFields(doc, page.value, { only: ['INDEX'], pageOf: indexPageOf() });
+  if (f.index) doc.updateFields = true;
   const label = sub ? `${main}: ${sub}` : main;
-  finishInsert(`${marked === 1 ? 'Index entry' : `${marked} index entries`} “${label}” marked${t.index ? ' – the index is up to date' : ' – Insert › Index lists the entries'}`);
+  finishInsert(f.index
+    ? tn(marked, 'Index entry {{label}} marked – the index is up to date', '{{n}} index entries {{label}} marked – the index is up to date', { label: quoted(label) })
+    : tn(marked, 'Index entry {{label}} marked – Insert › Index lists the entries', '{{n}} index entries {{label}} marked – Insert › Index lists the entries', { label: quoted(label) }));
 }
 
 /**
@@ -4481,17 +4532,17 @@ function markIndexEntry({ main, sub, all }) {
  */
 function insertIndex() {
   closeInsertMenu();
-  const spot = insertSpot('an index', { block: true });
+  const spot = insertSpot(msg('an index'), { block: true });
   if (!spot) return;
   undoStack.flush();
   placeBlocks(spot, doc.renderXmlParagraphs(indexXml(doc.styles.ensureBuiltin('h1'))));
   refreshCss();
-  const t = updateFields(doc, page.value, { only: ['INDEX'], pageOf: indexPageOf() });
+  const f = updateFields(doc, page.value, { only: ['INDEX'], pageOf: indexPageOf() });
   refreshCss(); // the Index styles may be new
   doc.updateFields = true;
-  finishInsert(t.indexEntries
-    ? `Index inserted: ${t.indexEntries} ${t.indexEntries === 1 ? 'entry' : 'entries'}, on about the pages shown here – Word works the page numbers out when it opens the file; Update (F9) adds entries marked later`
-    : 'Index inserted: no entries marked yet – mark them with Mark index entry… (Alt+Shift+X), then Update (F9)');
+  finishInsert(f.indexEntries
+    ? tn(f.indexEntries, 'Index inserted: 1 entry, on about the pages shown here – Word works the page numbers out when it opens the file; Update (F9) adds entries marked later', 'Index inserted: {{n}} entries, on about the pages shown here – Word works the page numbers out when it opens the file; Update (F9) adds entries marked later')
+    : t('Index inserted: no entries marked yet – mark them with Mark index entry… (Alt+Shift+X), then Update (F9)'));
 }
 
 // ------------------------------------------------------------------ document properties
@@ -4512,7 +4563,7 @@ function saveProperties({ core, custom, field }) {
   refDialog.value = null;
   let range = null;
   if (field) {
-    range = insertSpot('a field');
+    range = insertSpot(msg('a field'));
     if (!range) return;
   } else refocusAt(insertRange);
   undoStack.flush();
@@ -4528,7 +4579,7 @@ function saveProperties({ core, custom, field }) {
   }
   onInput();
   undoStack.commit();
-  message.value = docproperty ? `Properties saved: ${docproperty} ${docproperty === 1 ? 'field shows' : 'fields show'} them as they now are` : 'Properties saved: they are written into the file when it’s downloaded';
+  message.value = docproperty ? tn(docproperty, 'Properties saved: 1 field shows them as they now are', 'Properties saved: {{n}} fields show them as they now are') : t('Properties saved: they are written into the file when it’s downloaded');
 }
 
 // ------------------------------------------------------------------ bookmarks
@@ -4568,10 +4619,10 @@ function dropBookmark(name) {
  */
 function addBookmark(name) {
   refDialog.value = null;
-  const range = insertSpot('a bookmark');
+  const range = insertSpot(msg('a bookmark'));
   if (!range) return;
   if (!closestBlock(range.startContainer) || !closestBlock(range.endContainer)) {
-    message.value = 'Click in the text, or select some, to mark with a bookmark';
+    message.value = t('Click in the text, or select some, to mark with a bookmark');
     return;
   }
   undoStack.flush();
@@ -4584,7 +4635,7 @@ function addBookmark(name) {
   at.insertNode(end);
   r.collapse(true);
   r.insertNode(start);
-  finishInsert(`Bookmark “${name}” ${moved ? 'moved here' : 'added'}: Cross-reference… can point to it`);
+  finishInsert(moved ? t('Bookmark {{name}} moved here: Cross-reference… can point to it', { name: quoted(name) }) : t('Bookmark {{name}} added: Cross-reference… can point to it', { name: quoted(name) }));
 }
 
 /** Selects bookmark `name`'s text (or puts the caret at it), as Word's Go To. */
@@ -4605,7 +4656,7 @@ function removeBookmark(name) {
   refDialog.value = null;
   undoStack.flush();
   if (!dropBookmark(name)) return;
-  finishInsert(`Bookmark “${name}” deleted: cross-references to it stay as they are until Word updates them`);
+  finishInsert(t('Bookmark {{name}} deleted: cross-references to it stay as they are until Word updates them', { name: quoted(name) }));
   refocusAt(insertRange);
 }
 
@@ -4659,7 +4710,7 @@ function replaceEquation({ xml, changed }) {
   refDialog.value = null;
   if (!changed || !el.isConnected) {
     refocus();
-    message.value = 'Equation unchanged – kept as it was';
+    message.value = t('Equation unchanged – kept as it was');
     return;
   }
   undoStack.flush();
@@ -4680,7 +4731,7 @@ function replaceEquation({ xml, changed }) {
     page.value.focus();
     if (after?.isConnected) window.getSelection().collapse(after.parentNode, [...after.parentNode.childNodes].indexOf(after) + 1);
   }
-  finishInsert('Equation updated – written as Word’s own equation');
+  finishInsert(t('Equation updated – written as Word’s own equation'));
 }
 
 /** Insert Equation: Word's Office Math at the caret, on its own line in an empty paragraph if asked. */
@@ -4690,7 +4741,7 @@ function insertEquation({ xml, display, changed }) {
     return;
   }
   refDialog.value = null;
-  const range = insertSpot('an equation');
+  const range = insertSpot(msg('an equation'));
   if (!range) return;
   undoStack.flush();
   const block = closestBlock(range.startContainer);
@@ -4698,7 +4749,7 @@ function insertEquation({ xml, display, changed }) {
   const math = own ? xml : xml.replace(/^<m:oMathPara>|<\/m:oMathPara>$/g, '');
   if (block && isEmptyBlock(block)) for (const br of block.querySelectorAll('br')) br.remove();
   if (!putInline(selectionInPage() || range, doc.renderXmlRuns(math))) return;
-  finishInsert(`Equation inserted${own ? ' on its own line' : ''} – Word edits it as its own`);
+  finishInsert(own ? t('Equation inserted on its own line – Word edits it as its own') : t('Equation inserted – Word edits it as its own'));
 }
 
 /**
@@ -4711,7 +4762,7 @@ function insertEquation({ xml, display, changed }) {
 const sourceLibrary = ref([]);
 function insertCitation({ picks, page: cited, style }) {
   refDialog.value = null;
-  const range = insertSpot('a citation');
+  const range = insertSpot(msg('a citation'));
   if (!range) return;
   undoStack.flush();
   const restyled = doc.sources.style !== style;
@@ -4722,13 +4773,14 @@ function insertCitation({ picks, page: cited, style }) {
   if (!list.length || list.some((x) => !x) || !putInline(range, doc.renderXmlRuns(citationXml(list, style, cited, citationNumbersIn(doc, page.value))))) return;
   if (restyled || style === 'IEEE' || picks.some((p) => !p.tag)) updateFields(doc, page.value, { only: ['CITATION', 'BIBLIOGRAPHY'] });
   const who = (x) => x.authors[0]?.last || x.corporate || x.title;
-  finishInsert(`Citation inserted: ${list.map(who).join('; ')}${restyled ? ` – citations now in ${style} style` : ''}`);
+  const names = list.map(who).join('; ');
+  finishInsert(restyled ? t('Citation inserted: {{names}} – citations now in {{style}} style', { names, style }) : t('Citation inserted: {{names}}', { names }));
 }
 
 /** Insert Bibliography: the style's heading ("References", "Works Cited") and the document's sources, as Word's gallery inserts it. */
 function insertBibliography() {
   closeInsertMenu();
-  const spot = insertSpot('a bibliography', { block: true });
+  const spot = insertSpot(msg('a bibliography'), { block: true });
   if (!spot) return;
   undoStack.flush();
   const style = citationStyle(doc.sources.style);
@@ -4738,8 +4790,8 @@ function insertBibliography() {
   })));
   const n = doc.sources.list.length;
   finishInsert(n
-    ? `Bibliography inserted: ${n} ${n === 1 ? 'source' : 'sources'} in ${style} style – Update (F9) adds sources cited later`
-    : 'Bibliography inserted: no sources yet – insert citations, then Update (F9)');
+    ? tn(n, 'Bibliography inserted: 1 source in {{style}} style – Update (F9) adds sources cited later', 'Bibliography inserted: {{n}} sources in {{style}} style – Update (F9) adds sources cited later', { style })
+    : t('Bibliography inserted: no sources yet – insert citations, then Update (F9)'));
 }
 
 // ------------------------------------------------------------------ navigation pane
@@ -4802,15 +4854,15 @@ function goToHeading(i) {
 /** Heading `i`'s part, the page's own children from it to the next heading of its level or above: { nodes } or { why }. */
 function headingPart(i) {
   const el = navEls[i];
-  if (!el?.isConnected) return { why: 'the headings changed: try again' };
-  if (el.parentElement !== page.value) return { why: 'it is inside a field, list or other content that is kept as a whole' };
+  if (!el?.isConnected) return { why: t('the headings changed: try again') };
+  if (el.parentElement !== page.value) return { why: t('it is inside a field, list or other content that is kept as a whole') };
   const level = navHeadings.value[i].level;
   const k = navHeadings.value.findIndex((h, j) => j > i && h.level <= level);
   const next = k >= 0 ? navEls[k] : null;
   const nodes = [];
   for (let n = el; n; n = n.nextElementSibling) {
     if (n !== el && (n === next || n.matches('.docx-notes, .docx-hf-band'))) break;
-    if (next && n !== next && n.contains(next)) return { why: 'the next heading is inside content kept as a whole' };
+    if (next && n !== next && n.contains(next)) return { why: t('the next heading is inside content kept as a whole') };
     nodes.push(n);
   }
   return { nodes, end: k };
@@ -4819,7 +4871,7 @@ function headingPart(i) {
 /** Why `nodes` can't be moved without breaking the file, or ''. */
 function unmovable(nodes) {
   if (nodes.some((n) => n.matches('[data-section-end]') || n.querySelector('[data-section-end]'))) {
-    return 'it holds a section break (another page setup): move the text in Word';
+    return t('it holds a section break (another page setup): move the text in Word');
   }
   // Ranges that start and end apart (bookmarks, comments, permissions, tracked moves) and fields:
   // each one in the part must start and end in it.
@@ -4851,11 +4903,11 @@ function unmovable(nodes) {
       if (e.dataset.commentEnd != null && !e.dataset.raw) open.set(`comment:${e.dataset.commentEnd}`, (open.get(`comment:${e.dataset.commentEnd}`) || 0) - 1);
     }
   }
-  if (fields !== 0) return 'a field (a table of contents, an index…) starts on one side of its edge and ends on the other';
+  if (fields !== 0) return t('a field (a table of contents, an index…) starts on one side of its edge and ends on the other');
   const split = [...open].find(([, v]) => v !== 0);
   if (split) {
-    const what = { bookmark: 'a bookmark', comment: 'a comment', perm: 'a part others may edit', moveFrom: 'a tracked move', moveTo: 'a tracked move' }[split[0].split(':')[0]];
-    return `${what} starts on one side of its edge and ends on the other`;
+    const what = { bookmark: msg('a bookmark'), comment: msg('a comment'), perm: msg('a part others may edit'), moveFrom: msg('a tracked move'), moveTo: msg('a tracked move') }[split[0].split(':')[0]];
+    return t('{{what}} starts on one side of its edge and ends on the other', { what: t(what) });
   }
   return '';
 }
@@ -4867,16 +4919,16 @@ function wAttrOf(x, name) {
 
 /** Moves heading `i`'s part so it comes before `before` (a page child; null: after `after`). */
 function moveHeadingPart(i, place, describe, fromKeyboard) {
-  const name = navHeadings.value[i]?.text || 'the heading';
+  const name = quoted(navHeadings.value[i]?.text || t('the heading'));
   if (textLocked.value) return explainLock();
   if (tracking.value) {
-    message.value = `“${name}” wasn’t moved: moving text isn’t tracked here – turn off Track Changes to move it, or cut and paste it`;
+    message.value = t('{{name}} wasn’t moved: moving text isn’t tracked here – turn off Track Changes to move it, or cut and paste it', { name });
     return;
   }
   const part = headingPart(i);
   const why = part.why || unmovable(part.nodes);
   if (why) {
-    message.value = `“${name}” can’t be moved here: ${why}`;
+    message.value = t('{{name}} can’t be moved here: {{why}}', { name, why });
     return;
   }
   const { nodes } = part;
@@ -4904,7 +4956,7 @@ function moveHeadingPart(i, place, describe, fromKeyboard) {
   placeCaret(nodes[0], true);
   nodes[0].scrollIntoView({ block: 'start' });
   if (fromKeyboard) nextTick(() => document.querySelectorAll('.nav-pane li .go')[at]?.focus());
-  message.value = `Moved “${name}” ${describe}, with its text – Undo (Ctrl+Z) puts it back`;
+  message.value = t('Moved {{name}} {{where}}, with its text – Undo (Ctrl+Z) puts it back', { name, where: describe });
 }
 
 /** ▲ ▼ (Alt+Shift+↑ ↓): heading `i` past the heading of its level before or after it, under the same heading. */
@@ -4915,42 +4967,44 @@ function moveHeadingBy(i, dir) {
   // Its neighbour of the same level, not past a heading above it (its chapter's, for a scene).
   let j = i + dir;
   while (j >= 0 && j < heads.length && heads[j].level > level) j += dir;
-  const name = heads[i]?.text || 'the heading';
+  const name = quoted(heads[i]?.text || t('the heading'));
   if (j < 0 || j >= heads.length || heads[j].level < level) {
-    message.value = `“${name}” is already the ${dir < 0 ? 'first' : 'last'}${level > 1 ? ' under its heading' : ''}`;
+    message.value = dir < 0
+      ? (level > 1 ? t('{{name}} is already the first under its heading', { name }) : t('{{name}} is already the first', { name }))
+      : (level > 1 ? t('{{name}} is already the last under its heading', { name }) : t('{{name}} is already the last', { name }));
     if (fromKeyboard) nextTick(() => document.querySelectorAll('.nav-pane li .go')[i]?.focus());
     return;
   }
-  const other = heads[j].text;
+  const other = quoted(heads[j].text);
   if (dir < 0) {
-    moveHeadingPart(i, () => navEls[j], `above “${other}”`, fromKeyboard);
+    moveHeadingPart(i, () => navEls[j], t('above {{other}}', { other }), fromKeyboard);
   } else {
     moveHeadingPart(i, () => {
       const { nodes, why } = headingPart(j);
       if (why) {
-        message.value = `“${name}” can’t be moved past “${other}”: ${why}`;
+        message.value = t('{{name}} can’t be moved past {{other}}: {{why}}', { name, other, why });
         return undefined;
       }
       return nodes[nodes.length - 1].nextElementSibling?.matches('.docx-notes, .docx-hf-band') ? null : nodes[nodes.length - 1].nextElementSibling;
-    }, `below “${other}”`, fromKeyboard);
+    }, t('below {{other}}', { other }), fromKeyboard);
   }
 }
 
 /** A heading dragged onto heading `to`: it goes before it, with its text. */
 function moveHeadingBefore(from, to) {
   const target = navEls[to];
-  const name = navHeadings.value[from]?.text || 'the heading';
+  const name = quoted(navHeadings.value[from]?.text || t('the heading'));
   if (!target?.isConnected || target.parentElement !== page.value) {
-    message.value = `“${name}” can’t go there: that heading is inside content kept as a whole`;
+    message.value = t('{{name}} can’t go there: that heading is inside content kept as a whole', { name });
     return;
   }
   moveHeadingPart(from, (nodes) => {
     if (nodes.includes(target)) {
-      message.value = `“${name}” can’t go inside its own text`;
+      message.value = t('{{name}} can’t go inside its own text', { name });
       return undefined;
     }
     return target;
-  }, `above “${navHeadings.value[to].text}”`, false);
+  }, t('above {{other}}', { other: quoted(navHeadings.value[to].text) }), false);
 }
 
 function pickPicture() {
@@ -4980,7 +5034,7 @@ async function insertPictures(files, at = null, { width, descr, what = 'Picture'
   }
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text where the picture should go';
+    message.value = t('Click in the text where the picture should go');
     return;
   }
   const locked = readOnlySelection();
@@ -4989,9 +5043,9 @@ async function insertPictures(files, at = null, { width, descr, what = 'Picture'
   // (The innermost story counts: a text box in a footer is a text box.)
   const story = noteAt(range.startContainer);
   const part = story?.classList.contains('docx-hf-part') ? doc.partOf(story) : null;
-  if (!part && refuseInNote(range, 'A picture')) return;
+  if (!part && refuseInNote(range, msg('a picture'))) return;
   if (controlAt(range.startContainer, page.value)) {
-    message.value = 'A picture can’t go in a field: insert it in Word';
+    message.value = t('A picture can’t go in a field: insert it in Word');
     return;
   }
   if (!range.collapsed && refuseRemoving([range])) return;
@@ -5001,10 +5055,10 @@ async function insertPictures(files, at = null, { width, descr, what = 'Picture'
   for (const file of files) {
     const res = await doc.addPicture(file, { width, descr, part });
     if (res.span) made.push(res.span);
-    else reasons.push(res.reason);
+    else reasons.push(reasonText(res.reason));
   }
   if (!made.length) {
-    message.value = reasons[0] || 'No picture was inserted';
+    message.value = reasons[0] || t('No picture was inserted');
     return;
   }
   page.value.focus();
@@ -5024,7 +5078,10 @@ async function insertPictures(files, at = null, { width, descr, what = 'Picture'
   markDirty();
   refreshChanges();
   onSelectionChange();
-  message.value = `${made.length === 1 ? what : `${made.length} pictures`} inserted${tracked ? ' (tracked)' : ''}${reasons.length ? ` – ${reasons[0]}` : ''}`;
+  const done = made.length === 1
+    ? (what === 'Signature' ? (tracked ? t('Signature inserted (tracked)') : t('Signature inserted')) : (tracked ? t('Picture inserted (tracked)') : t('Picture inserted')))
+    : (tracked ? t('{{n}} pictures inserted (tracked)', { n: made.length }) : t('{{n}} pictures inserted', { n: made.length }));
+  message.value = reasons.length ? t('{{done}} – {{reason}}', { done, reason: reasons[0] }) : done;
 }
 
 // ------------------------------------------------------------------ adding comments
@@ -5054,15 +5111,15 @@ function startComment() {
   restoreSelection();
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text, or select some, to comment on it';
+    message.value = t('Click in the text, or select some, to comment on it');
     return;
   }
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
-  if (refuseInNote(range, 'A new comment')) return;
+  if (refuseInNote(range, msg('a new comment'))) return;
   const hostOf = (n) => (n.nodeType === 1 ? n : n.parentElement).closest('[contenteditable="true"]');
   if (hostOf(range.startContainer) !== hostOf(range.endContainer)) {
-    message.value = 'A comment can’t run from a table cell into the text around it: select within one';
+    message.value = t('A comment can’t run from a table cell into the text around it: select within one');
     return;
   }
   composerRange = wordAround(range).cloneRange();
@@ -5086,7 +5143,7 @@ function postComment({ text, name }) {
   refreshComments();
   selectComment(comment.id, false);
   page.value.focus();
-  message.value = 'Comment added';
+  message.value = t('Comment added');
 }
 
 function cancelComment() {
@@ -5119,22 +5176,22 @@ function replyComment({ id, text, name }) {
   changeComments(() => {
     const opts = { author: author.value, text, date: revisionDate() };
     reply = doc.addReply(id, opts, page.value) || doc.replyInStory(id, opts); // in the text, or in a header, footer or note
-  }, 'Reply added');
-  if (!reply) message.value = 'This comment isn’t in the text here: reply to it in Word';
+  }, t('Reply added'));
+  if (!reply) message.value = t('This comment isn’t in the text here: reply to it in Word');
 }
 
 /** A comment's new text, kept on its mark until saved, so Undo covers it. */
 function editComment({ id, text }) {
   const mark = commentMark(id);
   if (!text) return;
-  if (mark) changeComments(() => { mark.dataset.edit = text; }, 'Comment edited');
-  else if (doc.storyOf(id)) changeComments(() => doc.editStoryComment(id, text), 'Comment edited');
+  if (mark) changeComments(() => { mark.dataset.edit = text; }, t('Comment edited'));
+  else if (doc.storyOf(id)) changeComments(() => doc.editStoryComment(id, text), t('Comment edited'));
 }
 
 /** Resolves or reopens a thread, kept on its mark until saved, so Undo covers it. */
 function resolveComment({ id, done }) {
   const mark = commentMark(id);
-  const text = done ? 'Comment resolved' : 'Comment reopened';
+  const text = done ? t('Comment resolved') : t('Comment reopened');
   if (mark) changeComments(() => { mark.dataset.done = done ? '1' : '0'; }, text);
   else if (doc.storyOf(id)) changeComments(() => doc.resolveStoryComment(id, done), text);
 }
@@ -5148,7 +5205,7 @@ function deleteComment(id) {
   undoStack.commit();
   markDirty();
   refreshComments();
-  message.value = 'Comment deleted – Undo (Ctrl+Z) brings it back';
+  message.value = t('Comment deleted – Undo (Ctrl+Z) brings it back');
 }
 
 // ------------------------------------------------------------------ accepting and rejecting changes
@@ -5164,8 +5221,8 @@ onMounted(() => watch(() => [changes.total, threads.value.length], ([n, c]) => {
   if (reviewHinted || !(n || c)) return;
   reviewHinted = true;
   if (!onPhone() || message.value) return;
-  const what = [n && `${n} tracked ${n === 1 ? 'change' : 'changes'}`, c && `${c} ${c === 1 ? 'comment' : 'comments'}`].filter(Boolean).join(' and ');
-  message.value = n ? `${what} to review: Accept and Reject are first in the toolbar` : `${what} to review: they are first in the toolbar`;
+  const what = formatList([n && tn(n, '1 tracked change', '{{n}} tracked changes'), c && tn(c, '1 comment', '{{n}} comments')].filter(Boolean));
+  message.value = n ? t('{{what}} to review: Accept and Reject are first in the toolbar', { what }) : t('{{what}} to review: they are first in the toolbar', { what });
 }, { immediate: true }));
 const resolved = reactive({ accepted: 0, rejected: 0 }); // this session, for the review
 const changeMenu = reactive({ open: null, x: 0, y: 0 });
@@ -5173,9 +5230,8 @@ const changeMenuEl = ref(null);
 const acceptMenuButton = ref(null);
 const rejectMenuButton = ref(null);
 const changesTitle = computed(() => {
-  if (!changes.total) return 'No tracked changes';
-  const parts = [`${changes.total} tracked ${changes.total === 1 ? 'change' : 'changes'} to accept or reject here`];
-  return parts.join('; ');
+  if (!changes.total) return t('No tracked changes');
+  return tn(changes.total, '1 tracked change to accept or reject here', '{{n}} tracked changes to accept or reject here');
 });
 
 function refreshChanges() {
@@ -5188,20 +5244,32 @@ const revisionOfItem = (item) => doc.revisionOf(item.el, ['run', 'para', 'row', 
 /** "the insertion by Alice", "your deletion", "the formatting change by Eve", "the inserted row by Dan". */
 function describeChange(item) {
   const rev = revisionOfItem(item);
-  if (!rev) return 'the change';
-  const who = rev.own ? 'your' : 'the';
-  const by = rev.own || !rev.author ? '' : ` by ${rev.author}`;
-  if (item.kind === 'run') return `the formatting change${by}`;
-  if (item.kind === 'para') return `the paragraph formatting change${by}`;
-  if (item.kind === 'row') return `the ${rev.kind === 'ins' ? 'inserted' : 'deleted'} row${by}`;
-  if (item.kind === 'cells') return `the ${rev.kind === 'ins' ? 'inserted' : 'deleted'} column${by}`;
-  if (item.kind === 'merge') return `the ${item.el.dataset.revMerge === 'merge' || mergeGroup(item.el).some((c) => c.dataset.revMerge === 'merge') ? 'merged' : 'split'} cells${by}`;
-  if (item.kind === 'locked') return `the ${rev.count === 1 ? 'tracked change' : `${rev.count} tracked changes`} in ${rev.what}${by}`;
-  if (item.kind === 'tprops') return `the table formatting change${by}`;
-  if (item.kind === 'rprops') return `the row formatting change${by}`;
-  if (item.kind === 'cprops') return `the cell formatting change${by}`;
-  if (rev.mark) return `${who} paragraph break ${rev.kind === 'ins' ? 'insertion' : 'deletion'}${by}`;
-  return `${who} ${rev.kind === 'ins' ? 'insertion' : 'deletion'}${by}`;
+  if (!rev) return t('the change');
+  const named = !rev.own && rev.author;
+  // Each change as a message of its own, and with "by {{author}}" when it is someone's.
+  const by = (plain, byAuthor, vars = {}) => t(named ? byAuthor : plain, { ...vars, author: rev.author });
+  const ins = rev.kind === 'ins';
+  if (item.kind === 'run') return by(msg('the formatting change'), msg('the formatting change by {{author}}'));
+  if (item.kind === 'para') return by(msg('the paragraph formatting change'), msg('the paragraph formatting change by {{author}}'));
+  if (item.kind === 'row') return ins ? by(msg('the inserted row'), msg('the inserted row by {{author}}')) : by(msg('the deleted row'), msg('the deleted row by {{author}}'));
+  if (item.kind === 'cells') return ins ? by(msg('the inserted column'), msg('the inserted column by {{author}}')) : by(msg('the deleted column'), msg('the deleted column by {{author}}'));
+  if (item.kind === 'merge') {
+    return item.el.dataset.revMerge === 'merge' || mergeGroup(item.el).some((c) => c.dataset.revMerge === 'merge')
+      ? by(msg('the merged cells'), msg('the merged cells by {{author}}')) : by(msg('the split cells'), msg('the split cells by {{author}}'));
+  }
+  if (item.kind === 'locked') {
+    return rev.count === 1 ? by(msg('the tracked change in {{what}}'), msg('the tracked change in {{what}} by {{author}}'), { what: rev.what })
+      : by(msg('the {{n}} tracked changes in {{what}}'), msg('the {{n}} tracked changes in {{what}} by {{author}}'), { what: rev.what, n: rev.count });
+  }
+  if (item.kind === 'tprops') return by(msg('the table formatting change'), msg('the table formatting change by {{author}}'));
+  if (item.kind === 'rprops') return by(msg('the row formatting change'), msg('the row formatting change by {{author}}'));
+  if (item.kind === 'cprops') return by(msg('the cell formatting change'), msg('the cell formatting change by {{author}}'));
+  if (rev.own) {
+    if (rev.mark) return ins ? t('your paragraph break insertion') : t('your paragraph break deletion');
+    return ins ? t('your insertion') : t('your deletion');
+  }
+  if (rev.mark) return ins ? by(msg('the paragraph break insertion'), msg('the paragraph break insertion by {{author}}')) : by(msg('the paragraph break deletion'), msg('the paragraph break deletion by {{author}}'));
+  return ins ? by(msg('the insertion'), msg('the insertion by {{author}}')) : by(msg('the deletion'), msg('the deletion by {{author}}'));
 }
 
 /** A caret left between paragraphs (or before a table) moves into the text next to it. */
@@ -5233,7 +5301,7 @@ function selectChange(item) {
   item.el.scrollIntoView?.({ block: 'nearest' });
   flash(item.el);
   const rev = revisionOfItem(item);
-  message.value = `${describeChange(item).replace(/^./, (c) => c.toUpperCase())}${rev?.date ? `, ${rev.date.slice(0, 10)}` : ''}`;
+  message.value = capitalized(rev?.date ? t('{{change}}, {{date}}', { change: describeChange(item), date: rev.date.slice(0, 10) }) : describeChange(item));
 }
 
 function gotoChange(dir) {
@@ -5241,7 +5309,7 @@ function gotoChange(dir) {
   const items = changeItems(page.value);
   const item = adjacentChange(selectionInPage() || savedRange, items, dir);
   if (item) selectChange(item);
-  else message.value = 'There are no tracked changes to go to';
+  else message.value = t('There are no tracked changes to go to');
 }
 
 /**
@@ -5255,10 +5323,10 @@ function resolveCurrent(accept, then = 'next') {
   let targets = changesAt(range, items);
   if (!targets.length && selectedChange?.el.isConnected) targets = items.filter((i) => i.el === selectedChange.el && i.kind === selectedChange.kind);
   if (!targets.length) {
-    message.value = 'Put the cursor on a tracked change (or select some), or use Next change';
+    message.value = t('Put the cursor on a tracked change (or select some), or use Next change');
     return;
   }
-  const what = targets.length === 1 ? describeChange(targets[0]) : `${targets.length} changes`;
+  const what = targets.length === 1 ? describeChange(targets[0]) : t('{{n}} changes', { n: targets.length });
   // Afterwards, the caret goes where the first change was.
   const first = targets[0];
   const at = document.createRange();
@@ -5273,14 +5341,14 @@ function resolveCurrent(accept, then = 'next') {
     sel.addRange(caret);
     savedRange = caret.cloneRange();
   }
-  message.value = `${accept ? 'Accepted' : 'Rejected'} ${what}`;
+  message.value = accept ? t('Accepted {{what}}', { what }) : t('Rejected {{what}}', { what });
   if (then === 'next' && targets.length === 1) {
     const next = adjacentChange(selectionInPage(), changeItems(page.value), 1);
     if (next) {
       selectChange(next);
-      message.value = `${accept ? 'Accepted' : 'Rejected'} ${what}. Next: ${describeChange(next)}`;
+      message.value = accept ? t('Accepted {{what}}. Next: {{next}}', { what, next: describeChange(next) }) : t('Rejected {{what}}. Next: {{next}}', { what, next: describeChange(next) });
     } else {
-      message.value = `${accept ? 'Accepted' : 'Rejected'} ${what}. No more tracked changes`;
+      message.value = accept ? t('Accepted {{what}}. No more tracked changes', { what }) : t('Rejected {{what}}. No more tracked changes', { what });
     }
   }
 }
@@ -5289,7 +5357,7 @@ function resolveAll(accept) {
   const items = changeItems(page.value);
   if (!items.length) return;
   resolveItems(items, accept);
-  message.value = `${accept ? 'Accepted' : 'Rejected'} all ${items.length} ${items.length === 1 ? 'change' : 'changes'}`;
+  message.value = accept ? tn(items.length, 'Accepted the 1 change', 'Accepted all {{n}} changes') : tn(items.length, 'Rejected the 1 change', 'Rejected all {{n}} changes');
 }
 
 /** Resolves changes, last first so earlier ones stay where they are, as one undoable step. */
@@ -5377,13 +5445,13 @@ const highlightColor = ref((() => {
 const palette = reactive({ open: false, x: 0, y: 0 });
 const paletteEl = ref(null);
 const paletteButton = ref(null);
-const colorLabel = (name) => HIGHLIGHT_COLORS.find(([n]) => n === name)?.[1] || name;
+const colorLabel = (name) => { const label = HIGHLIGHT_COLORS.find(([n]) => n === name)?.[1]; return label ? t(label) : name; };
 
 /** Highlights the selection in `color`, or removes highlight (null). `toggle`: off if it is that colour. */
 function applyHighlight(color, toggle = false) {
   const range = selectionInPage() || savedRange;
   if (!range || range.collapsed) {
-    message.value = 'Select the text to highlight first';
+    message.value = t('Select the text to highlight first');
     return;
   }
   formatSelection((r) => {
@@ -5777,7 +5845,7 @@ function contextRun(command, dialog = false) {
 function contextCopy() {
   ctxMenu.open = false;
   refocus();
-  if (!document.execCommand('copy')) message.value = 'The browser didn’t copy: use Ctrl+C';
+  if (!document.execCommand('copy')) message.value = t('The browser didn’t copy: use Ctrl+C');
 }
 
 /** Cut: copies the selection, then deletes it as a key press would (tracked while tracking). */
@@ -5790,7 +5858,7 @@ function contextCut() {
   if (locked) return explainReadOnly(locked, true);
   if (refuseRemoving([range])) return;
   if (!document.execCommand('copy')) {
-    message.value = 'The browser didn’t copy: use Ctrl+X';
+    message.value = t('The browser didn’t copy: use Ctrl+X');
     return;
   }
   undoStack.flush();
@@ -5823,7 +5891,7 @@ async function contextPaste(asText) {
       }
     }
   } catch {
-    message.value = `The browser didn’t let the page read the clipboard: use ${asText ? 'Ctrl+Shift+V' : 'Ctrl+V'} to paste`;
+    message.value = t('The browser didn’t let the page read the clipboard: use {{keys}} to paste', { keys: asText ? 'Ctrl+Shift+V' : 'Ctrl+V' });
     return;
   }
   if (saved) {
@@ -5857,7 +5925,7 @@ function openSymbols() {
   restoreSelection();
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text where the symbol should go';
+    message.value = t('Click in the text where the symbol should go');
     return;
   }
   symbolRange = range.cloneRange();
@@ -5873,7 +5941,7 @@ function closeSymbols() {
 function insertSymbol(char) {
   closeSymbols();
   typeText(char);
-  message.value = `Symbol inserted: ${char.trim() ? char : nameOf(char)}`;
+  message.value = t('Symbol inserted: {{symbol}}', { symbol: char.trim() ? char : nameOf(char) });
 }
 
 // ------------------------------------------------------------------ fonts, sizes, colours, character styles
@@ -5883,6 +5951,11 @@ function insertSymbol(char) {
 const fontChoices = ref([]);
 const sizeChoices = ref({ used: [], others: [] });
 const colorChoices = ref({ theme: [], used: [] });
+// The theme colours' names, as Word's palette gives them (docx/DocxDocument.js THEME_SLOTS).
+msg('White, Background 1'); msg('Black, Text 1'); msg('Background 2'); msg('Text 2');
+msg('Accent 1'); msg('Accent 2'); msg('Accent 3'); msg('Accent 4'); msg('Accent 5'); msg('Accent 6');
+/** A colour's name in the interface's language: a theme colour's (lightened, for shading), or its #hex. */
+const colourName = (c) => (c.lighter ? t('{{color}}, lighter {{n}}%', { color: t(c.label), n: c.lighter }) : c.theme ? t(c.label) : c.label);
 const characterStyles = ref([]);
 const fontValue = computed(() => fontChoices.value.find((f) => f.name === state.font)?.value || '');
 const sizeValue = computed(() => ([...sizeChoices.value.used, ...sizeChoices.value.others].includes(state.size) ? String(state.size) : ''));
@@ -5899,7 +5972,7 @@ function loadChoices() {
 function restyleSelection(mutate) {
   const range = selectionInPage() || savedRange;
   if (!range || range.collapsed) {
-    message.value = 'Select the text first';
+    message.value = t('Select the text first');
     page.value.focus();
     return;
   }
@@ -5974,7 +6047,7 @@ const autoFormat = ref((() => { try { return localStorage.getItem(AUTOFORMAT_KEY
 function toggleAutoFormat() {
   autoFormat.value = !autoFormat.value;
   try { localStorage.setItem(AUTOFORMAT_KEY, autoFormat.value ? '1' : '0'); } catch { /* this session only */ }
-  message.value = autoFormat.value ? 'Quotes, dashes, lists and links are formatted as you type' : 'Quotes, dashes, list numbers and addresses are typed as they are';
+  message.value = autoFormat.value ? t('Quotes, dashes, lists and links are formatted as you type') : t('Quotes, dashes, list numbers and addresses are typed as they are');
   page.value.focus();
 }
 
@@ -6144,7 +6217,7 @@ function makeTypedLink(skip) {
   sel.addRange(r);
   onInput();
   undoStack.commit();
-  message.value = `Made a link to ${trigger.href.replace(/^mailto:/, '')} – Ctrl+Z takes it back`;
+  message.value = t('Made a link to {{address}} – Ctrl+Z takes it back', { address: trigger.href.replace(/^mailto:/, '') });
 }
 
 /**
@@ -6258,8 +6331,8 @@ function insertPageNumber(where = null) {
       placeCaret(host.lastElementChild || host);
       host.scrollIntoView({ block: 'nearest' });
       message.value = where
-        ? `The ${which} has text already: click where the number goes in it, then Page number`
-        : 'Click where the number goes in the footer (or header), then Page number again';
+        ? (which === 'footer' ? t('The footer has text already: click where the number goes in it, then Page number') : t('The header has text already: click where the number goes in it, then Page number'))
+        : t('Click where the number goes in the footer (or header), then Page number again');
       return;
     }
     const align = where?.align || 'center';
@@ -6278,7 +6351,7 @@ function insertPageNumber(where = null) {
     range = selectionInPage();
   } else {
     if (inField(range.startContainer)) {
-      message.value = 'A page number can’t go inside a field';
+      message.value = t('A page number can’t go inside a field');
       return;
     }
     const locked = readOnlySelection();
@@ -6296,7 +6369,7 @@ function insertPageNumber(where = null) {
   onInput();
   undoStack.commit();
   measureFooter();
-  message.value = inPart ? 'Page number added: Word numbers the pages' : `Page number added to the ${which}: Word numbers the pages`;
+  message.value = inPart ? t('Page number added: Word numbers the pages') : which === 'footer' ? t('Page number added to the footer: Word numbers the pages') : t('Page number added to the header: Word numbers the pages');
 }
 
 // Insert Page Number's positions (Top of Page, Bottom of Page), as Word's galleries offer them.
@@ -6343,7 +6416,7 @@ function editHeaderFooter(which) {
   if (host) {
     placeCaret(host.lastElementChild || host);
     host.scrollIntoView({ block: 'nearest' });
-    message.value = `Type in the ${which}: it shows on every page it is for`;
+    message.value = which === 'footer' ? t('Type in the footer: it shows on every page it is for') : t('Type in the header: it shows on every page it is for');
     return;
   }
   undoStack.flush();
@@ -6353,7 +6426,7 @@ function editHeaderFooter(which) {
   onInput();
   undoStack.commit();
   measureFooter();
-  message.value = `A ${which} for every page: type its text (Undo takes it away)`;
+  message.value = which === 'footer' ? t('A footer for every page: type its text (Undo takes it away)') : t('A header for every page: type its text (Undo takes it away)');
 }
 
 // ------------------------------------------------------------------ numbering library
@@ -6533,7 +6606,7 @@ function insertFormula() {
 
 // Compare documents (Review › Compare): see editor/compare.js.
 const { compare, compareInput, startCompare, onCompareFile, compareWith, closeCompare, goToChange, sendRedline } = useCompare({
-  BLOCK_SELECTOR, doc, page, openPasswordDialog, draftSettled, withHostsUnlocked, message, refocus, placeCaret, author, baseName, fileExt, count, downloadBlob,
+  BLOCK_SELECTOR, doc, page, openPasswordDialog, draftSettled, withHostsUnlocked, message, refocus, placeCaret, author, baseName, fileExt, downloadBlob,
   get passwordProtected() { return passwordProtected; },
 });
 
@@ -6723,28 +6796,29 @@ let fieldsUpdatedAt = null;
  * and tables of contents (see docx/fieldUpdates.js), as one undoable step. Page numbers are Word's:
  * when a table of contents was updated, the file asks Word to update fields when it opens it.
  */
+// Why a table of contents or an index was left as it was (docx/fieldUpdates.js).
+msg('a table of contents Intact can’t read'); msg('an index Intact can’t read');
 function updateAllFields() {
   if (textLocked.value) return explainLock();
   undoStack.flush();
   const before = page.value.innerHTML;
-  const t = updateFields(doc, page.value, { pageOf: indexPageOf() });
+  const f = updateFields(doc, page.value, { pageOf: indexPageOf() });
   refreshCss(); // a TOC level's style may have been added
-  const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const done = [
-    t.toc && (t.toc === 1 ? `the table of contents (${count(t.entries, 'entry', 'entries')})` : `${t.toc} tables of contents`),
-    t.ref && count(t.ref, 'cross-reference'),
-    t.seq && count(t.seq, 'caption number'),
-    t.formula && count(t.formula, 'formula', 'formulas'),
-    t.noteref && count(t.noteref, 'note number'),
-    t.docproperty && count(t.docproperty, 'document property', 'document properties'),
-    t.index && (t.index === 1 ? `the index (${count(t.indexEntries, 'entry', 'entries')})` : `${t.index} indexes`),
+    f.toc && (f.toc === 1 ? tn(f.entries, 'the table of contents (1 entry)', 'the table of contents ({{n}} entries)') : t('{{n}} tables of contents', { n: f.toc })),
+    f.ref && tn(f.ref, '1 cross-reference', '{{n}} cross-references'),
+    f.seq && tn(f.seq, '1 caption number', '{{n}} caption numbers'),
+    f.formula && tn(f.formula, '1 formula', '{{n}} formulas'),
+    f.noteref && tn(f.noteref, '1 note number', '{{n}} note numbers'),
+    f.docproperty && tn(f.docproperty, '1 document property', '{{n}} document properties'),
+    f.index && (f.index === 1 ? tn(f.indexEntries, 'the index (1 entry)', 'the index ({{n}} entries)') : t('{{n}} indexes', { n: f.index })),
   ].filter(Boolean);
   const notes = [];
-  if (t.missing) notes.push(`${count(t.missing, 'cross-reference')} to text no longer in the document ${t.missing === 1 ? 'was' : 'were'} left as ${t.missing === 1 ? 'it was' : 'they were'}`);
-  if (t.skipped) notes.push(`${t.skipped} was left as it was`);
-  if (t.toc || t.index) {
+  if (f.missing) notes.push(tn(f.missing, '1 cross-reference to text no longer in the document was left as it was', '{{n}} cross-references to text no longer in the document were left as they were'));
+  if (f.skipped) notes.push(t('{{what}} was left as it was', { what: t(f.skipped) }));
+  if (f.toc || f.index) {
     doc.updateFields = true;
-    notes.push(t.toc ? 'page numbers are Word’s: the file asks Word to update them when it opens it' : 'the index’s page numbers are about those here: Word works them out when it opens the file');
+    notes.push(f.toc ? t('page numbers are Word’s: the file asks Word to update them when it opens it') : t('the index’s page numbers are about those here: Word works them out when it opens the file'));
   }
   if (page.value.innerHTML !== before) {
     doc.renumber(page.value);
@@ -6752,8 +6826,8 @@ function updateAllFields() {
     undoStack.commit();
   }
   fieldsUpdatedAt = page.value.innerHTML;
-  const what = done.length ? `Updated ${done.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : 'The fields are up to date';
-  message.value = [what, ...notes].join('; ');
+  const what = done.length ? t('Updated {{what}}', { what: formatList(done) }) : t('The fields are up to date');
+  message.value = [what, ...notes].join(t('; '));
 }
 
 /**
@@ -6762,13 +6836,13 @@ function updateAllFields() {
  * refers to them, with the caret in it to type the note.
  */
 function insertNote(kind = 'footnote') {
-  const name = kind === 'footnote' ? 'A footnote' : 'An endnote';
+  const name = kind === 'footnote' ? msg('a footnote') : msg('an endnote');
   if (textLocked.value) return explainLock();
   restoreSelection();
   let range = selectionInPage();
   if (!range) return;
   if (inField(range.startContainer)) {
-    message.value = `${name} can’t go inside a field`;
+    message.value = capitalized(t('{{what}} can’t go inside a field', { what: t(name) }));
     return;
   }
   if (refuseInNote(range, name)) return;
@@ -6798,7 +6872,7 @@ function insertNote(kind = 'footnote') {
   note.scrollIntoView({ block: 'nearest' });
   onInput();
   undoStack.commit();
-  message.value = `${kind === 'footnote' ? 'Footnote' : 'Endnote'} ${ref.dataset.n} added: type it below the text`;
+  message.value = kind === 'footnote' ? t('Footnote {{n}} added: type it below the text', { n: ref.dataset.n }) : t('Endnote {{n}} added: type it below the text', { n: ref.dataset.n });
 }
 const insertFootnote = () => insertNote('footnote');
 const insertEndnote = () => insertNote('endnote');
@@ -7029,8 +7103,14 @@ function applyPageSetup() {
   markDirty();
   const said = [];
   if (paged) said.push(t('Page setup changed {{where}}', { where }));
-  if (hfChanged) said.push([d.titlePg !== i.titlePg && `${d.titlePg ? 'A' : 'No'} different first page`, d.evenAndOdd !== i.evenAndOdd && `odd and even pages ${d.evenAndOdd ? 'different' : 'alike'}`].filter(Boolean).join(', ') + (d.titlePg && !i.titlePg || d.evenAndOdd && !i.evenAndOdd ? ': their header and footer are in the tabs above and below the page' : ''));
-  if (markChanged) said.push(markText ? `Watermark: ${markText}` : 'Watermark removed');
+  if (hfChanged) {
+    const what = [
+      d.titlePg !== i.titlePg && (d.titlePg ? t('A different first page') : t('No different first page')),
+      d.evenAndOdd !== i.evenAndOdd && (d.evenAndOdd ? t('odd and even pages different') : t('odd and even pages alike')),
+    ].filter(Boolean).join(listSeparator());
+    said.push((d.titlePg && !i.titlePg) || (d.evenAndOdd && !i.evenAndOdd) ? t('{{what}}: their header and footer are in the tabs above and below the page', { what }) : what);
+  }
+  if (markChanged) said.push(markText ? t('Watermark: {{text}}', { text: markText }) : t('Watermark removed'));
   message.value = said.join(' · ');
 }
 
@@ -7132,7 +7212,10 @@ function applySetupTo(scope, change, breakType = 'nextPage') {
     setFor(sectionEndOf(first));
   }
   doc.renumber(page.value);
-  return `${scope === 'selected' ? t('for the selected text') : t('from this point forward')}${made ? t(made === 1 ? ' ({{n}} section break added)' : ' ({{n}} section breaks added)', { n: made }) : ''}`;
+  if (!made) return scope === 'selected' ? t('for the selected text') : t('from this point forward');
+  return scope === 'selected'
+    ? tn(made, 'for the selected text (1 section break added)', 'for the selected text ({{n}} section breaks added)')
+    : tn(made, 'from this point forward (1 section break added)', 'from this point forward ({{n}} section breaks added)');
 }
 
 /** Names each section break on the page with its section and its paper, where there is more than one section. */
@@ -7203,7 +7286,7 @@ function openModifyStyle() {
   const [block] = selectedParagraphs();
   const id = block?.dataset.style || doc.styles.defaultParagraph;
   if (!id || !doc.styles.styleEl(id)) {
-    message.value = block ? 'This paragraph’s style isn’t in the document’s styles: it can’t be changed here' : 'Click in a paragraph in the style to change';
+    message.value = block ? t('This paragraph’s style isn’t in the document’s styles: it can’t be changed here') : t('Click in a paragraph in the style to change');
     return;
   }
   const f = doc.styles.styleFormat(id);
@@ -7284,7 +7367,7 @@ function applyModifyStyle() {
   undoStack.commit();
   markDirty();
   onSelectionChange();
-  message.value = `Style ${d.name} changed: every paragraph in it follows`;
+  message.value = t('Style {{name}} changed: every paragraph in it follows', { name: d.name });
 }
 
 /** The paragraph style menu: a style, or Modify style… for the one the caret is in. */
@@ -7315,7 +7398,7 @@ function openNewStyle() {
   const range = selectionInPage();
   const [block] = range ? selectedBlocks(range) : [];
   if (!block) {
-    message.value = 'Click in the paragraph (or select the text) whose formatting the new style is to have';
+    message.value = t('Click in the paragraph (or select the text) whose formatting the new style is to have');
     return;
   }
   const locked = readOnlySelection();
@@ -7353,7 +7436,7 @@ function createStyle({ name, type }) {
   selectRange(at.range);
   const range = at.range;
   if (type === 'character' && range.collapsed) {
-    message.value = 'Select the text whose formatting a character style is to have';
+    message.value = t('Select the text whose formatting a character style is to have');
     return;
   }
   undoStack.flush();
@@ -7397,7 +7480,7 @@ function createStyle({ name, type }) {
   undoStack.commit();
   onSelectionChange();
   markDirty();
-  message.value = `Style ${name} created: ${type === 'character' ? 'choose it in Character style' : 'choose it in Paragraph style'} for more, and change it with Modify style…`;
+  message.value = type === 'character' ? t('Style {{name}} created: choose it in Character style for more, and change it with Modify style…', { name }) : t('Style {{name}} created: choose it in Paragraph style for more, and change it with Modify style…', { name });
 }
 
 // ------------------------------------------------------------------ watermark
@@ -7492,10 +7575,10 @@ function insertPageBreak() {
   const range = selectionInPage();
   if (!range) return;
   if (inField(range.startContainer)) {
-    message.value = 'A page break can’t go inside a field';
+    message.value = t('A page break can’t go inside a field');
     return;
   }
-  if (refuseInNote(range, 'A page break')) return;
+  if (refuseInNote(range, msg('a page break'))) return;
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
   if (!range.collapsed && refuseRemoving([range])) return;
@@ -7539,7 +7622,7 @@ function trackedBeforeInput(e) {
   const type = e.inputType;
   if (type === 'insertFromDrop' || type === 'deleteByDrag') {
     e.preventDefault();
-    message.value = 'Dragging text isn’t tracked – cut and paste it instead while tracking changes';
+    message.value = t('Dragging text isn’t tracked – cut and paste it instead while tracking changes');
     return true;
   }
   if (type === 'insertCompositionText') return true; // wrapped as an insertion on compositionend
@@ -7594,14 +7677,14 @@ function onCompositionEnd(e) {
 }
 
 function noteUntrackedFormatting() {
-  if (tracking.value) message.value = 'Formatting isn’t tracked – it’s applied directly';
+  if (tracking.value) message.value = t('Formatting isn’t tracked – it’s applied directly');
 }
 
 function toggleTracking() {
   if (lockMode.value) return explainLock();
   if (tracking.value) {
     tracking.value = false;
-    message.value = 'Track Changes is off: your edits change the text directly';
+    message.value = t('Track Changes is off: your edits change the text directly');
   } else if (named.value) {
     startTracking();
   } else {
@@ -7611,7 +7694,7 @@ function toggleTracking() {
 
 function startTracking() {
   tracking.value = true;
-  message.value = `Track Changes is on: your edits are marked as ${author.value}’s`;
+  message.value = t('Track Changes is on: your edits are marked as {{name}}’s', { name: author.value });
   page.value.focus();
   restoreSelection();
 }
@@ -7647,7 +7730,7 @@ function confirmAuthor() {
   authorDialog.open = false;
   if (authorDialog.start) startTracking();
   else {
-    message.value = `Your new tracked changes are marked as ${name}’s`;
+    message.value = t('Your new tracked changes are marked as {{name}}’s', { name });
     page.value.focus();
     restoreSelection();
   }
@@ -7753,7 +7836,7 @@ function explainKeyOutsideText(e) {
   const node = window.getSelection().anchorNode;
   const el = node?.nodeType === 1 ? node : node?.parentElement;
   if (el?.closest('.comments') && e.key !== 'Enter') {
-    message.value = 'Read-only: comments are shown for reference – reply to or resolve them in Word';
+    message.value = t('Read-only: comments are shown for reference – reply to or resolve them in Word');
     return true;
   }
   return false;
@@ -8118,11 +8201,12 @@ function pasteFrom(clipboardData) {
   onInput();
   undoStack.commit();
   const notes = [];
-  if (tables.length === 1) notes.push(`Table pasted: ${tables[0].cols} × ${tables[0].rows}${tracked ? ' (tracked)' : ''}`);
-  else if (tables.length) notes.push(`${tables.length} tables pasted${tracked ? ' (tracked)' : ''}`);
-  if (noTable) notes.push(`The table was pasted as text, with tabs between its cells: ${noTable}`);
+  const size = tables[0] && { cols: tables[0].cols, rows: tables[0].rows };
+  if (tables.length === 1) notes.push(tracked ? t('Table pasted: {{cols}} × {{rows}} (tracked)', size) : t('Table pasted: {{cols}} × {{rows}}', size));
+  else if (tables.length) notes.push(tracked ? t('{{n}} tables pasted (tracked)', { n: tables.length }) : t('{{n}} tables pasted', { n: tables.length }));
+  if (noTable) notes.push(t('The table was pasted as text, with tabs between its cells: {{why}}', { why: noTable }));
   if (skippedImages) {
-    notes.push(`${skippedImages} ${skippedImages === 1 ? 'picture was' : 'pictures were'} not pasted with the text – copy a picture on its own and paste it, or use Insert picture`);
+    notes.push(tn(skippedImages, '1 picture was not pasted with the text – copy a picture on its own and paste it, or use Insert picture', '{{n}} pictures were not pasted with the text – copy a picture on its own and paste it, or use Insert picture'));
   }
   if (code) notes.push(code);
   if (notes.length) message.value = notes.join(' · ');
@@ -8157,8 +8241,9 @@ function applyPastedCode() {
     else font = true;
   }
   const names = [paragraph, character].filter((id) => id && used.has(id)).map((id) => doc.styles.label(id));
-  if (names.length) return `Code pasted in the document’s ${names.join(' and ')} ${names.length === 1 ? 'style' : 'styles'}${font ? ', and Consolas' : ''}`;
-  return font ? 'Code pasted in Consolas, Word’s monospaced font (make a Code style with New style… to use one of your own)' : '';
+  if (names.length === 1) return font ? t('Code pasted in the document’s {{names}} style, and Consolas', { names: names[0] }) : t('Code pasted in the document’s {{names}} style', { names: names[0] });
+  if (names.length) return font ? t('Code pasted in the document’s {{names}} styles, and Consolas', { names: formatList(names) }) : t('Code pasted in the document’s {{names}} styles', { names: formatList(names) });
+  return font ? t('Code pasted in Consolas, Word’s monospaced font (make a Code style with New style… to use one of your own)') : '';
 }
 
 /** The paragraph blocks of parsed clipboard blocks, those in tables' cells too. */
@@ -8169,10 +8254,10 @@ function paragraphBlocks(blocks) {
 /** Why a pasted table can't go at `range` (it is pasted as text there), or null if it can. */
 function tableRefusal(range) {
   const note = noteAt(range.startContainer);
-  if (note) return `a table can’t go in ${storyName(note)} here`;
-  if (controlAt(range.startContainer, page.value) || formTextAt(range.startContainer)) return 'a table can’t go in a field';
+  if (note) return t('a table can’t go in {{where}} here', { where: storyName(note) });
+  if (controlAt(range.startContainer, page.value) || formTextAt(range.startContainer)) return t('a table can’t go in a field');
   const el = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
-  if (el?.closest('td')) return 'a table can’t go inside a table’s cell here';
+  if (el?.closest('td')) return t('a table can’t go inside a table’s cell here');
   return null;
 }
 
@@ -8307,7 +8392,7 @@ function onDrop(e) {
   const pictures = files.filter((f) => f.type.startsWith('image/'));
   if (!pictures.length) {
     if (/\.(docx|dotx|docm|dotm)$/i.test(files[0].name)) offerNewTab(files[0]);
-    else message.value = 'Only pictures can be dropped into the document';
+    else message.value = t('Only pictures can be dropped into the document');
     return;
   }
   let at = null;
@@ -8401,18 +8486,18 @@ async function openLinkDialog() {
   restoreSelection();
   const range = selectionInPage();
   if (!range) {
-    message.value = 'Click in the text, or select some, to add a link';
+    message.value = t('Click in the text, or select some, to add a link');
     return;
   }
   const locked = readOnlySelection();
   if (locked) return explainReadOnly(locked, true);
   const field = controlAt(range.startContainer, page.value)?.querySelector(':scope > .sdt-content');
   if (field?.dataset.plain) {
-    message.value = 'A plain-text field can’t hold a link';
+    message.value = t('A plain-text field can’t hold a link');
     return;
   }
   if (closestBlock(range.startContainer) !== closestBlock(range.endContainer)) {
-    message.value = 'Select text within one paragraph to make it a link';
+    message.value = t('Select text within one paragraph to make it a link');
     return;
   }
   linkTarget = linkAt(range);
@@ -8446,7 +8531,7 @@ function closeLinkDialog() {
 function confirmLink() {
   const href = normalizeLink(linkDialog.address);
   if (!href) {
-    linkDialog.error = 'Enter a web address (https://… or www.…), an e-mail address or a DOI (10.…)';
+    linkDialog.error = t('Enter a web address (https://… or www.…), an e-mail address or a DOI (10.…)');
     return;
   }
   linkDialog.open = false;
@@ -8454,14 +8539,15 @@ function confirmLink() {
   undoStack.flush();
   const sel = window.getSelection();
   let done;
+  let untracked = false;
   if (linkTarget) {
     // A new address for a link: the file's own link keeps its settings, with the new address.
     if (linkTarget.getAttribute('href') !== href) {
       linkTarget.setAttribute('href', href);
-      linkTarget.title = `${href} (Ctrl+click to open)`;
+      linkTarget.title = t('{{address}} (Ctrl+click to open)', { address: href });
       if (linkTarget.dataset.link !== 'new') linkTarget.dataset.link = 'changed';
     }
-    done = 'Link updated';
+    done = t('Link updated');
   } else if (linkRange.collapsed) {
     // New text, shown as the link: typed, so tracked while tracking.
     sel.removeAllRanges();
@@ -8471,7 +8557,7 @@ function confirmLink() {
     const tracked = trackedBy(linkRange.startContainer);
     if (tracked) insertTracked([a], tracked);
     else insertAtCaret([a]);
-    done = tracked ? 'Link inserted (tracked)' : 'Link inserted';
+    done = tracked ? t('Link inserted (tracked)') : t('Link inserted');
   } else {
     // The selected text becomes the link (links inside it are taken out first, as in Word).
     const frag = linkRange.extractContents();
@@ -8483,13 +8569,14 @@ function confirmLink() {
     after.collapse(true);
     sel.removeAllRanges();
     sel.addRange(after);
-    done = 'Link added';
+    done = t('Link added');
+    untracked = true;
   }
   linkRange = null;
   onInput();
   undoStack.commit();
   message.value = done; // after onInput, which clears the status
-  if (done === 'Link added') noteUntrackedFormatting();
+  if (untracked) noteUntrackedFormatting();
 }
 
 function removeLink() {
@@ -8510,7 +8597,7 @@ function removeLink() {
   linkRange = null;
   onInput();
   undoStack.commit();
-  message.value = 'Link removed – its text stays';
+  message.value = t('Link removed – its text stays');
 }
 
 // ------------------------------------------------------------------ footnotes and endnotes
@@ -8526,9 +8613,9 @@ function noteAt(node) {
 
 /** "a footnote", "a header", "a text box": where the caret is, for messages. */
 function storyName(el) {
-  if (el.classList.contains('docx-note')) return `a ${el.dataset.note}`;
-  if (el.classList.contains('docx-hf-part')) return `a ${el.dataset.which}`;
-  return 'a text box';
+  if (el.classList.contains('docx-note')) return el.dataset.note === 'endnote' ? t('an endnote') : t('a footnote');
+  if (el.classList.contains('docx-hf-part')) return el.dataset.which === 'footer' ? t('a footer') : t('a header');
+  return t('a text box');
 }
 
 /** The blocks of the text itself: not in headers, footers, notes or text boxes. */
@@ -8538,7 +8625,7 @@ function bodyBlocks() {
 
 /** "footnote 2", for messages. */
 function noteName(note) {
-  return `${note.dataset.note} ${note.dataset.n}`;
+  return note.dataset.note === 'endnote' ? t('endnote {{n}}', { n: note.dataset.n }) : t('footnote {{n}}', { n: note.dataset.n });
 }
 
 /**
@@ -8559,7 +8646,7 @@ function goToNote(ref) {
     sel.removeAllRanges();
     sel.addRange(range);
     target.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    message.value = `Back in the text, after ${noteName(note)}`;
+    message.value = t('Back in the text, after {{note}}', { note: noteName(note) });
     return true;
   }
   const note = page.value.querySelector(`.docx-note[data-note="${ref.dataset.noteRef}"][data-note-id="${CSS.escape(ref.dataset.noteId)}"]`);
@@ -8568,8 +8655,7 @@ function goToNote(ref) {
   const blocks = note.querySelectorAll(BLOCK_SELECTOR);
   placeCaret(blocks[blocks.length - 1] || note);
   note.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  const name = noteName(note);
-  message.value = `${name[0].toUpperCase()}${name.slice(1)}: type to edit it – click its number to go back to the text`;
+  message.value = capitalized(t('{{note}}: type to edit it – click its number to go back to the text', { note: noteName(note) }));
   return true;
 }
 
@@ -8577,7 +8663,7 @@ function goToNote(ref) {
 function refuseInNote(range, what) {
   const note = range && noteAt(range.startContainer);
   if (!note) return false;
-  message.value = `${what} can’t go in ${storyName(note)} here: add it in Word`;
+  message.value = capitalized(t('{{what}} can’t go in {{where}} here: add it in Word', { what: t(what), where: storyName(note) }));
   return true;
 }
 
@@ -8748,12 +8834,12 @@ function activateFormField(el) {
     return;
   }
   if (readOnlyAt(el.parentElement, page.value)) {
-    message.value = 'This field is in content kept as it is: fill it in in Word';
+    message.value = t('This field is in content kept as it is: fill it in in Word');
     return;
   }
   if (info.kind === 'checkbox') {
     changeControl(el, () => doc.toggleFormCheck(el));
-    message.value = `${info.name || 'Check box'} ${info.checked ? 'cleared' : 'ticked'}`;
+    message.value = info.checked ? t('{{name}} cleared', { name: info.name || t('Check box') }) : t('{{name}} ticked', { name: info.name || t('Check box') });
     return;
   }
   const box = el.getBoundingClientRect();
@@ -8832,7 +8918,7 @@ function focusField(el) {
   if (el.matches(FORM_CHOICE)) {
     el.focus();
     el.scrollIntoView({ block: 'nearest' });
-    message.value = `${el.title.replace(/ – .*/, '')}: ${el.matches('.ff-check') ? 'Space ticks or clears it' : 'Space or Alt+↓ opens its list'}`;
+    message.value = el.matches('.ff-check') ? t('{{name}}: Space ticks or clears it', { name: el.title.replace(/ – .*/, '') }) : t('{{name}}: Space or Alt+↓ opens its list', { name: el.title.replace(/ – .*/, '') });
     return;
   }
   el.focus();
@@ -8923,10 +9009,10 @@ function refreshComments() {
 function commentRemovalMessage(ids) {
   const removed = doc.comments.filter((c) => ids.includes(c.id));
   const top = removed.filter((c) => !c.parentId || !ids.includes(c.parentId));
-  const what = top.length === 1
-    ? `the comment by ${top[0].author}${removed.length > 1 ? ` and ${removed.length - 1 === 1 ? 'its reply' : `its ${removed.length - 1} replies`}` : ''}`
-    : `${removed.length} comments`;
-  return `Deleted ${what} with the text ${removed.length === 1 ? 'it was' : 'they were'} attached to – Undo (Ctrl+Z) brings ${removed.length === 1 ? 'it' : 'them'} back`;
+  if (top.length !== 1) return t('Deleted {{n}} comments with the text they were attached to – Undo (Ctrl+Z) brings them back', { n: removed.length });
+  const author = top[0].author;
+  if (removed.length === 1) return t('Deleted the comment by {{author}} with the text it was attached to – Undo (Ctrl+Z) brings it back', { author });
+  return tn(removed.length - 1, 'Deleted the comment by {{author}} and its reply with the text they were attached to – Undo (Ctrl+Z) brings them back', 'Deleted the comment by {{author}} and its {{n}} replies with the text they were attached to – Undo (Ctrl+Z) brings them back', { author });
 }
 
 /** The commented text: from the range start marker to the end marker (or the reference mark). */
@@ -8981,7 +9067,7 @@ function selectComment(id, reveal = true) {
 function gotoComment(dir) {
   const anchored = threads.value.map((t) => ({ id: t.id, range: commentRange(t.id) })).filter((t) => t.range);
   if (!anchored.length) {
-    message.value = threads.value.length ? 'The comments are in headers, footers or notes: they are listed in the panel' : 'There are no comments to go to';
+    message.value = threads.value.length ? t('The comments are in headers, footers or notes: they are listed in the panel') : t('There are no comments to go to');
     if (threads.value.length) commentsOpen.value = true;
     return;
   }
@@ -9004,8 +9090,8 @@ function gotoComment(dir) {
   sel.addRange(range);
   savedRange = range.cloneRange();
   selectComment(id);
-  const t = threads.value.find((x) => x.id === id);
-  message.value = `Comment ${i + 1} of ${anchored.length}${t?.author ? `, by ${t.author}` : ''}`;
+  const thread = threads.value.find((x) => x.id === id);
+  message.value = thread?.author ? t('Comment {{n}} of {{total}}, by {{author}}', { n: i + 1, total: anchored.length, author: thread.author }) : t('Comment {{n}} of {{total}}', { n: i + 1, total: anchored.length });
   nextTick(() => document.querySelector('.comments .thread.active')?.scrollIntoView({ block: 'nearest' }));
 }
 
@@ -9018,7 +9104,7 @@ function gotoComment(dir) {
 // changes and the file stay as they are, and every document opens with all markup, so no change
 // goes unseen. The original is shown read-only, as typing into it would edit text that is no
 // longer there.
-const MARKUP_NAMES = { all: 'All markup', simple: 'Simple markup', none: 'No markup', original: 'Original' };
+const MARKUP_NAMES = { all: msg('All markup'), simple: msg('Simple markup'), none: msg('No markup'), original: msg('Original') };
 
 function setMarkup(value) {
   if (!MARKUP_NAMES[value] || value === markup.value) return;
@@ -9026,12 +9112,11 @@ function setMarkup(value) {
   markup.value = value;
   if (wasOriginal || value === 'original') applyLock(textLocked.value);
   const n = changes.total;
-  const kept = n ? ` – ${count(n, 'tracked change')} kept in the file` : '';
-  message.value = value === 'all'
-    ? 'All markup: tracked changes are shown'
-    : value === 'original'
-      ? `Original: the text before the changes, read-only${kept}`
-      : `${MARKUP_NAMES[value]}: the text as it will be once the changes are accepted${kept}`;
+  let text;
+  if (value === 'all') text = t('All markup: tracked changes are shown');
+  else if (value === 'original') text = t('Original: the text before the changes, read-only');
+  else text = t('{{markup}}: the text as it will be once the changes are accepted', { markup: t(MARKUP_NAMES[value]) });
+  message.value = value !== 'all' && n ? tn(n, '{{text}} – 1 tracked change kept in the file', '{{text}} – {{n}} tracked changes kept in the file', { text }) : text;
   nextTick(() => { pageChanged(); schedulePages(0); });
 }
 
@@ -9162,7 +9247,7 @@ onMounted(() => { releaseDraft = holdDraft(draftId); });
 onBeforeUnmount(() => releaseDraft());
 
 function openAnother() {
-  if (!openStartInNewTab()) message.value = 'The browser didn’t open a new tab: allow pop-ups for this site, or open Intact in a new tab yourself';
+  if (!openStartInNewTab()) message.value = t('The browser didn’t open a new tab: allow pop-ups for this site, or open Intact in a new tab yourself');
 }
 function offerNewTab(file) {
   dropOffer.file = file;
@@ -9173,10 +9258,10 @@ function openDroppedInNewTab() {
   dropOffer.file = null;
   const result = openFileInNewTab(file);
   message.value = {
-    opened: `“${file.name}” is opening in a new tab`,
-    blocked: 'The browser didn’t open a new tab: allow pop-ups for this site, or open the file from a new tab',
-    unsupported: `A new tab is open: choose “${file.name}” there`,
-  }[result];
+    opened: () => t('{{name}} is opening in a new tab', { name: quoted(file.name) }),
+    blocked: () => t('The browser didn’t open a new tab: allow pop-ups for this site, or open the file from a new tab'),
+    unsupported: () => t('A new tab is open: choose {{name}} there', { name: quoted(file.name) }),
+  }[result]();
   page.value?.focus();
 }
 
@@ -9205,6 +9290,20 @@ watch(printComments, (on) => {
 });
 let printedComments = null;
 const pdfBands = ref({}); // what the dialog says about the header and footer
+const pdfPagesNote = computed(() => {
+  const every = { header: msg('header'), footer: msg('footer'), 'header and footer': msg('header and footer') }[pdfBands.value.every];
+  return every
+    ? tn(pageCount.value, 'About 1 page on {{paper}}, with the {{every}} on each.', 'About {{n}} pages on {{paper}}, with the {{every}} on each.', { paper: paperName(), every: t(every) })
+    : tn(pageCount.value, 'About 1 page on {{paper}}.', 'About {{n}} pages on {{paper}}.', { paper: paperName() });
+});
+const pdfOnceNote = computed(() => {
+  const why = pdfBands.value.why ? t(pdfBands.value.why) : '';
+  return {
+    header: () => t('The header prints once, at the start, as it shows here: {{why}}', { why }),
+    footer: () => t('The footer prints once, at the end, as it shows here: {{why}}', { why }),
+    'header and footer': () => t('The header and footer print once, at the start and the end, as they show here: {{why}}', { why }),
+  }[pdfBands.value.once]?.() || '';
+});
 const pdfPageRefs = ref(''); // what the dialog says about page numbers only Word works out
 
 /**
@@ -9224,27 +9323,20 @@ function pageRefsNote() {
     else if (code === 'INDEX') kinds.index++;
   }
   const what = [
-    kinds.toc && (kinds.toc === 1 ? 'the table of contents' : 'the tables of contents'),
-    kinds.figures && (kinds.figures === 1 ? 'the list of figures or tables' : 'the lists of figures and tables'),
-    kinds.index && (kinds.index === 1 ? 'the index' : 'the indexes'),
-    kinds.pageref && (kinds.pageref === 1 ? 'a page reference' : `${kinds.pageref} page references`),
+    kinds.toc && (kinds.toc === 1 ? t('the table of contents') : t('the tables of contents')),
+    kinds.figures && (kinds.figures === 1 ? t('the list of figures or tables') : t('the lists of figures and tables')),
+    kinds.index && (kinds.index === 1 ? t('the index') : t('the indexes')),
+    kinds.pageref && tn(kinds.pageref, 'a page reference', '{{n}} page references'),
   ].filter(Boolean);
   if (!what.length) return '';
-  const list = what.join(', ').replace(/, ([^,]*)$/, ' and $1');
-  return `The page numbers in ${list} are those Word worked out when the file was last saved there (entries added here have the number above them), and the pages here break about where Word’s do, not exactly. For a PDF whose page numbers are right, open the downloaded file in Word, update the fields (F9) and save it as a PDF there.`;
+  return t('The page numbers in {{list}} are those Word worked out when the file was last saved there (entries added here have the number above them), and the pages here break about where Word’s do, not exactly. For a PDF whose page numbers are right, open the downloaded file in Word, update the fields (F9) and save it as a PDF there.', { list: formatList(what) });
 }
 
 /** The header and footer in the PDF, in words: on every page, or once (and why). */
 function describeBands() {
   const modes = printModes(page.value, doc, sheetZoom.value);
   const names = (mode) => ['header', 'footer'].filter((w) => modes[w] === mode).join(' and ');
-  const once = names('once');
-  return {
-    every: names('every'),
-    once,
-    onceWhere: once === 'header' ? 'at the start' : once === 'footer' ? 'at the end' : 'at the start and the end',
-    why: modes.why,
-  };
+  return { every: names('every'), once: names('once'), why: modes.why };
 }
 
 function toggleSaveMenu() {
@@ -9285,7 +9377,7 @@ function openMailMerge() {
   Object.assign(mailMerge, {
     open: true,
     placeholders: all.map((p) => ({ text: p.text, label: p.label })),
-    singleBlocked: notes ? 'it has footnotes or endnotes, which each copy would refer to' : null,
+    singleBlocked: notes ? t('it has footnotes or endnotes, which each copy would refer to') : null,
   });
 }
 
@@ -9302,7 +9394,7 @@ async function runMailMerge({ rows, mapping, mode, nameColumn }) {
   if (mode === 'single') {
     const main = await (await JSZip.loadAsync(bytes)).file(doc.mainPath).async('string');
     const why = singleBlocker(main);
-    if (why) throw new Error(`One document can’t be made of this one: ${why}. Choose a separate document for each row.`);
+    if (why) throw new Error(t('One document can’t be made of this one: {{why}}. Choose a separate document for each row.', { why: t(why) }));
   }
   const parts = { main: doc.mainPath, others: [...doc.headers, ...doc.footers, ...Object.values(doc.noteParts)].map((v) => v.path).filter(Boolean) };
   const result = await mergeDocuments(bytes, {
@@ -9310,9 +9402,11 @@ async function runMailMerge({ rows, mapping, mode, nameColumn }) {
     baseName: baseName.value.trim() || 'document', mime: doc.format.mime,
   });
   downloadBlob(result.blob, result.name);
-  const kept = result.keptInHeaders.length ? ` – in the header or footer, ${result.keptInHeaders.join(', ')} ${result.keptInHeaders.length === 1 ? 'is' : 'are'} left as written, as every copy shares it` : '';
-  const unprotected = passwordProtected.value ? ' – not protected with a password: protect each document before sending it, if it needs one' : '';
-  message.value = `Merged ${result.count} ${result.count === 1 ? 'row' : 'rows'}: ${result.name}${kept}${unprotected}`;
+  const said = [tn(result.count, 'Merged 1 row: {{name}}', 'Merged {{n}} rows: {{name}}', { name: result.name })];
+  const kept = result.keptInHeaders;
+  if (kept.length) said.push(kept.length === 1 ? t('in the header or footer, {{placeholders}} is left as written, as every copy shares it', { placeholders: kept[0] }) : t('in the header or footer, {{placeholders}} are left as written, as every copy shares it', { placeholders: kept.join(listSeparator()) }));
+  if (passwordProtected.value) said.push(t('not protected with a password: protect each document before sending it, if it needs one'));
+  message.value = said.join(' – ');
 }
 
 /** Saves `blob` as a download named `name`. */
@@ -9455,7 +9549,7 @@ async function shareFile(file) {
     await navigator.share({ files: [file], title: file.name });
   } catch (e) {
     if (e?.name === 'AbortError') {
-      message.value = `${file.name} wasn’t shared – Download keeps a copy on this device`;
+      message.value = t('{{name}} wasn’t shared – Download keeps a copy on this device', { name: file.name });
       return false;
     }
     if (e?.name === 'NotAllowedError') {
@@ -9465,12 +9559,12 @@ async function shareFile(file) {
       return false;
     }
     console.error(e);
-    message.value = `Couldn’t share ${file.name}: ${e?.message || e} – use Download instead`;
+    message.value = t('Couldn’t share {{name}}: {{reason}} – use Download instead', { name: file.name, reason: e?.message || e });
     return false;
   }
   dirty.value = false;
   discardDraft({ closing: false }); // sent on: as with Download, the file is the copy now
-  message.value = `Shared ${file.name}`;
+  message.value = t('Shared {{name}}', { name: file.name });
   return true;
 }
 
@@ -9537,7 +9631,7 @@ async function showIssue(id) {
     await nextTick();
   }
   el.scrollIntoView({ block: 'center' });
-  const where = live.length > 1 ? ` (${i + 1} of ${live.length})` : '';
+  const where = live.length > 1 ? { n: i + 1, total: live.length } : null;
   if (el.matches('.picture') && !lockMode.value) {
     showPicture(el);
     await nextTick();
@@ -9552,7 +9646,7 @@ async function showIssue(id) {
   } else if (!el.matches('.picture')) {
     placeCaret(el, true);
   }
-  message.value = `${issue.title}${where}`;
+  message.value = where ? t('{{title}} ({{n}} of {{total}})', { title: issue.title, ...where }) : issue.title;
 }
 
 /** The title written into the document's properties on saving (Before you release › No title). */
@@ -9634,13 +9728,13 @@ async function save(action = 'download') {
     if (action === 'saveAs') {
       target = await pickFileToSave(name, fileExt.value);
       if (!target) {
-        message.value = 'Not saved';
+        message.value = t('Not saved');
         return;
       }
     } else if (action === 'save') {
       target = fileHandle.value;
       if (!(await mayWrite(target))) {
-        message.value = `Not saved: the browser didn’t allow writing to ${target.name} – Download a copy (▾) keeps one in Downloads`;
+        message.value = t('Not saved: the browser didn’t allow writing to {{name}} – Download a copy (▾) keeps one in Downloads', { name: target.name });
         return;
       }
     }
@@ -9665,15 +9759,20 @@ async function save(action = 'download') {
     dirty.value = false;
     discardDraft({ closing: false }); // downloaded or written: the file is the copy now
     const n = doc.commentsRemoved.size;
-    message.value = `Saved ${name}${target ? ' on this device' : ''}${n ? ` – ${n} ${n === 1 ? 'comment' : 'comments'} removed with ${n === 1 ? 'its' : 'their'} text` : ''}`
-      + (doc.signatures ? (doc.signaturesRemoved ? ' – digital signature removed: it no longer matched the document' : ' – unchanged, so its digital signature is still valid') : '')
-      + (passwordProtected.value ? ' – encrypted with its password' : '');
+    const said = [target ? t('Saved {{name}} on this device', { name }) : t('Saved {{name}}', { name })];
+    if (n) said.push(tn(n, '1 comment removed with its text', '{{n}} comments removed with their text'));
+    if (doc.signatures) said.push(doc.signaturesRemoved ? t('digital signature removed: it no longer matched the document') : t('unchanged, so its digital signature is still valid'));
+    if (passwordProtected.value) said.push(t('encrypted with its password'));
+    message.value = said.join(' – ');
   } catch (e) {
     // A write that fails part way (a full disk, a file taken away) is abandoned: the browser writes
     // to a copy and puts it in the file's place only when it is whole (see writeFile), so the file is
     // as it was. Nothing is marked saved, and the draft of the changes stays.
     console.error(e);
-    message.value = `Not saved: ${e.message || e.name || 'the browser couldn’t write the file'} – ${target ? `${target.name} is as it was` : 'nothing was downloaded'}, and your changes are still here: try again, or Download a copy (▾)`;
+    const reason = e.message || e.name || t('the browser couldn’t write the file');
+    message.value = target
+      ? t('Not saved: {{reason}} – {{name}} is as it was, and your changes are still here: try again, or Download a copy (▾)', { reason, name: target.name })
+      : t('Not saved: {{reason}} – nothing was downloaded, and your changes are still here: try again, or Download a copy (▾)', { reason });
   } finally {
     saving.value = false;
   }

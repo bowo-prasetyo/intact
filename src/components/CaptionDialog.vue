@@ -1,21 +1,21 @@
 <template>
-  <ModalDialog title="Caption" @close="$emit('close')" @submit="insert">
-    <label>Label
-      <select v-model="label" aria-label="Label" @change="position = label === 'Table' ? 'above' : 'below'">
+  <ModalDialog :title="t('Caption')" @close="$emit('close')" @submit="insert">
+    <label>{{ t('Label') }}
+      <select v-model="label" :aria-label="t('Label')" @change="position = label === 'Table' ? 'above' : 'below'">
         <option v-for="l in CAPTION_LABELS" :key="l" :value="l">{{ l }}</option>
       </select>
     </label>
-    <label>Caption text <input ref="input" v-model="text" type="text" autocomplete="off" aria-label="Caption text" placeholder="Sales by region" /></label>
-    <label>Position
-      <select v-model="position" aria-label="Position">
-        <option value="below">Below {{ target }}</option>
-        <option value="above">Above {{ target }}</option>
+    <label>{{ t('Caption text') }} <input ref="input" v-model="text" type="text" autocomplete="off" :aria-label="t('Caption text')" :placeholder="t('Sales by region')" /></label>
+    <label>{{ t('Position') }}
+      <select v-model="position" :aria-label="t('Position')">
+        <option value="below">{{ t('Below {\{target}\}', { target }) }}</option>
+        <option value="above">{{ t('Above {\{target}\}', { target }) }}</option>
       </select>
     </label>
     <p class="preview" aria-live="polite"><span>{{ label }} {{ next }}</span>{{ text.trim() ? `: ${text.trim()}` : '' }}</p>
-    <p class="hint">Numbered as Word numbers captions (a SEQ field): Update (F9) renumbers them after one is added or moved, and a cross-reference can point to one.</p>
+    <p class="hint">{{ t('Numbered as Word numbers captions (a SEQ field): Update (F9) renumbers them after one is added or moved, and a cross-reference can point to one.') }}</p>
     <template #actions>
-      <button type="submit" class="confirm">Insert</button>
+      <button type="submit" class="confirm">{{ t('Insert') }}</button>
     </template>
   </ModalDialog>
 </template>
@@ -23,6 +23,7 @@
 <script setup>
 // Insert Caption, as on Word's References tab: "Figure 1: text" in Word's Caption style, below a
 // picture or above a table as Word places them by default, numbered by a SEQ field.
+import { t } from '../i18n.js';
 import { ref, computed, onMounted, nextTick } from 'vue';
 import ModalDialog from './ModalDialog.vue';
 import { CAPTION_LABELS } from '../docx/references.js';

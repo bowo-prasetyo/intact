@@ -3,68 +3,70 @@
 // browser, as Word's "recently used symbols"). Any character can also be inserted by its Unicode
 // code (Word's "Character code", or Alt+X).
 
+import { msg, t } from '../i18n.js';
+
 const group = (label, list) => ({ label, symbols: list.map(([char, name]) => ({ char, name })) });
 
 export const SYMBOL_GROUPS = [
-  group('Common', [
-    ['©', 'Copyright'], ['®', 'Registered'], ['™', 'Trade mark'], ['°', 'Degree'], ['±', 'Plus-minus'],
-    ['×', 'Multiplication'], ['÷', 'Division'], ['€', 'Euro'], ['£', 'Pound'], ['¥', 'Yen'],
-    ['§', 'Section'], ['¶', 'Pilcrow (paragraph)'], ['–', 'En dash'], ['—', 'Em dash'], ['…', 'Ellipsis'],
-    ['•', 'Bullet'], ['✓', 'Check mark'], ['✗', 'Ballot X'], ['☐', 'Ballot box'], ['☒', 'Ballot box with X'],
-    ['→', 'Right arrow'], ['½', 'One half'], ['¼', 'One quarter'], ['¾', 'Three quarters'],
+  group(msg('Common'), [
+    ['©', msg('Copyright')], ['®', msg('Registered')], ['™', msg('Trade mark')], ['°', msg('Degree')], ['±', msg('Plus-minus')],
+    ['×', msg('Multiplication')], ['÷', msg('Division')], ['€', msg('Euro')], ['£', msg('Pound')], ['¥', msg('Yen')],
+    ['§', msg('Section')], ['¶', msg('Pilcrow (paragraph)')], ['–', msg('En dash')], ['—', msg('Em dash')], ['…', msg('Ellipsis')],
+    ['•', msg('Bullet')], ['✓', msg('Check mark')], ['✗', msg('Ballot X')], ['☐', msg('Ballot box')], ['☒', msg('Ballot box with X')],
+    ['→', msg('Right arrow')], ['½', msg('One half')], ['¼', msg('One quarter')], ['¾', msg('Three quarters')],
   ]),
-  group('Punctuation', [
-    ['–', 'En dash'], ['—', 'Em dash'], ['‑', 'Non-breaking hyphen'], ['…', 'Ellipsis'], ['·', 'Middle dot'],
-    ['“', 'Left double quotation mark'], ['”', 'Right double quotation mark'], ['‘', 'Left single quotation mark'], ['’', 'Right single quotation mark (apostrophe)'],
-    ['„', 'Double low quotation mark'], ['«', 'Left guillemet'], ['»', 'Right guillemet'], ['‹', 'Single left guillemet'], ['›', 'Single right guillemet'],
-    ['§', 'Section'], ['¶', 'Pilcrow (paragraph)'], ['†', 'Dagger'], ['‡', 'Double dagger'], ['※', 'Reference mark'],
-    ['¡', 'Inverted exclamation mark'], ['¿', 'Inverted question mark'], ['′', 'Prime (feet, minutes)'], ['″', 'Double prime (inches, seconds)'], ['№', 'Numero sign'],
+  group(msg('Punctuation'), [
+    ['–', msg('En dash')], ['—', msg('Em dash')], ['‑', msg('Non-breaking hyphen')], ['…', msg('Ellipsis')], ['·', msg('Middle dot')],
+    ['“', msg('Left double quotation mark')], ['”', msg('Right double quotation mark')], ['‘', msg('Left single quotation mark')], ['’', msg('Right single quotation mark (apostrophe)')],
+    ['„', msg('Double low quotation mark')], ['«', msg('Left guillemet')], ['»', msg('Right guillemet')], ['‹', msg('Single left guillemet')], ['›', msg('Single right guillemet')],
+    ['§', msg('Section')], ['¶', msg('Pilcrow (paragraph)')], ['†', msg('Dagger')], ['‡', msg('Double dagger')], ['※', msg('Reference mark')],
+    ['¡', msg('Inverted exclamation mark')], ['¿', msg('Inverted question mark')], ['′', msg('Prime (feet, minutes)')], ['″', msg('Double prime (inches, seconds)')], ['№', msg('Numero sign')],
   ]),
-  group('Currency', [
-    ['€', 'Euro'], ['£', 'Pound'], ['¥', 'Yen, yuan'], ['¢', 'Cent'], ['$', 'Dollar'],
-    ['₹', 'Indian rupee'], ['₩', 'Won'], ['₽', 'Rouble'], ['₺', 'Turkish lira'], ['₫', 'Dong'],
-    ['₱', 'Peso'], ['₦', 'Naira'], ['฿', 'Baht'], ['₪', 'Shekel'], ['₴', 'Hryvnia'],
-    ['₿', 'Bitcoin'], ['¤', 'Currency sign'], ['₣', 'Franc'], ['₲', 'Guarani'], ['₸', 'Tenge'],
+  group(msg('Currency'), [
+    ['€', msg('Euro')], ['£', msg('Pound')], ['¥', msg('Yen, yuan')], ['¢', msg('Cent')], ['$', msg('Dollar')],
+    ['₹', msg('Indian rupee')], ['₩', msg('Won')], ['₽', msg('Rouble')], ['₺', msg('Turkish lira')], ['₫', msg('Dong')],
+    ['₱', msg('Peso')], ['₦', msg('Naira')], ['฿', msg('Baht')], ['₪', msg('Shekel')], ['₴', msg('Hryvnia')],
+    ['₿', msg('Bitcoin')], ['¤', msg('Currency sign')], ['₣', msg('Franc')], ['₲', msg('Guarani')], ['₸', msg('Tenge')],
   ]),
-  group('Arrows', [
-    ['→', 'Right arrow'], ['←', 'Left arrow'], ['↑', 'Up arrow'], ['↓', 'Down arrow'], ['↔', 'Left right arrow'],
-    ['↕', 'Up down arrow'], ['⇒', 'Rightwards double arrow'], ['⇐', 'Leftwards double arrow'], ['⇔', 'Left right double arrow'], ['↗', 'North east arrow'],
-    ['↘', 'South east arrow'], ['↩', 'Return arrow'], ['➔', 'Heavy right arrow'], ['►', 'Right pointer'], ['◄', 'Left pointer'],
-    ['▲', 'Up triangle'], ['▼', 'Down triangle'], ['▶', 'Right triangle'], ['◀', 'Left triangle'], ['⟶', 'Long right arrow'],
+  group(msg('Arrows'), [
+    ['→', msg('Right arrow')], ['←', msg('Left arrow')], ['↑', msg('Up arrow')], ['↓', msg('Down arrow')], ['↔', msg('Left right arrow')],
+    ['↕', msg('Up down arrow')], ['⇒', msg('Rightwards double arrow')], ['⇐', msg('Leftwards double arrow')], ['⇔', msg('Left right double arrow')], ['↗', msg('North east arrow')],
+    ['↘', msg('South east arrow')], ['↩', msg('Return arrow')], ['➔', msg('Heavy right arrow')], ['►', msg('Right pointer')], ['◄', msg('Left pointer')],
+    ['▲', msg('Up triangle')], ['▼', msg('Down triangle')], ['▶', msg('Right triangle')], ['◀', msg('Left triangle')], ['⟶', msg('Long right arrow')],
   ]),
-  group('Maths', [
-    ['±', 'Plus-minus'], ['×', 'Multiplication'], ['÷', 'Division'], ['−', 'Minus'], ['≈', 'Almost equal'],
-    ['≠', 'Not equal'], ['≤', 'Less than or equal'], ['≥', 'Greater than or equal'], ['∞', 'Infinity'], ['√', 'Square root'],
-    ['∑', 'Sum'], ['∏', 'Product'], ['∫', 'Integral'], ['∆', 'Increment (delta)'], ['∂', 'Partial differential'],
-    ['‰', 'Per mille'], ['°', 'Degree'], ['µ', 'Micro'], ['²', 'Superscript two (squared)'], ['³', 'Superscript three (cubed)'],
-    ['¹', 'Superscript one'], ['½', 'One half'], ['⅓', 'One third'], ['¼', 'One quarter'], ['¾', 'Three quarters'],
-    ['∈', 'Element of'], ['∩', 'Intersection'], ['∪', 'Union'], ['∴', 'Therefore'], ['∠', 'Angle'],
+  group(msg('Maths'), [
+    ['±', msg('Plus-minus')], ['×', msg('Multiplication')], ['÷', msg('Division')], ['−', msg('Minus')], ['≈', msg('Almost equal')],
+    ['≠', msg('Not equal')], ['≤', msg('Less than or equal')], ['≥', msg('Greater than or equal')], ['∞', msg('Infinity')], ['√', msg('Square root')],
+    ['∑', msg('Sum')], ['∏', msg('Product')], ['∫', msg('Integral')], ['∆', msg('Increment (delta)')], ['∂', msg('Partial differential')],
+    ['‰', msg('Per mille')], ['°', msg('Degree')], ['µ', msg('Micro')], ['²', msg('Superscript two (squared)')], ['³', msg('Superscript three (cubed)')],
+    ['¹', msg('Superscript one')], ['½', msg('One half')], ['⅓', msg('One third')], ['¼', msg('One quarter')], ['¾', msg('Three quarters')],
+    ['∈', msg('Element of')], ['∩', msg('Intersection')], ['∪', msg('Union')], ['∴', msg('Therefore')], ['∠', msg('Angle')],
   ]),
-  group('Ticks and bullets', [
-    ['✓', 'Check mark'], ['✔', 'Heavy check mark'], ['✗', 'Ballot X'], ['✘', 'Heavy ballot X'], ['☐', 'Ballot box'],
-    ['☑', 'Ballot box with check'], ['☒', 'Ballot box with X'], ['•', 'Bullet'], ['◦', 'White bullet'], ['▪', 'Small black square'],
-    ['▫', 'Small white square'], ['■', 'Black square'], ['□', 'White square'], ['●', 'Black circle'], ['○', 'White circle'],
-    ['◆', 'Black diamond'], ['◇', 'White diamond'], ['★', 'Black star'], ['☆', 'White star'], ['❖', 'Diamond minus white X'],
-    ['☎', 'Telephone'], ['✉', 'Envelope'], ['✎', 'Pencil'], ['⚠', 'Warning'], ['☺', 'Smiling face'],
+  group(msg('Ticks and bullets'), [
+    ['✓', msg('Check mark')], ['✔', msg('Heavy check mark')], ['✗', msg('Ballot X')], ['✘', msg('Heavy ballot X')], ['☐', msg('Ballot box')],
+    ['☑', msg('Ballot box with check')], ['☒', msg('Ballot box with X')], ['•', msg('Bullet')], ['◦', msg('White bullet')], ['▪', msg('Small black square')],
+    ['▫', msg('Small white square')], ['■', msg('Black square')], ['□', msg('White square')], ['●', msg('Black circle')], ['○', msg('White circle')],
+    ['◆', msg('Black diamond')], ['◇', msg('White diamond')], ['★', msg('Black star')], ['☆', msg('White star')], ['❖', msg('Diamond minus white X')],
+    ['☎', msg('Telephone')], ['✉', msg('Envelope')], ['✎', msg('Pencil')], ['⚠', msg('Warning')], ['☺', msg('Smiling face')],
   ]),
-  group('Letters', [
-    ['À', 'A grave'], ['Á', 'A acute'], ['Â', 'A circumflex'], ['Ä', 'A diaeresis'], ['Å', 'A ring'],
-    ['Æ', 'AE'], ['Ç', 'C cedilla'], ['É', 'E acute'], ['È', 'E grave'], ['Ë', 'E diaeresis'],
-    ['Ñ', 'N tilde'], ['Ö', 'O diaeresis'], ['Ø', 'O stroke'], ['Ü', 'U diaeresis'], ['ß', 'Sharp s'],
-    ['à', 'a grave'], ['á', 'a acute'], ['â', 'a circumflex'], ['ä', 'a diaeresis'], ['å', 'a ring'],
-    ['æ', 'ae'], ['ç', 'c cedilla'], ['é', 'e acute'], ['è', 'e grave'], ['ê', 'e circumflex'],
-    ['ë', 'e diaeresis'], ['í', 'i acute'], ['ï', 'i diaeresis'], ['ñ', 'n tilde'], ['ó', 'o acute'],
-    ['ö', 'o diaeresis'], ['ø', 'o stroke'], ['œ', 'oe'], ['ú', 'u acute'], ['ü', 'u diaeresis'],
+  group(msg('Letters'), [
+    ['À', msg('A grave')], ['Á', msg('A acute')], ['Â', msg('A circumflex')], ['Ä', msg('A diaeresis')], ['Å', msg('A ring')],
+    ['Æ', msg('AE')], ['Ç', msg('C cedilla')], ['É', msg('E acute')], ['È', msg('E grave')], ['Ë', msg('E diaeresis')],
+    ['Ñ', msg('N tilde')], ['Ö', msg('O diaeresis')], ['Ø', msg('O stroke')], ['Ü', msg('U diaeresis')], ['ß', msg('Sharp s')],
+    ['à', msg('a grave')], ['á', msg('a acute')], ['â', msg('a circumflex')], ['ä', msg('a diaeresis')], ['å', msg('a ring')],
+    ['æ', msg('ae')], ['ç', msg('c cedilla')], ['é', msg('e acute')], ['è', msg('e grave')], ['ê', msg('e circumflex')],
+    ['ë', msg('e diaeresis')], ['í', msg('i acute')], ['ï', msg('i diaeresis')], ['ñ', msg('n tilde')], ['ó', msg('o acute')],
+    ['ö', msg('o diaeresis')], ['ø', msg('o stroke')], ['œ', msg('oe')], ['ú', msg('u acute')], ['ü', msg('u diaeresis')],
   ]),
-  group('Greek', [
-    ['α', 'Alpha'], ['β', 'Beta'], ['γ', 'Gamma'], ['δ', 'Delta'], ['ε', 'Epsilon'],
-    ['θ', 'Theta'], ['λ', 'Lambda'], ['μ', 'Mu'], ['π', 'Pi'], ['ρ', 'Rho'],
-    ['σ', 'Sigma'], ['τ', 'Tau'], ['φ', 'Phi'], ['χ', 'Chi'], ['ψ', 'Psi'],
-    ['ω', 'Omega'], ['Γ', 'Capital gamma'], ['Δ', 'Capital delta'], ['Σ', 'Capital sigma'], ['Ω', 'Capital omega (ohm)'],
+  group(msg('Greek'), [
+    ['α', msg('Alpha')], ['β', msg('Beta')], ['γ', msg('Gamma')], ['δ', msg('Delta')], ['ε', msg('Epsilon')],
+    ['θ', msg('Theta')], ['λ', msg('Lambda')], ['μ', msg('Mu')], ['π', msg('Pi')], ['ρ', msg('Rho')],
+    ['σ', msg('Sigma')], ['τ', msg('Tau')], ['φ', msg('Phi')], ['χ', msg('Chi')], ['ψ', msg('Psi')],
+    ['ω', msg('Omega')], ['Γ', msg('Capital gamma')], ['Δ', msg('Capital delta')], ['Σ', msg('Capital sigma')], ['Ω', msg('Capital omega (ohm)')],
   ]),
-  group('Spaces', [
-    [' ', 'Non-breaking space'], [' ', 'Thin space'], [' ', 'Narrow non-breaking space'], [' ', 'En space'], [' ', 'Em space'],
-    ['­', 'Optional hyphen'], ['​', 'Zero-width space (optional break)'],
+  group(msg('Spaces'), [
+    [' ', msg('Non-breaking space')], [' ', msg('Thin space')], [' ', msg('Narrow non-breaking space')], [' ', msg('En space')], [' ', msg('Em space')],
+    ['­', msg('Optional hyphen')], ['​', msg('Zero-width space (optional break)')],
   ]),
 ];
 
@@ -79,14 +81,17 @@ const ALL = (() => {
 export const codeOf = (char) => `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
 
 /** A symbol's name for a character (from the list, else its code). */
-export const nameOf = (char) => ALL.find((s) => s.char === char)?.name || codeOf(char);
+export const nameOf = (char) => {
+  const name = ALL.find((s) => s.char === char)?.name;
+  return name ? t(name) : codeOf(char);
+};
 
-/** Symbols whose name (or code, or the character itself) matches `query`. */
+/** Symbols whose name, in English or the interface's language (or code, or the character itself), matches `query`. */
 export function searchSymbols(query) {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const code = /^(?:u\+)?([0-9a-f]{2,6})$/i.exec(q);
-  return ALL.filter((s) => s.char === query.trim() || s.name.toLowerCase().includes(q) || (code && codeOf(s.char).slice(2) === code[1].toUpperCase().padStart(4, '0')));
+  return ALL.filter((s) => s.char === query.trim() || s.name.toLowerCase().includes(q) || t(s.name).toLowerCase().includes(q) || (code && codeOf(s.char).slice(2) === code[1].toUpperCase().padStart(4, '0')));
 }
 
 /**

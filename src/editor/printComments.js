@@ -4,6 +4,7 @@
 // say where they are. Made just before printing, beside the page (never in it, so neither the
 // document nor Undo sees it), and taken away after.
 import { formatDate } from '../locale.js';
+import { quoted as quote, t } from '../i18n.js';
 
 const MAX_QUOTE = 90;
 
@@ -32,11 +33,11 @@ function el(tag, className, text) {
 function addComment(into, c, lead) {
   const who = el('p', 'who');
   if (lead) who.append(lead);
-  who.append(el('strong', null, c.author || 'Author'));
+  who.append(el('strong', null, c.author || t('Author')));
   const date = c.date ? commentDate(c.date) : '';
   if (date) who.append(`, ${date}`);
   into.append(who);
-  for (const text of c.paragraphs?.length ? c.paragraphs : ['(no text)']) into.append(el('p', 'text', text));
+  for (const text of c.paragraphs?.length ? c.paragraphs : [t('(no text)')]) into.append(el('p', 'text', text));
 }
 
 /**
@@ -50,18 +51,18 @@ export function printCommentsSection(threads, quoted, title = 'Comments') {
   section.append(el('h2', null, title));
   const list = el('ol');
   const ordered = [...threads].sort((a, b) => (a.n ?? Infinity) - (b.n ?? Infinity));
-  for (const t of ordered) {
+  for (const th of ordered) {
     const item = el('li');
     const head = el('div', 'comment');
-    const lead = el('span', 'n', t.n ? `${t.n}` : '–');
-    addComment(head, t, lead);
-    const on = quoted(t.id);
-    const where = [on ? `On “${shorten(on)}”` : t.place ? `In ${t.place.replace(/^./, (c) => c.toLowerCase())}` : '', t.done ? 'resolved' : ''].filter(Boolean).join(' · ');
+    const lead = el('span', 'n', th.n ? `${th.n}` : '–');
+    addComment(head, th, lead);
+    const on = quoted(th.id);
+    const where = [on ? t('On {{text}}', { text: quote(shorten(on)) }) : th.place ? t('In {{place}}', { place: th.place.replace(/^./, (c) => c.toLowerCase()) }) : '', th.done ? t('resolved') : ''].filter(Boolean).join(' · ');
     if (where) head.querySelector('.who').after(el('p', 'on', where));
     item.append(head);
-    for (const r of t.replies || []) {
+    for (const r of th.replies || []) {
       const reply = el('div', 'reply');
-      addComment(reply, r, 'Reply from ');
+      addComment(reply, r, `${t('Reply')} – `);
       item.append(reply);
     }
     list.append(item);

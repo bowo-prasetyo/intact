@@ -22,7 +22,7 @@ export function useChangeCase(ctx) {
     ctx.restoreSelection();
     const range = ctx.selectionInPage();
     if (!range) {
-      ctx.message.value = 'Select the text to change the case of';
+      ctx.message.value = t('Select the text to change the case of');
       return;
     }
     caseRange = range.cloneRange();
@@ -70,7 +70,7 @@ export function useChangeCase(ctx) {
     if (range.collapsed) {
       range = wordAt(range);
       if (!range) {
-        ctx.message.value = 'Select the text to change the case of, or put the caret in a word';
+        ctx.message.value = t('Select the text to change the case of, or put the caret in a word');
         return;
       }
       ctx.selectRange(range);
@@ -91,7 +91,7 @@ export function useChangeCase(ctx) {
     if (!kind) return;
     const changed = changeCase(texts, kind, block ? before.toString() : '', lang);
     if (changed.every((t, i) => t === texts[i])) {
-      ctx.message.value = `The text is in ${caseLabel(kind)} already`;
+      ctx.message.value = t('The text is in {{case}} already', { case: t(caseLabel(kind)) });
       return;
     }
     const tracked = ctx.trackedBy(range.startContainer);
@@ -132,7 +132,7 @@ export function useChangeCase(ctx) {
     ctx.undoStack.commit();
     ctx.markDirty();
     ctx.onSelectionChange();
-    ctx.message.value = `${caseLabel(kind)}${tracked ? ' (tracked)' : ''}`;
+    ctx.message.value = tracked ? t('{{done}} (tracked)', { done: t(caseLabel(kind)) }) : t(caseLabel(kind));
   }
 
   return { caseButton, caseMenu, caseMenuEl, changeCaseTo, closeCaseMenu, toggleCaseMenu, wordAt };

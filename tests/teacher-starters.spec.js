@@ -36,8 +36,8 @@ async function start(page, name) {
 /** Downloads it (the header's first button, then the review's Download) and reads the saved package. */
 async function saved(page) {
   await page.locator('.app-header').getByRole('button', { name: /^(Download|Unduh)$/ }).click();
-  const review = page.getByRole('dialog', { name: 'Review your changes' });
-  const [dl] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: 'Download' }).click()]);
+  const review = page.getByRole('dialog', { name: /^(Review your changes|Tinjau perubahan Anda)$/ });
+  const [dl] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: /^(Download|Unduh)$/ }).click()]);
   const zip = await JSZip.loadAsync(fs.readFileSync(await dl.path()));
   return { zip, read: (p) => zip.file(p)?.async('string') };
 }

@@ -8,6 +8,7 @@
 //    text was deleted, as Word shrinks the range rather than losing it.
 //  * Hidden markers (comment ranges, bookmarks, field codes): Backspace or Delete next to one deletes
 //    the character beyond it, not the invisible marker.
+import { msg, t } from '../i18n.js';
 
 // How far a collapsed delete reaches, for browsers that report no target range.
 const STEPS = {
@@ -85,13 +86,23 @@ export function trackedChangeAt(ranges, root) {
 /** The status-bar explanation for a refused edit. */
 export function refusalMessage(el) {
   if (el.dataset.protected && !el.dataset.tracked) {
-    if (el.classList.contains('note-mark')) return 'Not deleted: the note’s number stays – Word numbers notes. To remove the note, delete its number in the text.';
-    return `Not deleted: that would remove ${el.dataset.protected}. Select within one note, or delete a note’s number in the text to remove it.`;
+    if (el.classList.contains('note-mark')) return t('Not deleted: the note’s number stays – Word numbers notes. To remove the note, delete its number in the text.');
+    return t('Not deleted: that would remove {{what}}. Select within one note, or delete a note’s number in the text to remove it.', { what: protectedName(el.dataset.protected) });
   }
   // Revisions shown on their own (and paragraph breaks) are accepted or rejected here; those inside
   // tables' structure or locked content only in Word.
   const here = el.matches('.inserted, .deleted, [data-rev-mark]');
-  return `Not deleted: that would remove ${el.dataset.tracked}. Accept or reject it first${here ? ' (on the toolbar)' : ' in Word'}, or select only the text around it.`;
+  return here
+    ? t('Not deleted: that would remove {{what}}. Accept or reject it first (on the toolbar), or select only the text around it.', { what: el.dataset.tracked })
+    : t('Not deleted: that would remove {{what}}. Accept or reject it first in Word, or select only the text around it.', { what: el.dataset.tracked });
+}
+
+/** "the header", "footnote 2"…, as the document names what is protected (see DocxDocument), in the interface's language. */
+function protectedName(name) {
+  const n = /^(footnote|endnote) (\S+)$/.exec(name);
+  if (n) return n[1] === 'endnote' ? t('endnote {{n}}', { n: n[2] }) : t('footnote {{n}}', { n: n[2] });
+  const fixed = { 'the header': msg('the header'), 'the footer': msg('the footer'), 'the footnotes': msg('the footnotes'), 'the endnotes': msg('the endnotes') }[name];
+  return fixed ? t(fixed) : name;
 }
 
 /** The comment range markers under `root`: take this before an edit, for restoreCommentMarkers. */

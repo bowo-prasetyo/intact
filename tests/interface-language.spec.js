@@ -72,8 +72,8 @@ test.describe('in Indonesian', () => {
     await page.locator('.docx-page p').first().click();
     await page.keyboard.type('Surat ini dibuat di Intact.');
     await page.locator('.app-header').getByRole('button', { name: 'Unduh' }).click();
-    const review = page.getByRole('dialog', { name: 'Review your changes' });
-    const [dl] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: 'Download' }).click()]);
+    const review = page.getByRole('dialog', { name: 'Tinjau perubahan Anda' });
+    const [dl] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: 'Unduh' }).click()]);
     expect(downloadNames('Tanpa judul.docx', browserName)).toContain(dl.suggestedFilename());
     const zip = await JSZip.loadAsync(fs.readFileSync(await dl.path()));
     expect(await zip.file('word/styles.xml').async('string')).toContain('<w:lang w:val="id-ID"/>');
@@ -119,8 +119,8 @@ test.describe('in Japanese', () => {
     await page.locator('.docx-page p').first().click();
     await page.keyboard.type('Hello.');
     await page.locator('.app-header').getByRole('button', { name: 'ダウンロード' }).click();
-    const review = page.getByRole('dialog', { name: 'Review your changes' });
-    const [dl] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: 'Download' }).click()]);
+    const review = page.getByRole('dialog', { name: '変更を確認' });
+    const [dl] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: 'ダウンロード' }).click()]);
     expect(downloadNames('無題.docx', browserName)).toContain(dl.suggestedFilename());
     const zip = await JSZip.loadAsync(fs.readFileSync(await dl.path()));
     expect(await zip.file('word/styles.xml').async('string')).toContain('<w:lang w:val="en-US"/>');

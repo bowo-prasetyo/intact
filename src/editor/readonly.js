@@ -2,6 +2,8 @@
 // it, says what it is and where to edit it, instead of doing nothing (or, worse, typing wherever
 // the caret was before: browsers don't move the caret when you click non-editable content).
 
+import { t } from '../i18n.js';
+
 // Tables are not editable themselves, but their cells are: they never count as the read-only part.
 const STRUCTURE = new Set(['TABLE', 'TBODY', 'THEAD', 'TFOOT', 'TR']);
 
@@ -29,11 +31,11 @@ export function readOnlyMessage(el, root) {
   let titled = el;
   while (titled && titled !== root && !titled.title) titled = titled.parentElement;
   const title = titled && titled !== root ? titled.title : '';
-  if (!title) return 'Read-only: this part can’t be edited here – edit it in Word';
+  if (!title) return t('Read-only: this part can’t be edited here – edit it in Word');
   // An equation edited in the Equation dialog says how to open it there.
   if (titled.dataset?.editable) return title;
   // A title that says what to do (after a dash) is enough; otherwise, say where to change it.
-  return `Read-only: ${title}${title.includes(' – ') ? '' : ' – kept as it is; edit it in Word'}`;
+  return title.includes(' – ') ? t('Read-only: {{what}}', { what: title }) : t('Read-only: {{what}} – kept as it is; edit it in Word', { what: title });
 }
 
 /** True for a key press that would type, delete or start a new paragraph. */

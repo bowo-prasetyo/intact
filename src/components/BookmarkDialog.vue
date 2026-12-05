@@ -1,20 +1,20 @@
 <template>
-  <ModalDialog title="Bookmark" @close="$emit('close')" @submit="add">
-    <label>Bookmark name
-      <input ref="nameEl" v-model.trim="name" aria-label="Bookmark name" maxlength="40" autocomplete="off" spellcheck="false" @input="error = ''" />
+  <ModalDialog :title="t('Bookmark')" @close="$emit('close')" @submit="add">
+    <label>{{ t('Bookmark name') }}
+      <input ref="nameEl" v-model.trim="name" :aria-label="t('Bookmark name')" maxlength="40" autocomplete="off" spellcheck="false" @input="error = ''" />
     </label>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-else class="hint">{{ selection ? 'Marks the selected text' : 'Marks the place at the caret' }}: a name of letters, numbers and underscores, starting with a letter, as Word names them. A cross-reference can then point to it.</p>
-    <div v-if="bookmarks.length" class="items" role="listbox" aria-label="Bookmarks" tabindex="0" @keydown="onKeys">
+    <p v-else class="hint">{{ selection ? t('Marks the selected text: a name of letters, numbers and underscores, starting with a letter, as Word names them. A cross-reference can then point to it.') : t('Marks the place at the caret: a name of letters, numbers and underscores, starting with a letter, as Word names them. A cross-reference can then point to it.') }}</p>
+    <div v-if="bookmarks.length" class="items" role="listbox" :aria-label="t('Bookmarks')" tabindex="0" @keydown="onKeys">
       <div v-for="(b, i) in bookmarks" :key="b.name" role="option" :aria-selected="chosen === i" :class="{ on: chosen === i }" @click="choose(i)" @dblclick="choose(i); $emit('goto', b.name)">
         <span class="name">{{ b.name }}</span><span class="text">{{ b.text }}</span>
       </div>
     </div>
-    <p v-else class="hint">The document has no bookmarks yet.</p>
+    <p v-else class="hint">{{ t('The document has no bookmarks yet.') }}</p>
     <template #actions>
-      <button type="button" :disabled="chosen < 0" @click="$emit('remove', bookmarks[chosen].name)">Delete</button>
-      <button type="button" :disabled="chosen < 0" @click="$emit('goto', bookmarks[chosen].name)">Go to</button>
-      <button type="submit" class="confirm">{{ exists ? 'Move here' : 'Add' }}</button>
+      <button type="button" :disabled="chosen < 0" @click="$emit('remove', bookmarks[chosen].name)">{{ t('Delete') }}</button>
+      <button type="button" :disabled="chosen < 0" @click="$emit('goto', bookmarks[chosen].name)">{{ t('Go to') }}</button>
+      <button type="submit" class="confirm">{{ exists ? t('Move here') : t('Add') }}</button>
     </template>
   </ModalDialog>
 </template>
@@ -23,6 +23,7 @@
 // Word's Bookmark dialog (Insert > Bookmark): name the selected text or the place at the caret, to
 // refer to it (Cross-reference > Bookmark), go to a bookmark, or delete one. A name already used
 // moves that bookmark here, as in Word.
+import { t } from '../i18n.js';
 import { ref, computed, onMounted } from 'vue';
 import ModalDialog from './ModalDialog.vue';
 
@@ -52,11 +53,11 @@ function onKeys(e) {
 }
 function add() {
   if (!name.value) {
-    error.value = 'Type a name for the bookmark';
+    error.value = t('Type a name for the bookmark');
     return;
   }
   if (!VALID.test(name.value)) {
-    error.value = /^\p{N}|^_/u.test(name.value) ? 'A bookmark’s name starts with a letter' : 'A bookmark’s name has only letters, numbers and underscores (no spaces)';
+    error.value = /^\p{N}|^_/u.test(name.value) ? t('A bookmark’s name starts with a letter') : t('A bookmark’s name has only letters, numbers and underscores (no spaces)');
     return;
   }
   emit('add', name.value);
