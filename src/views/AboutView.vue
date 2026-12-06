@@ -132,6 +132,9 @@
           <template #unsaid><a :href="familyUrl('unsaid')">Unsaid</a></template>
         </T>
       </p>
+      <p class="instruments">
+        <a :href="INSTRUMENTS_URL"><svg class="instruments-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 12 17 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><circle cx="12" cy="12" r="2" fill="currentColor" /></svg>{{ t('{\{name}\}, all apps by Bowo Prasetyo', { name: 'Instruments' }) }}</a>
+      </p>
       <template v-if="feedbackUrl">
         <h2 id="feedback">{{ t('Feedback') }}</h2>
         <p>
@@ -150,7 +153,7 @@
 import { t } from '../i18n.js';
 import AppHeader from '../components/AppHeader.vue';
 import T from '../components/T.vue';
-import { familyUrl } from '../family.js';
+import { INSTRUMENTS_URL, familyUrl } from '../family.js';
 import { SHORTCUTS } from '../editor/shortcuts.js';
 
 const version = __APP_VERSION__; // eslint-disable-line no-undef -- set by vite.config.js
@@ -160,6 +163,8 @@ const feedbackUrl = __FEEDBACK_URL__; // eslint-disable-line no-undef -- set by 
 
 <style scoped>
 .credit { font-size: 12px; color: var(--muted); }
+.instruments a { white-space: nowrap; }
+.instruments-mark { display: inline-block; vertical-align: -0.15em; margin-right: 0.3em; }
 .about { max-width: 720px; margin: 0 auto; padding: 32px 16px; line-height: 1.6; }
 .shortcuts { border-collapse: collapse; }
 .shortcuts th, .shortcuts td { text-align: left; vertical-align: top; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--border); font-weight: normal; }

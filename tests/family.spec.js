@@ -94,6 +94,13 @@ test('the About page names the family', async ({ page }) => {
   await expect(family.getByRole('link', { name: 'Plumb' })).toHaveAttribute('href', 'http://localhost:4173/plumb/');
 });
 
+test('the About page links to Instruments, the page of all the apps', async ({ page }) => {
+  await page.goto('./#/about');
+  const link = page.locator('p.instruments').getByRole('link', { name: 'Instruments, all apps by Bowo Prasetyo' });
+  await expect(link).toHaveAttribute('href', 'https://bowo-prasetyo.github.io/projects/');
+  await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+});
+
 test('family-pages.json lists the home of every app Intact links or hands files to', () => {
   const list = JSON.parse(readFileSync(new URL('../src/family-pages.json', import.meta.url), 'utf8'));
   expect(list.self).toBe('intact');
