@@ -300,6 +300,7 @@ The family meets only where the jobs meet, and only through the file itself:
 - **A file dropped on Intact that isn't a Word document** offers the app that opens it instead of only refusing it
   (`src/family.js`): Unsent for a PDF, picture or data file, Plumb for a text or Markdown file.
 - **The About page** names the family, and the unsaved-changes list says that clearing the shared address's data in the browser removes them, as it does the other apps' saved work.
+- **Instruments**: below the family, the About page links to [Instruments](https://bowo-prasetyo.github.io/projects/), the page that lists all of Bowo Prasetyo's apps, this family and the others. A plain link, with no tracking or language parameters.
 - **Checked in CI** (`.github/workflows/family-links.yml`): `src/family-pages.json` lists the family pages Intact links to, `scripts/check-family-links.mjs` (the same in all four apps) checks them on the live sites, and fails a pull request that removes a page another app lists for Intact.
 - **One language for the family** ([docs/i18n-family.md](docs/i18n-family.md), the same in all four apps): the
   language chosen on Intact's start page is the family's, kept under one key on the shared origin, so Plumb, Unsaid

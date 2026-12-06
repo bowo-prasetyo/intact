@@ -733,6 +733,7 @@
   "Exported {{n}} entries to autocorrect.csv, in your downloads": "{{n}} 件のエントリを autocorrect.csv にエクスポートしました（ダウンロード フォルダー）",
   "{{name}} is too big for a list of entries (1 MB at most).": "{{name}} はエントリの一覧としては大きすぎます（最大 1 MB）。",
   "{{name}} would make more than {{max}} entries: import a shorter list.": "{{name}} からは {{max}} 件を超えるエントリができてしまいます。もっと短い一覧をインポートしてください。",
+  "{{name}}, all apps by Bowo Prasetyo": "{{name}}：Bowo Prasetyo のアプリ一覧",
   "1 entry added": "1 件のエントリを追加しました",
   "{{n}} entries added": "{{n}} 件のエントリを追加しました",
   "1 changed": "1 件を変更",
