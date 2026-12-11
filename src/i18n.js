@@ -1,6 +1,7 @@
 // The interface's language, by the family's rules (docs/i18n-family.md), shared with Plumb, Unsaid
-// and Unsent: the page's ?lang=, else the language chosen in any of the four apps (on the start
-// page's Language menu here), else the browser's, else English. Only the interface is translated: a
+// and Unsent: the page's address (?lang=, else its language folder: /intact/ja/, see
+// pageLanguages.js), else the language chosen in any of the four apps (on the start page's Language
+// menu here), else the browser's, else English. Only the interface is translated: a
 // document's own text, styles and fields are never changed by it.
 //
 //   t('Page setup')                  -> "Pengaturan halaman" in Indonesian
@@ -28,6 +29,7 @@ import {
   LANGUAGE_NAMES, PSEUDO, SOURCE, adoptLanguage, onLanguageChanged, resolveLanguage, saveLanguage, savedLanguage,
 } from './familyLanguage.js';
 import { formatNumber, setLocale } from './locale.js';
+import { languageCopyPath, pageLanguage } from './pageLanguages.js';
 
 export { PSEUDO, SOURCE };
 
@@ -48,8 +50,14 @@ try { adoptLanguage(localStorage.getItem('intact.lang')); } catch { /* storage b
 /** The family's choice: a language, or '' for the browser's (reactive). */
 export const choice = ref(savedLanguage() ?? '');
 
+/**
+ * The page's language folder ('ja' for /intact/ja/, '' for English), reactive. It comes after
+ * ?lang= and before the family's choice (docs/i18n-family.md §2.1, §7.5).
+ */
+export const folder = ref(typeof location === 'undefined' ? '' : pageLanguage(location.pathname));
+
 /** The interface's language now ('en', 'id', 'ja', or 'en-XA'), reactive. */
-export const lang = ref(resolveLanguage(choice.value, LANGUAGES));
+export const lang = ref(resolveLanguage(folder.value || choice.value, LANGUAGES));
 
 /** The language the browser asks for, of those Intact has (for "Same as the browser"). */
 export const browserLanguage = () => resolveLanguage('', LANGUAGES, { search: '' });
@@ -58,12 +66,18 @@ export const browserLanguage = () => resolveLanguage('', LANGUAGES, { search: ''
 export function setLanguage(code) {
   if (code && code !== PSEUDO && !LANGUAGES.includes(code)) return;
   saveLanguage(code);
+  // The page moves to its copy in that language (§7.5): its folder, or the app's own for English and
+  // the pseudo-language. Only the address changes, not the page, so an open document stays.
+  const path = languageCopyPath(location.pathname, resolveLanguage(code, LANGUAGES, { search: '' }));
+  if (path !== location.pathname) history.replaceState(history.state, '', path + location.search + location.hash);
+  folder.value = pageLanguage(location.pathname);
   choice.value = code;
 }
 
-// A choice made in another tab, of any of the family's apps, applies here at once.
+// A choice made in another tab, of any of the family's apps, applies here at once (unless the page's
+// folder decides).
 onLanguageChanged((code) => { choice.value = code; });
-watch(choice, (code) => { lang.value = resolveLanguage(code, LANGUAGES); });
+watch([choice, folder], ([code, page]) => { lang.value = resolveLanguage(page || code, LANGUAGES); });
 
 const dictionaries = shallowRef({}); // language -> its strings, once loaded
 
@@ -73,7 +87,13 @@ const base = (tag) => tag.split('-')[0].toLowerCase();
 // document's page says its own language: see EditorView); so do numbers and dates: the browser's
 // own locale when it is the same language (British English keeps British dates), else the
 // language's.
-watch(lang, async (code) => {
+let loaded = Promise.resolve();
+/** Resolves once the interface's language has loaded (or failed to: English it is). */
+export const languageLoaded = () => loaded;
+
+watch(lang, (code) => { loaded = load(code); }, { immediate: true });
+
+async function load(code) {
   if (typeof document !== 'undefined') document.documentElement.lang = code;
   const runtime = new Intl.DateTimeFormat().resolvedOptions().locale;
   const formatLang = code === PSEUDO ? SOURCE : code;
@@ -85,7 +105,7 @@ watch(lang, async (code) => {
   } catch (e) {
     console.error(`Couldn't load the ${code} translation`, e); // English it is
   }
-}, { immediate: true });
+}
 
 /** Marks `english` as a message, shown later with t(): for tables of messages. It returns it as it is. */
 export const msg = (english) => english;

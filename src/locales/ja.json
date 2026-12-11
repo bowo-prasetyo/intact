@@ -2559,5 +2559,7 @@
   "{{variant}} footer": "{{variant}}のフッター",
   "{{variant}} header": "{{variant}}のヘッダー",
   "{{where}}, paragraph {{number}}": "{{where}}、段落 {{number}}",
-  "{{where}}, paragraph {{number}} (in a table)": "{{where}}、段落 {{number}}（表内）"
+  "{{where}}, paragraph {{number}} (in a table)": "{{where}}、段落 {{number}}（表内）",
+  "Intact — private .docx editor": "Intact — プライベートな .docx エディター",
+  "Fix a .docx in your browser and keep the rest intact. Private: no install, no account, no upload.": "ブラウザーで .docx を修正し、それ以外はそのまま保ちます。プライベート: インストール不要、アカウント不要、アップロードなし。"
 }

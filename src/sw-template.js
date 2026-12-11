@@ -5,6 +5,8 @@
 // device's own files and live only in the page.
 const CACHE = 'intact-__VERSION__';
 const FILES = __FILES__;
+// The languages with a copy of the page in their folder (./ja/: see src/pageLanguages.js).
+const PAGE_LANGUAGES = __PAGE_LANGUAGES__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
@@ -21,8 +23,11 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    // The page: the network's when online (so a new version shows), this copy when offline.
-    event.respondWith(fetch(request).catch(() => caches.match(new URL('./', self.registration.scope).href, { ignoreVary: true })));
+    // The page: the network's when online (so a new version shows), this copy when offline: the
+    // copy in the page's language folder for /intact/ja/ (its links to the app's files go one folder up).
+    const folder = /\/([^/]+)\/(?:index\.html)?$/.exec(new URL(request.url).pathname)?.[1];
+    const page = PAGE_LANGUAGES.includes(folder) ? `./${folder}/` : './';
+    event.respondWith(fetch(request).catch(() => caches.match(new URL(page, self.registration.scope).href, { ignoreVary: true })));
     return;
   }
   // The app's files are named by their content: a copy is always the right one. Servers often send

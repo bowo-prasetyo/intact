@@ -2559,5 +2559,7 @@
   "{{variant}} footer": "footer {{variant}}",
   "{{variant}} header": "header {{variant}}",
   "{{where}}, paragraph {{number}}": "{{where}}, paragraf {{number}}",
-  "{{where}}, paragraph {{number}} (in a table)": "{{where}}, paragraf {{number}} (di dalam tabel)"
+  "{{where}}, paragraph {{number}} (in a table)": "{{where}}, paragraf {{number}} (di dalam tabel)",
+  "Intact — private .docx editor": "Intact — editor .docx yang privat",
+  "Fix a .docx in your browser and keep the rest intact. Private: no install, no account, no upload.": "Perbaiki berkas .docx di peramban Anda dan biarkan bagian lainnya tetap utuh. Privat: tanpa instalasi, tanpa akun, tanpa unggahan."
 }
