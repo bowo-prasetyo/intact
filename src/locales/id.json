@@ -1317,7 +1317,7 @@
   "Examples": "Contoh",
   "Feedback": "Masukan",
   "Fill in 1 placeholder…": "Isi 1 placeholder…",
-  "Fill in placeholders ({{placeholderCount}}): [Client name], {{date}} and the like, each once for everywhere it appears": "Isi setiap placeholder satu kali saja; nilainya akan diterapkan ke semua tempat kemunculannya. Contohnya: [Client name], {{date}}, dan sejenisnya.",
+  "Fill in placeholders ({{placeholderCount}}): [Client name], {{date}} and the like, each once for everywhere it appears": "Isi {{placeholderCount}} placeholder berikut satu kali saja; setiap nilai akan diterapkan ke semua tempat kemunculannya. Contohnya: [Client name], {{date}}, dan sejenisnya.",
   "Fill in placeholders – {{lockMessage}}": "Isi placeholder – {{lockMessage}}",
   "Fill in placeholders: [Client name], {{date}} and the like, each once for everywhere it appears": "Isi setiap placeholder satu kali saja; nilainya akan diterapkan ke semua tempat kemunculannya. Contohnya: [Client name], {{date}}, dan sejenisnya.",
   "Fill in {{n}} placeholders…": "Isi {{n}} placeholder…",
