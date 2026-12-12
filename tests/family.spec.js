@@ -101,6 +101,22 @@ test('the About page links to Instruments, the page of all the apps', async ({ p
   await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
 });
 
+test('the link to Instruments opens its page in the interface’s language', async ({ page }) => {
+  const instruments = page.locator('p.instruments a');
+  for (const [folder, href] of [['', 'https://bowo-prasetyo.github.io/projects/'], ['id/', 'https://bowo-prasetyo.github.io/projects/id/'], ['ja/', 'https://bowo-prasetyo.github.io/projects/ja/']]) {
+    await page.goto(`./${folder}#/about`);
+    await expect(instruments, folder || 'English').toHaveAttribute('href', href);
+  }
+  // A language chosen in the menu (on the start page, which has it) is the one About links to.
+  await page.goto('./');
+  await page.locator('select.language').selectOption('id');
+  await page.evaluate(() => { location.hash = '#/about'; });
+  await expect(instruments).toHaveAttribute('href', 'https://bowo-prasetyo.github.io/projects/id/');
+  // The pseudo-language is English underneath: the English page.
+  await page.goto('./?lang=en-XA#/about');
+  await expect(instruments).toHaveAttribute('href', 'https://bowo-prasetyo.github.io/projects/');
+});
+
 test('family-pages.json lists the home of every app Intact links or hands files to', () => {
   const list = JSON.parse(readFileSync(new URL('../src/family-pages.json', import.meta.url), 'utf8'));
   expect(list.self).toBe('intact');
