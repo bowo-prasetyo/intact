@@ -133,7 +133,7 @@
         </T>
       </p>
       <p class="instruments">
-        <a :href="INSTRUMENTS_URL"><svg class="instruments-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 12 17 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><circle cx="12" cy="12" r="2" fill="currentColor" /></svg>{{ t('{\{name}\}, all apps by Bowo Prasetyo', { name: 'Instruments' }) }}</a>
+        <a :href="instrumentsUrl(lang)"><svg class="instruments-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 12 17 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><circle cx="12" cy="12" r="2" fill="currentColor" /></svg>{{ t('{\{name}\}, all apps by Bowo Prasetyo', { name: 'Instruments' }) }}</a>
       </p>
       <template v-if="feedbackUrl">
         <h2 id="feedback">{{ t('Feedback') }}</h2>
@@ -150,10 +150,10 @@
 </template>
 
 <script setup>
-import { t } from '../i18n.js';
+import { lang, t } from '../i18n.js';
 import AppHeader from '../components/AppHeader.vue';
 import T from '../components/T.vue';
-import { INSTRUMENTS_URL, familyUrl } from '../family.js';
+import { familyUrl, instrumentsUrl } from '../family.js';
 import { SHORTCUTS } from '../editor/shortcuts.js';
 
 const version = __APP_VERSION__; // eslint-disable-line no-undef -- set by vite.config.js

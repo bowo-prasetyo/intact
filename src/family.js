@@ -15,8 +15,13 @@ export const FAMILY_ORIGIN = import.meta.env.VITE_FAMILY_ORIGIN || 'https://bowo
 
 // Instruments, the page that lists all of Bowo Prasetyo's apps, this family and the others. The About
 // page links to it below the family. Always the real address, wherever Intact is hosted; plain, with
-// no tracking or language parameters (the page is in English only).
+// no tracking or query parameters. It has a copy in Indonesian and in Japanese, in a folder of its
+// own: the link opens the one in the interface's language, and the English page for any other.
 export const INSTRUMENTS_URL = 'https://bowo-prasetyo.github.io/projects/';
+const INSTRUMENTS_FOLDER = { id: 'id/', ja: 'ja/' };
+
+/** Instruments' page in a language ('en', 'id', 'ja', 'en-XA'): its own copy, else the English one. */
+export const instrumentsUrl = (lang) => INSTRUMENTS_URL + (Object.hasOwn(INSTRUMENTS_FOLDER, lang) ? INSTRUMENTS_FOLDER[lang] : '');
 
 const APPS = {
   unsent: { path: '/unsent/', receive: (t) => `#receive=${t}` },
