@@ -76,6 +76,17 @@ a version it can't read, and asks for the password of one encrypted with a passw
   Indonesian (`w:lang` id-ID), named "Tanpa judul", so the browser checks its spelling in
   Indonesian where it can. Japanese is the interface only: a blank document started in it is
   named "無題" and its text is in English (en-US), as documents in Japanese aren't built out yet
+- The page in each language for search engines ([docs/i18n-family.md](docs/i18n-family.md) §7):
+  besides `/intact/`, the build writes a copy of the page for each translation, in its folder
+  (`/intact/id/`, `/intact/ja/`), with its language, title and description in it before any script
+  runs (`src/pageLanguages.js`, `vite.config.js`). The folder decides the interface's language,
+  after `?lang=` and before the family's choice, and the Language menu moves to the copy in the
+  language chosen (only the address changes: an open document stays). The service worker keeps both
+  copies (two small files), so a copy opens offline in its language. A language's copy stays
+  `noindex`, with no `hreflang` link or sitemap entry, until a speaker has reviewed its title and
+  description and its code is in `INDEXED_LANGUAGES`; then each copy is canonical to itself and
+  every copy names all of them, English as the default. The deploy workflow sets `SITE_URL` for
+  those links and `sitemap.xml`; a self-hosted build without it names no address
 - Indonesian government documents (naskah dinas), first on the start page when the interface is in
   Indonesian: a surat dinas (an office's letter), a nota dinas (an internal memo between officials),
   a surat undangan (an invitation to a meeting or event: day and date, time, place, agenda) and a

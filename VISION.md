@@ -312,7 +312,10 @@ The family meets only where the jobs meet, and only through the file itself:
   merges. That is the interface only, for the people Intact already serves: documents in Japanese (East Asian fonts,
   `w:lang`'s eastAsia, line breaking) aren't built out, so a blank document started in Japanese is in English, and
   a Japanese market would be a new group, held as Direction says. A language the family adds shows in English
-  until Intact has it.
+  until Intact has it. The page has a copy in each language's folder (`/intact/id/`, `/intact/ja/`), with its title
+  and description in that language, as the family's rules say for search engines (docs/i18n-family.md §7: for
+  Intact, its one page only); a copy is kept from search engines (`noindex`) until a speaker has reviewed it, and
+  putting the Japanese copy before search engines is the Japanese market's decision, held with it.
 
 This keeps every promise: the file goes from one tab to another in the browser, never through a server, and
 nothing is stored for it. It is not a workspace beside the document either (a non-goal): Intact links to the others,
