@@ -21,7 +21,7 @@ export const PAGE_LANGUAGES = ['id', 'ja'];
  * Of PAGE_LANGUAGES, those a speaker has reviewed: only their copies are put before search engines.
  * Add a code here once its review is done (docs/i18n-family.md §7.9, §8).
  */
-export const INDEXED_LANGUAGES = [];
+export const INDEXED_LANGUAGES = ['id', 'ja'];
 
 /** The page's title and description, in each language's copy before any script runs, and in the open page's title. */
 export const PAGE_TITLE = msg('Intact — private .docx editor');
