@@ -87,7 +87,9 @@ test.describe('the copies, served', () => {
     const html = await (await request.get('./ja/')).text()
     expect(html).toContain('<html lang="ja">')
     expect(html).toContain('<title>Intact — プライベートな .docx エディター</title>')
-    expect(html).toContain('<meta name="robots" content="noindex" />')
+    // Reviewed (INDEXED_LANGUAGES): put before search engines.
+    expect(html).not.toContain('noindex')
+    expect(html).toContain('<meta property="og:locale:alternate" content="en_US" />')
     expect(html).toMatch(/src="\.\.\/assets\/index-[^"]+\.js"/)
     expect(html).toContain('http-equiv="Content-Security-Policy"')
     const id = await (await request.get('./id/')).text()
